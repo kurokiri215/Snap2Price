@@ -38,6 +38,7 @@ AI 拍照识物与智能比价购物助手，通过 AI 技术打通“识别 -> 
 | `docs/task_backlog.md` | 当前任务看板 |
 | `docs/acceptance_checklist.md` | 验收清单 |
 | `docs/decision_log.md` | 决策记录 |
+| `docs/environment_setup.md` | 环境配置总览 |
 | `docs/tech_stack.md` | 技术栈 |
 | `docs/architecture.md` | 系统架构与分层设计 |
 | `docs/project_structure.md` | 项目目录结构 |
@@ -111,4 +112,3 @@ P1：商品列表展示增强、跨平台比价、属性修正、部署交付。
 3. 生成 Mock 商品数据。
 4. 实现后端 Mock API 闭环。
 5. 实现 Flutter 演示闭环。
-

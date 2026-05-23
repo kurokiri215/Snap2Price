@@ -30,6 +30,7 @@
 | [task_backlog.md](task_backlog.md) | 当前阶段、任务拆分、状态、下一步 | 每次开发前后必读必改 |
 | [acceptance_checklist.md](acceptance_checklist.md) | 功能、接口、AI、安全、交付验收标准 | 每个任务完成前检查 |
 | [decision_log.md](decision_log.md) | 架构和产品决策记录 | 有重要取舍时追加 |
+| [environment_setup.md](environment_setup.md) | 项目完整环境配置总览 | 配置本地/AI/数据库/部署环境时阅读 |
 | [tech_stack.md](tech_stack.md) | 技术栈与版本选择 | 初始化、依赖升级时更新 |
 | [architecture.md](architecture.md) | 系统架构、分层设计、数据流 | 跨模块改动时更新 |
 | [project_structure.md](project_structure.md) | 目录结构约定 | 新增目录或模块时更新 |
@@ -70,4 +71,3 @@ Flutter 拍照/上传图片
 4. 运行对应测试、构建或静态检查。
 5. 更新任务状态、设计文档和决策记录。
 6. 在回复中说明完成内容、验证结果、剩余风险。
-
