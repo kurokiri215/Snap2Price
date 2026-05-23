@@ -44,6 +44,7 @@ class _HomePageState extends State<HomePage> {
   );
 
   bool _loading = false;
+  bool _hasSearched = false;
   String? _error;
   RecognitionData? _recognition;
   List<Product> _products = const [];
@@ -64,6 +65,7 @@ class _HomePageState extends State<HomePage> {
         category: result.attributes.category,
       );
       setState(() {
+        _hasSearched = true;
         _recognition = result;
         _products = result.products;
         _suggestions = suggestions;
@@ -75,8 +77,16 @@ class _HomePageState extends State<HomePage> {
   Future<void> _filter() async {
     await _run(() async {
       final result = await _api.parseFilter(_filterController.text);
-      final suggestions = await _api.generateSuggestions();
+      final suggestions = result.products.isEmpty
+          ? [
+              const SuggestionCardData(
+                title: '放宽筛选条件',
+                description: '当前没有匹配商品，建议减少品牌、颜色或价格限制',
+              ),
+            ]
+          : await _api.generateSuggestions();
       setState(() {
+        _hasSearched = true;
         _products = result.products;
         _suggestions = suggestions;
         _conditions = result.conditions;
@@ -138,6 +148,7 @@ class _HomePageState extends State<HomePage> {
               _ResultPanel(
                 products: _products,
                 suggestions: _suggestions,
+                hasSearched: _hasSearched,
                 loading: _loading,
                 error: _error,
               ),
@@ -315,12 +326,14 @@ class _ResultPanel extends StatelessWidget {
   const _ResultPanel({
     required this.products,
     required this.suggestions,
+    required this.hasSearched,
     required this.loading,
     required this.error,
   });
 
   final List<Product> products;
   final List<SuggestionCardData> suggestions;
+  final bool hasSearched;
   final bool loading;
   final String? error;
 
@@ -338,8 +351,8 @@ class _ResultPanel extends StatelessWidget {
       );
     }
 
-    if (products.isEmpty && !loading) {
-      return const _Panel(child: _EmptyState());
+    if (products.isEmpty && !loading && !hasSearched) {
+      return const _Panel(child: _InitialEmptyState());
     }
 
     return Column(
@@ -372,9 +385,12 @@ class _ResultPanel extends StatelessWidget {
                 title: '商品结果（${products.length}）',
               ),
               const SizedBox(height: 12),
-              ...products
-                  .take(24)
-                  .map((product) => _ProductTile(product: product)),
+              if (products.isEmpty)
+                const _NoResultsState()
+              else
+                ...products
+                    .take(24)
+                    .map((product) => _ProductTile(product: product)),
             ],
           ),
         ),
@@ -544,8 +560,8 @@ class _Meta extends StatelessWidget {
   }
 }
 
-class _EmptyState extends StatelessWidget {
-  const _EmptyState();
+class _InitialEmptyState extends StatelessWidget {
+  const _InitialEmptyState();
 
   @override
   Widget build(BuildContext context) {
@@ -558,6 +574,29 @@ class _EmptyState extends StatelessWidget {
             Icon(Icons.document_scanner_outlined, size: 40),
             SizedBox(height: 12),
             Text('输入图片描述并开始识别'),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NoResultsState extends StatelessWidget {
+  const _NoResultsState();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      height: 180,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.search_off_outlined, size: 40),
+            SizedBox(height: 12),
+            Text('没有找到符合条件的商品'),
+            SizedBox(height: 6),
+            Text('可以放宽价格、品牌或颜色条件后再试'),
           ],
         ),
       ),
