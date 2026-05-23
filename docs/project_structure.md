@@ -47,7 +47,7 @@ D:\AI_byte_class\
         └── health.test.ts
 ```
 
-`flutter_app/` 尚未创建，是下一步 Phase 0 任务。
+`flutter_app/` 已创建，当前已替换默认计数器页，作为 Flutter Mock API 首屏继续开发。
 
 ---
 

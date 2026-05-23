@@ -19,9 +19,9 @@
 
 | 阶段 | 目标 | 主要交付物 | 状态 |
 |-----|------|------------|------|
-| Phase 0 | 项目骨架与工程约束 | `flutter_app/`、`backend/`、基础 README、`.env.example` | Blocked on Flutter SDK |
+| Phase 0 | 项目骨架与工程约束 | `flutter_app/`、`backend/`、基础 README、`.env.example` | Review |
 | Phase 1 | 后端 Mock 闭环 | Express API、Mock AI、Mock 商品检索、测试数据 | Done |
-| Phase 2 | Flutter 可演示前端 | 首页、图片上传/拍照入口、识别结果、商品列表 | Planned |
+| Phase 2 | Flutter 可演示前端 | 首页、图片上传/拍照入口、识别结果、商品列表 | In Progress |
 | Phase 3 | P0 AI 能力 | 火山引擎客户端、Prompt、Schema 校验、失败降级 | Planned |
 | Phase 4 | 自然语言筛选 | 筛选解析 API、筛选状态、Flutter 输入交互 | Planned |
 | Phase 5 | 智能建议卡片 | 建议生成服务、卡片 UI、点击后执行排序/筛选 | Planned |
@@ -51,7 +51,7 @@
 | 任务 | 状态 | 说明 |
 |------|------|------|
 | P0-001 | Done | 已创建 `backend/` TypeScript Express 项目，包含健康检查、统一响应、错误处理、测试和构建脚本 |
-| P0-002 | Blocked | `flutter_app/` 尚未创建，当前 PowerShell 找不到 `flutter` 命令 |
+| P0-002 | Review | `flutter_app/` 已由用户本机创建，初始 `flutter analyze` 已通过；当前接入 Mock API 后待复验 |
 | P0-003 | Done | 已创建根目录和后端 `.env.example`，无真实密钥 |
 | P0-004 | Done | 已创建 `scripts/generate_mock_data.mjs` 并生成 `data/mock_products.json` |
 | P0-005 | In Progress | 已补充当前实际结构说明，后续 Flutter 创建后继续更新 |

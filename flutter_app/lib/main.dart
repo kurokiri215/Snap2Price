@@ -1,0 +1,724 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+
+void main() {
+  runApp(const Snap2PriceApp());
+}
+
+class Snap2PriceApp extends StatelessWidget {
+  const Snap2PriceApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Snap2Price',
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF0F766E),
+          brightness: Brightness.light,
+        ),
+        useMaterial3: true,
+      ),
+      home: const HomePage(),
+    );
+  }
+}
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  final ApiClient _api = ApiClient();
+  final TextEditingController _imageController = TextEditingController(
+    text: 'mock iphone black product image',
+  );
+  final TextEditingController _filterController = TextEditingController(
+    text: '5000元以内黑色Apple',
+  );
+
+  bool _loading = false;
+  String? _error;
+  RecognitionData? _recognition;
+  List<Product> _products = const [];
+  List<SuggestionCardData> _suggestions = const [];
+  Map<String, dynamic>? _conditions;
+
+  @override
+  void dispose() {
+    _imageController.dispose();
+    _filterController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _recognize() async {
+    await _run(() async {
+      final result = await _api.recognize(_imageController.text);
+      final suggestions = await _api.generateSuggestions(
+        category: result.attributes.category,
+      );
+      setState(() {
+        _recognition = result;
+        _products = result.products;
+        _suggestions = suggestions;
+        _conditions = null;
+      });
+    });
+  }
+
+  Future<void> _filter() async {
+    await _run(() async {
+      final result = await _api.parseFilter(_filterController.text);
+      final suggestions = await _api.generateSuggestions();
+      setState(() {
+        _products = result.products;
+        _suggestions = suggestions;
+        _conditions = result.conditions;
+      });
+    });
+  }
+
+  Future<void> _run(Future<void> Function() task) async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+
+    try {
+      await task();
+    } catch (error) {
+      setState(() {
+        _error = error.toString();
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF6F8F8),
+      appBar: AppBar(
+        title: const Text('Snap2Price'),
+        actions: [
+          IconButton(
+            tooltip: '识别示例',
+            onPressed: _loading ? null : _recognize,
+            icon: const Icon(Icons.document_scanner_outlined),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final wide = constraints.maxWidth >= 980;
+            final content = [
+              _ControlPanel(
+                imageController: _imageController,
+                filterController: _filterController,
+                loading: _loading,
+                recognition: _recognition,
+                conditions: _conditions,
+                onRecognize: _recognize,
+                onFilter: _filter,
+              ),
+              _ResultPanel(
+                products: _products,
+                suggestions: _suggestions,
+                loading: _loading,
+                error: _error,
+              ),
+            ];
+
+            return Padding(
+              padding: const EdgeInsets.all(16),
+              child: wide
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(width: 360, child: content.first),
+                        const SizedBox(width: 16),
+                        Expanded(child: content.last),
+                      ],
+                    )
+                  : ListView(
+                      children: [
+                        content.first,
+                        const SizedBox(height: 16),
+                        content.last,
+                      ],
+                    ),
+            );
+          },
+        ),
+      ),
+      floatingActionButton: _loading
+          ? FloatingActionButton.small(
+              onPressed: null,
+              backgroundColor: colorScheme.surface,
+              child: const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            )
+          : null,
+    );
+  }
+}
+
+class _ControlPanel extends StatelessWidget {
+  const _ControlPanel({
+    required this.imageController,
+    required this.filterController,
+    required this.loading,
+    required this.recognition,
+    required this.conditions,
+    required this.onRecognize,
+    required this.onFilter,
+  });
+
+  final TextEditingController imageController;
+  final TextEditingController filterController;
+  final bool loading;
+  final RecognitionData? recognition;
+  final Map<String, dynamic>? conditions;
+  final VoidCallback onRecognize;
+  final VoidCallback onFilter;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Panel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _SectionTitle(icon: Icons.camera_alt_outlined, title: '图片识别'),
+              const SizedBox(height: 12),
+              TextField(
+                controller: imageController,
+                minLines: 2,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: '图片输入',
+                  hintText: '当前阶段可输入 mock image 描述',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: loading ? null : onRecognize,
+                icon: const Icon(Icons.search),
+                label: const Text('识别并检索'),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _Panel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _SectionTitle(icon: Icons.tune, title: '自然语言筛选'),
+              const SizedBox(height: 12),
+              TextField(
+                controller: filterController,
+                decoration: const InputDecoration(
+                  labelText: '筛选条件',
+                  hintText: '例如：5000元以内黑色Apple',
+                  border: OutlineInputBorder(),
+                ),
+                onSubmitted: (_) {
+                  if (!loading) onFilter();
+                },
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: loading ? null : onFilter,
+                icon: const Icon(Icons.filter_alt_outlined),
+                label: const Text('应用筛选'),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (recognition != null)
+          _Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _SectionTitle(icon: Icons.fact_check_outlined, title: '识别属性'),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _InfoChip(
+                      label: '类目',
+                      value: recognition!.attributes.category,
+                    ),
+                    _InfoChip(
+                      label: '品牌',
+                      value: recognition!.attributes.brand ?? '-',
+                    ),
+                    _InfoChip(
+                      label: '型号',
+                      value: recognition!.attributes.model ?? '-',
+                    ),
+                    _InfoChip(
+                      label: '置信度',
+                      value:
+                          '${(recognition!.attributes.confidence * 100).round()}%',
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        if (conditions != null) ...[
+          const SizedBox(height: 12),
+          _Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _SectionTitle(icon: Icons.rule, title: '已应用条件'),
+                const SizedBox(height: 12),
+                Text(
+                  const JsonEncoder.withIndent('  ').convert(conditions),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _ResultPanel extends StatelessWidget {
+  const _ResultPanel({
+    required this.products,
+    required this.suggestions,
+    required this.loading,
+    required this.error,
+  });
+
+  final List<Product> products;
+  final List<SuggestionCardData> suggestions;
+  final bool loading;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) {
+    if (error != null) {
+      return _Panel(
+        child: Row(
+          children: [
+            const Icon(Icons.error_outline, color: Colors.red),
+            const SizedBox(width: 8),
+            Expanded(child: Text(error!)),
+          ],
+        ),
+      );
+    }
+
+    if (products.isEmpty && !loading) {
+      return const _Panel(child: _EmptyState());
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (suggestions.isNotEmpty)
+          _Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const _SectionTitle(icon: Icons.auto_awesome, title: '智能建议'),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: suggestions
+                      .map((item) => _SuggestionCard(item: item))
+                      .toList(),
+                ),
+              ],
+            ),
+          ),
+        if (suggestions.isNotEmpty) const SizedBox(height: 12),
+        _Panel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _SectionTitle(
+                icon: Icons.shopping_bag_outlined,
+                title: '商品结果（${products.length}）',
+              ),
+              const SizedBox(height: 12),
+              ...products
+                  .take(24)
+                  .map((product) => _ProductTile(product: product)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ProductTile extends StatelessWidget {
+  const _ProductTile({required this.product});
+
+  final Product product;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF9FBFB),
+        border: Border.all(color: const Color(0xFFE1E7E7)),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: const Color(0xFFE4F2F0),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Icon(Icons.inventory_2_outlined),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  product.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    _Meta(label: product.platform),
+                    _Meta(label: product.storeType),
+                    _Meta(label: '销量 ${product.sales}'),
+                    _Meta(label: '评分 ${product.rating}'),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            '¥${product.price}',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: const Color(0xFFB42318),
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SuggestionCard extends StatelessWidget {
+  const _SuggestionCard({required this.item});
+
+  final SuggestionCardData item;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 240,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          border: Border.all(color: const Color(0xFFD5E5E2)),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(item.title, style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 6),
+            Text(
+              item.description,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Panel extends StatelessWidget {
+  const _Panel({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE0E7E7)),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({required this.icon, required this.title});
+
+  final IconData icon;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 20),
+        const SizedBox(width: 8),
+        Text(title, style: Theme.of(context).textTheme.titleMedium),
+      ],
+    );
+  }
+}
+
+class _InfoChip extends StatelessWidget {
+  const _InfoChip({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Chip(label: Text('$label：$value'));
+  }
+}
+
+class _Meta extends StatelessWidget {
+  const _Meta({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      label,
+      style: Theme.of(
+        context,
+      ).textTheme.bodySmall?.copyWith(color: const Color(0xFF5F6F6D)),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      height: 260,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.document_scanner_outlined, size: 40),
+            SizedBox(height: 12),
+            Text('输入图片描述并开始识别'),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ApiClient {
+  static const String baseUrl = 'http://localhost:3000/api/v1';
+
+  Future<RecognitionData> recognize(String image) async {
+    final json = await _post('/product/recognize', {'image': image});
+    return RecognitionData.fromJson(json['data'] as Map<String, dynamic>);
+  }
+
+  Future<FilterResult> parseFilter(String query) async {
+    final json = await _post('/filter/parse', {'query': query});
+    return FilterResult.fromJson(json['data'] as Map<String, dynamic>);
+  }
+
+  Future<List<SuggestionCardData>> generateSuggestions({
+    String? category,
+  }) async {
+    final body = <String, dynamic>{'limit': 20};
+    if (category != null) {
+      body['category'] = category;
+    }
+    final json = await _post('/suggestion/generate', body);
+    final data = json['data'] as Map<String, dynamic>;
+    final suggestions = data['suggestions'] as List<dynamic>;
+    return suggestions
+        .map(
+          (item) => SuggestionCardData.fromJson(item as Map<String, dynamic>),
+        )
+        .toList();
+  }
+
+  Future<Map<String, dynamic>> _post(
+    String path,
+    Map<String, dynamic> body,
+  ) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl$path'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(body),
+    );
+
+    final json = jsonDecode(response.body) as Map<String, dynamic>;
+    if (response.statusCode >= 400 || json['success'] != true) {
+      final error = json['error'] as Map<String, dynamic>?;
+      throw Exception(error?['message'] ?? '请求失败');
+    }
+    return json;
+  }
+}
+
+class RecognitionData {
+  const RecognitionData({
+    required this.sessionId,
+    required this.attributes,
+    required this.products,
+  });
+
+  final String sessionId;
+  final ProductAttributes attributes;
+  final List<Product> products;
+
+  factory RecognitionData.fromJson(Map<String, dynamic> json) {
+    final products = json['products'] as List<dynamic>;
+    return RecognitionData(
+      sessionId: json['sessionId'] as String,
+      attributes: ProductAttributes.fromJson(
+        json['attributes'] as Map<String, dynamic>,
+      ),
+      products: products
+          .map((item) => Product.fromJson(item as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+}
+
+class FilterResult {
+  const FilterResult({required this.conditions, required this.products});
+
+  final Map<String, dynamic> conditions;
+  final List<Product> products;
+
+  factory FilterResult.fromJson(Map<String, dynamic> json) {
+    final products = json['products'] as List<dynamic>;
+    return FilterResult(
+      conditions: json['conditions'] as Map<String, dynamic>,
+      products: products
+          .map((item) => Product.fromJson(item as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+}
+
+class ProductAttributes {
+  const ProductAttributes({
+    required this.category,
+    required this.brand,
+    required this.model,
+    required this.confidence,
+  });
+
+  final String category;
+  final String? brand;
+  final String? model;
+  final double confidence;
+
+  factory ProductAttributes.fromJson(Map<String, dynamic> json) {
+    return ProductAttributes(
+      category: json['category'] as String,
+      brand: json['brand'] as String?,
+      model: json['model'] as String?,
+      confidence: (json['confidence'] as num).toDouble(),
+    );
+  }
+}
+
+class Product {
+  const Product({
+    required this.title,
+    required this.platform,
+    required this.price,
+    required this.sales,
+    required this.rating,
+    required this.storeType,
+  });
+
+  final String title;
+  final String platform;
+  final int price;
+  final int sales;
+  final double rating;
+  final String storeType;
+
+  factory Product.fromJson(Map<String, dynamic> json) {
+    final store = json['store'] as Map<String, dynamic>;
+    return Product(
+      title: json['title'] as String,
+      platform: json['platform'] as String,
+      price: (json['price'] as num).round(),
+      sales: json['sales'] as int,
+      rating: (json['rating'] as num).toDouble(),
+      storeType: store['type'] as String,
+    );
+  }
+}
+
+class SuggestionCardData {
+  const SuggestionCardData({required this.title, required this.description});
+
+  final String title;
+  final String description;
+
+  factory SuggestionCardData.fromJson(Map<String, dynamic> json) {
+    return SuggestionCardData(
+      title: json['title'] as String,
+      description: json['description'] as String,
+    );
+  }
+}
