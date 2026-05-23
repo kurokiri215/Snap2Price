@@ -1,0 +1,489 @@
+# 数据设计
+
+> AI 拍照识物与智能比价购物助手 - 数据模型与模拟数据设计
+
+---
+
+## 当前实现状态（2026-05-23）
+
+已新增 Mock 数据生成入口：
+
+```bash
+node scripts/generate_mock_data.mjs
+```
+
+当前输出：
+
+- 文件：`data/mock_products.json`
+- 数量：120 条商品
+- 平台：`taobao`、`jd`、`pdd`，每个平台 40 条
+- 类目：手机、电脑、鞋服、家电、数码、美妆
+- 字段：与 `Product` 模型保持一致，包含平台、标题、类目、品牌、型号、价格、原价、颜色、图片 URL、销量、评分、店铺、标签、扩展属性
+
+后续 P1 阶段将由 `MockDataSource` 读取该文件，并支持关键词、类目、品牌、价格、颜色等筛选。
+
+---
+
+## 一、数据模型定义
+
+### 1.1 商品数据模型
+
+```typescript
+interface Product {
+  id: string;                      // UUID
+  platform: 'taobao' | 'jd' | 'pdd'; // 电商平台
+  title: string;                   // 商品标题
+  category: string;                // 类目
+  brand: string | null;            // 品牌
+  model: string | null;            // 型号
+  price: number;                   // 当前价格
+  original_price: number | null;   // 原价（如有折扣）
+  color: string | null;            // 颜色
+  size: string | null;             // 尺寸
+  image_url: string;               // 商品图片URL
+  sales: number;                   // 销量
+  rating: number;                  // 评分（0-5）
+  review_count: number;            // 评论数
+  store: {
+    name: string;                  // 店铺名称
+    type: 'official' | 'flagship' | 'regular'; // 店铺类型
+    rating: number;                // 店铺评分
+  };
+  tags: string[];                  // 标签（热销、新品等）
+  attributes: Record<string, string>; // 其他属性
+}
+```
+
+### 1.2 商品属性模型（VLM输出）
+
+```typescript
+interface ProductAttributes {
+  category: string;                // 类目（必须）
+  brand: string | null;            // 品牌
+  model: string | null;            // 型号
+  color: string | null;            // 颜色
+  size: string | null;             // 尺寸
+  price_range: {
+    min: number;
+    max: number;
+  } | null;
+  keywords: string[];              // 搜索关键词（必须）
+  confidence: number;              // 识别置信度（必须）
+}
+```
+
+### 1.3 筛选条件模型
+
+```typescript
+interface FilterConditions {
+  price?: {
+    min?: number;
+    max?: number;
+  };
+  color?: string | string[];       // 支持多个颜色
+  brand?: string;
+  rating?: {
+    min?: number;
+  };
+  sales?: {
+    min?: number;
+  };
+  store_type?: 'official' | 'flagship' | 'regular';
+}
+```
+
+### 1.4 建议卡片模型
+
+```typescript
+interface SuggestionCard {
+  type: string;                    // 卡片类型
+  title: string;                   // 标题
+  description: string;             // 描述
+  action: 'sort' | 'filter' | 'search';
+  params: object;                  // 操作参数
+  priority: number;                // 优先级（1-5）
+}
+```
+
+### 1.5 会话模型
+
+```typescript
+interface Session {
+  id: string;                      // 会话ID
+  user_id?: string;                // 用户ID（预留）
+  image_url: string;               // 上传的图片URL
+  attributes: ProductAttributes;   // 识别结果
+  products: Product[];             // 当前商品列表
+  applied_filters: FilterConditions; // 已应用的筛选
+  history: Message[];              // 对话历史
+  created_at: Date;
+  updated_at: Date;
+}
+
+interface Message {
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: Date;
+}
+```
+
+---
+
+## 二、数据库Schema（Prisma）
+
+```prisma
+// prisma/schema.prisma
+
+model Product {
+  id            String   @id @default(uuid())
+  platform      String
+  title         String
+  category      String
+  brand         String?
+  model         String?
+  price         Float
+  originalPrice Float?
+  color         String?
+  size          String?
+  imageUrl      String
+  sales         Int      @default(0)
+  rating        Float    @default(0)
+  reviewCount   Int      @default(0)
+  storeName     String
+  storeType     String   @default("regular")
+  storeRating   Float    @default(0)
+  tags          String[]
+  attributes    Json
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([category, brand])
+  @@index([price])
+  @@index([rating])
+  @@index([sales])
+  @@index([platform])
+}
+
+model RecognitionSession {
+  id            String   @id @default(uuid())
+  userId        String?
+  imageUrl      String
+  attributes    Json
+  products      Json
+  appliedFilters Json?
+  history       Json
+  status        String   @default("active")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([createdAt])
+}
+```
+
+---
+
+## 三、模拟数据设计
+
+### 3.1 商品类目与数据量
+
+| 类目 | 品牌（示例） | 数据量 |
+|-----|-------------|--------|
+| 手机 | Apple、华为、小米、OPPO、vivo、三星 | 150条 |
+| 电脑 | Apple、联想、华硕、戴尔、惠普 | 100条 |
+| 服装 | Nike、Adidas、李宁、安踏、Uniqlo | 150条 |
+| 家电 | 索尼、JBL、Anker、小米、华为 | 100条 |
+| 美妆 | 欧莱雅、兰蔻、雅诗兰黛、SK-II | 80条 |
+| 其他 | 耳机、充电器、键盘等混合 | 70条 |
+
+**总计**：约 650 条商品数据
+
+### 3.2 平台分布
+
+| 平台 | 每类目数量 | 总计 |
+|-----|----------|------|
+| 淘宝 | ~40条/类目 | ~240条 |
+| 京东 | ~30条/类目 | ~180条 |
+| 拼多多 | ~20条/类目 | ~120条 |
+
+### 3.3 价格分布策略
+
+每个类目设置合理的价格区间：
+
+| 类目 | 价格区间 |
+|-----|---------|
+| 手机 | 1000 - 15000 |
+| 电脑 | 2000 - 30000 |
+| 服装 | 50 - 2000 |
+| 家电 | 50 - 5000 |
+| 美妆 | 30 - 2000 |
+| 其他 | 10 - 1000 |
+
+### 3.4 店铺类型分布
+
+| 店铺类型 | 占比 |
+|---------|------|
+| official（官方店） | 15% |
+| flagship（旗舰店） | 25% |
+| regular（普通店） | 60% |
+
+---
+
+## 四、数据生成脚本
+
+### 4.1 商品模板定义
+
+```typescript
+// data/templates/product_templates.ts
+
+const productTemplates = [
+  // 手机类目
+  { category: '手机', brand: 'Apple', models: ['iPhone 15', 'iPhone 15 Pro', 'iPhone 15 Pro Max'], colors: ['黑色', '白色', '蓝色', '原色钛金属'], priceRange: [5000, 15000] },
+  { category: '手机', brand: '华为', models: ['Mate 60', 'Mate 60 Pro', 'P60'], colors: ['黑色', '白色', '金色'], priceRange: [3000, 9000] },
+  { category: '手机', brand: '小米', models: ['14', '14 Pro', '14 Ultra'], colors: ['黑色', '白色', '绿色'], priceRange: [2000, 6000] },
+
+  // 电脑类目
+  { category: '电脑', brand: 'Apple', models: ['MacBook Air', 'MacBook Pro 14', 'MacBook Pro 16'], colors: ['银色', '深空灰'], priceRange: [8000, 30000] },
+  { category: '电脑', brand: '联想', models: ['ThinkPad X1', 'ThinkPad T14', '小新Pro'], colors: ['黑色', '银色'], priceRange: [3000, 15000] },
+
+  // 服装类目
+  { category: '服装', brand: 'Nike', models: ['Air Force 1', 'Air Max', 'Dunk'], colors: ['白色', '黑色', '红色', '蓝色'], priceRange: [300, 1500] },
+  { category: '服装', brand: 'Adidas', models: ['UltraBoost', 'Yeezy', 'Stan Smith'], colors: ['白色', '黑色', '灰色'], priceRange: [200, 2000] },
+
+  // 更多类目...
+];
+
+const platforms = ['taobao', 'jd', 'pdd'];
+const storeTypes = ['official', 'flagship', 'regular'];
+const tags = ['热销', '新品', '包邮', '正品', '促销', '限时特惠', '好评如潮', '爆款'];
+```
+
+### 4.2 数据生成函数
+
+```typescript
+// data/generator.ts
+
+function generateProduct(template: ProductTemplate, platform: string): Product {
+  const model = randomChoice(template.models);
+  const color = randomChoice(template.colors);
+  const basePrice = randomInRange(template.priceRange[0], template.priceRange[1]);
+  const price = adjustByPlatform(basePrice, platform); // 不同平台略有差异
+
+  const storeType = randomChoiceByWeight(['official', 'flagship', 'regular'], [0.15, 0.25, 0.6]);
+
+  return {
+    id: uuidv4(),
+    platform,
+    title: `${template.brand} ${model} ${color}`,
+    category: template.category,
+    brand: template.brand,
+    model,
+    price,
+    originalPrice: price * 1.2, // 原价略高
+    color,
+    imageUrl: `https://placeholder.com/${template.category}/${template.brand}/${model}.jpg`,
+    sales: randomInt(100, 100000),
+    rating: randomFloat(4.0, 5.0),
+    reviewCount: randomInt(50, 10000),
+    store: {
+      name: `${template.brand}${storeType === 'official' ? '官方店' : storeType === 'flagship' ? '旗舰店' : '专营店'}`,
+      type: storeType,
+      rating: randomFloat(4.5, 5.0)
+    },
+    tags: randomSample(tags, 3),
+    attributes: generateAttributes(template)
+  };
+}
+
+function adjustByPlatform(basePrice: number, platform: string): number {
+  // 淘宝略低，京东略高，拼多多最低
+  const factor = { taobao: 0.95, jd: 1.05, pdd: 0.85 };
+  return Math.round(basePrice * factor[platform]);
+}
+```
+
+### 4.3 执行生成
+
+```typescript
+// scripts/generate_data.ts
+
+async function generateAllProducts(): Promise<Product[]> {
+  const products: Product[] = [];
+
+  for (const template of productTemplates) {
+    for (const platform of platforms) {
+      // 每个模板每个平台生成多条
+      const count = getTemplateCount(template.category, platform);
+      for (let i = 0; i < count; i++) {
+        products.push(generateProduct(template, platform));
+      }
+    }
+  }
+
+  return products;
+}
+
+// 保存到JSON文件
+const products = await generateAllProducts();
+fs.writeFileSync('data/mock_products.json', JSON.stringify(products, null, 2));
+```
+
+---
+
+## 五、数据填充流程
+
+```
+1. 执行数据生成脚本
+   → node scripts/generate_data.ts
+
+2. 输出 mock_products.json
+   → data/mock_products.json
+
+3. 数据库填充
+   → npx prisma db seed
+
+4. 验证数据
+   → 查询确认数据量和分布
+```
+
+---
+
+## 六、数据源适配器设计
+
+### 6.1 DataSource接口
+
+```typescript
+// backend/src/data/sources/interface.ts
+
+interface DataSource {
+  name: string;
+  search(params: SearchParams): Promise<Product[]>;
+  getProductById(id: string): Promise<Product | null>;
+}
+
+interface SearchParams {
+  keywords: string[];
+  category?: string;
+  brand?: string;
+  model?: string;
+  color?: string;
+  priceMin?: number;
+  priceMax?: number;
+  limit?: number;
+}
+```
+
+### 6.2 Mock数据源实现
+
+```typescript
+// backend/src/data/sources/mock.source.ts
+
+class MockDataSource implements DataSource {
+  name = 'Mock';
+  private products: Product[];
+
+  constructor() {
+    this.products = loadMockProducts();
+  }
+
+  async search(params: SearchParams): Promise<Product[]> {
+    let filtered = [...this.products];
+
+    // 关键词匹配
+    if (params.keywords?.length > 0) {
+      filtered = filtered.filter(p =>
+        params.keywords.some(k =>
+          p.title.includes(k) ||
+          p.brand?.includes(k) ||
+          p.model?.includes(k) ||
+          p.tags.includes(k)
+        )
+      );
+    }
+
+    // 类目过滤
+    if (params.category) {
+      filtered = filtered.filter(p => p.category === params.category);
+    }
+
+    // 品牌过滤
+    if (params.brand) {
+      filtered = filtered.filter(p => p.brand === params.brand);
+    }
+
+    // 价格区间过滤
+    if (params.priceMin) {
+      filtered = filtered.filter(p => p.price >= params.priceMin);
+    }
+    if (params.priceMax) {
+      filtered = filtered.filter(p => p.price <= params.priceMax);
+    }
+
+    // 限制返回数量
+    return filtered.slice(0, params.limit || 50);
+  }
+}
+```
+
+### 6.3 适配器工厂
+
+```typescript
+// backend/src/data/sources/factory.ts
+
+class DataSourceFactory {
+  private sources: Map<string, DataSource> = new Map();
+
+  register(name: string, source: DataSource) {
+    this.sources.set(name, source);
+  }
+
+  get(name: string): DataSource | undefined {
+    return this.sources.get(name);
+  }
+
+  getAll(): DataSource[] {
+    return Array.from(this.sources.values());
+  }
+
+  // 初始化默认数据源
+  initDefaults() {
+    this.register('mock', new MockDataSource());
+    // 预留真实API适配器
+    // this.register('taobao', new TaobaoDataSource());
+    // this.register('jd', new JDDataSource());
+  }
+}
+```
+
+---
+
+## 七、缓存设计
+
+### 7.1 缓存策略
+
+| 缓存键 | 内容 | TTL | 说明 |
+|-------|------|-----|------|
+| `product:hot:{category}` | 热门商品列表 | 30分钟 | 按类目缓存 |
+| `recognition:{imageHash}` | 识别结果 | 1小时 | 相似图片复用 |
+| `session:{sessionId}` | 会话数据 | 会话期间 | 用户会话上下文 |
+
+### 7.2 Redis缓存实现
+
+```typescript
+// backend/src/data/cache/redis.ts
+
+class RedisCache {
+  async get(key: string): Promise<any | null>;
+  async set(key: string, value: any, ttl?: number): Promise<void>;
+  async del(key: string): Promise<void>;
+}
+
+// 商品缓存
+async function cacheProducts(category: string, products: Product[]) {
+  await redis.set(`product:hot:${category}`, JSON.stringify(products), 1800);
+}
+
+// 识别结果缓存
+async function cacheRecognition(imageHash: string, attributes: ProductAttributes) {
+  await redis.set(`recognition:${imageHash}`, JSON.stringify(attributes), 3600);
+}
+```

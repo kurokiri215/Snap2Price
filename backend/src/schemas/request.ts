@@ -1,0 +1,27 @@
+import { z } from 'zod';
+
+export const recognizeRequestSchema = z.object({
+  image: z.string().min(1, 'image is required'),
+  sessionId: z.string().uuid().optional()
+});
+
+export const searchRequestSchema = z.object({
+  keywords: z.array(z.string()).optional().default([]),
+  category: z.string().optional(),
+  brand: z.string().optional(),
+  model: z.string().optional(),
+  color: z.string().optional(),
+  priceMin: z.number().nonnegative().optional(),
+  priceMax: z.number().nonnegative().optional(),
+  limit: z.number().int().positive().max(100).optional().default(50)
+});
+
+export const parseFilterRequestSchema = z.object({
+  sessionId: z.string().uuid().optional(),
+  query: z.string().min(1, 'query is required'),
+  base: searchRequestSchema.partial().optional()
+});
+
+export type RecognizeRequest = z.infer<typeof recognizeRequestSchema>;
+export type SearchRequest = z.infer<typeof searchRequestSchema>;
+export type ParseFilterRequest = z.infer<typeof parseFilterRequestSchema>;

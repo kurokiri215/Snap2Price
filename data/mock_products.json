@@ -1,0 +1,3599 @@
+[
+  {
+    "id": "b546408a-46f2-4f3f-b3bb-6d0efe4d97a9",
+    "platform": "taobao",
+    "title": "Apple iPhone 15 原色钛金属 淘宝旗舰店",
+    "category": "手机",
+    "brand": "Apple",
+    "model": "iPhone 15",
+    "price": 10040,
+    "original_price": 10642,
+    "color": "原色钛金属",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/Apple-iPhone 15-1.jpg",
+    "sales": 77809,
+    "rating": 4.3,
+    "review_count": 1938,
+    "store": {
+      "name": "Apple旗舰店",
+      "type": "flagship",
+      "rating": 4.8
+    },
+    "tags": [
+      "性价比",
+      "正品"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "e1a5f1e4-3716-484e-b0f4-9f39ae197b9d",
+    "platform": "taobao",
+    "title": "Apple iPhone 15 Pro Max 白色 淘宝官方店",
+    "category": "手机",
+    "brand": "Apple",
+    "model": "iPhone 15 Pro Max",
+    "price": 12680,
+    "original_price": 14836,
+    "color": "白色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/Apple-iPhone 15 Pro Max-2.jpg",
+    "sales": 62421,
+    "rating": 4.9,
+    "review_count": 11724,
+    "store": {
+      "name": "Apple官方店",
+      "type": "official",
+      "rating": 4.8
+    },
+    "tags": [
+      "热销"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "89d618c3-a71b-422a-9fa8-0832d7d1f4df",
+    "platform": "taobao",
+    "title": "Apple iPhone 15 Pro 黑色 淘宝旗舰店",
+    "category": "手机",
+    "brand": "Apple",
+    "model": "iPhone 15 Pro",
+    "price": 8190,
+    "original_price": 9009,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/Apple-iPhone 15 Pro-3.jpg",
+    "sales": 46286,
+    "rating": 4.9,
+    "review_count": 12310,
+    "store": {
+      "name": "Apple旗舰店",
+      "type": "flagship",
+      "rating": 4.7
+    },
+    "tags": [
+      "好评如潮"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "d6a3474c-0847-455b-807f-7af4f547ee32",
+    "platform": "taobao",
+    "title": "Apple iPhone 15 Pro 黑色 淘宝专营店",
+    "category": "手机",
+    "brand": "Apple",
+    "model": "iPhone 15 Pro",
+    "price": 5893,
+    "original_price": 6718,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/Apple-iPhone 15 Pro-4.jpg",
+    "sales": 48348,
+    "rating": 4.6,
+    "review_count": 17332,
+    "store": {
+      "name": "Apple专营店",
+      "type": "regular",
+      "rating": 4.7
+    },
+    "tags": [
+      "热销"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "0b5b1f9a-1708-4905-8202-03b1daa7515c",
+    "platform": "jd",
+    "title": "Apple iPhone 15 黑色 京东旗舰店",
+    "category": "手机",
+    "brand": "Apple",
+    "model": "iPhone 15",
+    "price": 12899,
+    "original_price": null,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/Apple-iPhone 15-1.jpg",
+    "sales": 55224,
+    "rating": 5,
+    "review_count": 17819,
+    "store": {
+      "name": "Apple旗舰店",
+      "type": "flagship",
+      "rating": 4.4
+    },
+    "tags": [
+      "包邮",
+      "正品",
+      "同款低价"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "d7e53d02-04f4-4075-a4bd-ddbdd591969f",
+    "platform": "jd",
+    "title": "Apple iPhone 15 Pro Max 原色钛金属 京东专营店",
+    "category": "手机",
+    "brand": "Apple",
+    "model": "iPhone 15 Pro Max",
+    "price": 14199,
+    "original_price": null,
+    "color": "原色钛金属",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/Apple-iPhone 15 Pro Max-2.jpg",
+    "sales": 41506,
+    "rating": 4.2,
+    "review_count": 3558,
+    "store": {
+      "name": "Apple专营店",
+      "type": "regular",
+      "rating": 4.5
+    },
+    "tags": [
+      "热销"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "09f8f2af-ce40-413f-8373-3fb650447d3a",
+    "platform": "jd",
+    "title": "Apple iPhone 15 Pro Max 白色 京东官方店",
+    "category": "手机",
+    "brand": "Apple",
+    "model": "iPhone 15 Pro Max",
+    "price": 6534,
+    "original_price": 7906,
+    "color": "白色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/Apple-iPhone 15 Pro Max-3.jpg",
+    "sales": 43879,
+    "rating": 4.3,
+    "review_count": 4395,
+    "store": {
+      "name": "Apple官方店",
+      "type": "official",
+      "rating": 4.6
+    },
+    "tags": [
+      "热销",
+      "新品",
+      "正品"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "eed56825-48c6-403f-baf1-a502fd24eebb",
+    "platform": "jd",
+    "title": "Apple iPhone 15 Pro Max 蓝色 京东官方店",
+    "category": "手机",
+    "brand": "Apple",
+    "model": "iPhone 15 Pro Max",
+    "price": 10346,
+    "original_price": 12622,
+    "color": "蓝色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/Apple-iPhone 15 Pro Max-4.jpg",
+    "sales": 93009,
+    "rating": 4.1,
+    "review_count": 11619,
+    "store": {
+      "name": "Apple官方店",
+      "type": "official",
+      "rating": 4.6
+    },
+    "tags": [
+      "限时优惠",
+      "包邮",
+      "新品"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "9ebe743e-990e-4c26-a32c-42f3bbdb4b6a",
+    "platform": "pdd",
+    "title": "Apple iPhone 15 Pro 蓝色 拼多多专营店",
+    "category": "手机",
+    "brand": "Apple",
+    "model": "iPhone 15 Pro",
+    "price": 6619,
+    "original_price": null,
+    "color": "蓝色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/Apple-iPhone 15 Pro-1.jpg",
+    "sales": 77112,
+    "rating": 4.6,
+    "review_count": 6819,
+    "store": {
+      "name": "Apple专营店",
+      "type": "regular",
+      "rating": 4.7
+    },
+    "tags": [
+      "热销",
+      "同款低价"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "5b695327-40b7-41e1-a8da-c0ca97c0c8cf",
+    "platform": "pdd",
+    "title": "Apple iPhone 15 白色 拼多多旗舰店",
+    "category": "手机",
+    "brand": "Apple",
+    "model": "iPhone 15",
+    "price": 8148,
+    "original_price": null,
+    "color": "白色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/Apple-iPhone 15-2.jpg",
+    "sales": 49659,
+    "rating": 4.9,
+    "review_count": 2096,
+    "store": {
+      "name": "Apple旗舰店",
+      "type": "flagship",
+      "rating": 4.9
+    },
+    "tags": [
+      "性价比"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "97d4216b-b76b-4093-8383-0db121697df4",
+    "platform": "pdd",
+    "title": "Apple iPhone 15 Pro Max 原色钛金属 拼多多专营店",
+    "category": "手机",
+    "brand": "Apple",
+    "model": "iPhone 15 Pro Max",
+    "price": 6967,
+    "original_price": null,
+    "color": "原色钛金属",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/Apple-iPhone 15 Pro Max-3.jpg",
+    "sales": 27818,
+    "rating": 4.8,
+    "review_count": 7212,
+    "store": {
+      "name": "Apple专营店",
+      "type": "regular",
+      "rating": 5
+    },
+    "tags": [
+      "热销",
+      "正品",
+      "限时优惠"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "97b28f1e-6315-4d66-a4ce-90b778de9eea",
+    "platform": "pdd",
+    "title": "Apple iPhone 15 原色钛金属 拼多多旗舰店",
+    "category": "手机",
+    "brand": "Apple",
+    "model": "iPhone 15",
+    "price": 10031,
+    "original_price": null,
+    "color": "原色钛金属",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/Apple-iPhone 15-4.jpg",
+    "sales": 93589,
+    "rating": 4.4,
+    "review_count": 1567,
+    "store": {
+      "name": "Apple旗舰店",
+      "type": "flagship",
+      "rating": 5
+    },
+    "tags": [
+      "限时优惠",
+      "正品",
+      "同款低价"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "416ec6e1-8e3c-4bfd-b698-b1c2e9b53823",
+    "platform": "taobao",
+    "title": "华为 Pura 70 绿色 淘宝专营店",
+    "category": "手机",
+    "brand": "华为",
+    "model": "Pura 70",
+    "price": 8089,
+    "original_price": 9545,
+    "color": "绿色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/华为-Pura 70-1.jpg",
+    "sales": 75809,
+    "rating": 4.3,
+    "review_count": 13349,
+    "store": {
+      "name": "华为专营店",
+      "type": "regular",
+      "rating": 4.7
+    },
+    "tags": [
+      "同款低价"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "25ba876d-0dad-4714-96c6-dae0d4b87c64",
+    "platform": "taobao",
+    "title": "华为 Pura 70 金色 淘宝官方店",
+    "category": "手机",
+    "brand": "华为",
+    "model": "Pura 70",
+    "price": 7093,
+    "original_price": null,
+    "color": "金色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/华为-Pura 70-2.jpg",
+    "sales": 20834,
+    "rating": 4.2,
+    "review_count": 651,
+    "store": {
+      "name": "华为官方店",
+      "type": "official",
+      "rating": 4.5
+    },
+    "tags": [
+      "同款低价"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "4f64865c-242c-49db-b33e-17cd66a140e5",
+    "platform": "taobao",
+    "title": "华为 Pura 70 白色 淘宝旗舰店",
+    "category": "手机",
+    "brand": "华为",
+    "model": "Pura 70",
+    "price": 7337,
+    "original_price": null,
+    "color": "白色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/华为-Pura 70-3.jpg",
+    "sales": 31633,
+    "rating": 4.3,
+    "review_count": 10033,
+    "store": {
+      "name": "华为旗舰店",
+      "type": "flagship",
+      "rating": 5
+    },
+    "tags": [
+      "包邮",
+      "正品"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "7913fae3-0538-4999-8e52-01a012c7ba70",
+    "platform": "taobao",
+    "title": "华为 Mate 60 Pro 白色 淘宝官方店",
+    "category": "手机",
+    "brand": "华为",
+    "model": "Mate 60 Pro",
+    "price": 4145,
+    "original_price": null,
+    "color": "白色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/华为-Mate 60 Pro-4.jpg",
+    "sales": 22419,
+    "rating": 4.2,
+    "review_count": 14804,
+    "store": {
+      "name": "华为官方店",
+      "type": "official",
+      "rating": 4.9
+    },
+    "tags": [
+      "包邮",
+      "好评如潮",
+      "同款低价"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "f31b213f-7ad4-4aa3-8efc-341bf24ea209",
+    "platform": "jd",
+    "title": "华为 Mate 60 Pro 黑色 京东专营店",
+    "category": "手机",
+    "brand": "华为",
+    "model": "Mate 60 Pro",
+    "price": 5984,
+    "original_price": 7360,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/华为-Mate 60 Pro-1.jpg",
+    "sales": 41461,
+    "rating": 4.9,
+    "review_count": 12404,
+    "store": {
+      "name": "华为专营店",
+      "type": "regular",
+      "rating": 4.4
+    },
+    "tags": [
+      "热销",
+      "新品"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "e5eb0d0f-324f-4dcc-a5b6-5455a493b177",
+    "platform": "jd",
+    "title": "华为 Pura 70 黑色 京东官方店",
+    "category": "手机",
+    "brand": "华为",
+    "model": "Pura 70",
+    "price": 7122,
+    "original_price": null,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/华为-Pura 70-2.jpg",
+    "sales": 20217,
+    "rating": 4.1,
+    "review_count": 8022,
+    "store": {
+      "name": "华为官方店",
+      "type": "official",
+      "rating": 4.7
+    },
+    "tags": [
+      "好评如潮",
+      "包邮"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "920be987-83ab-4adf-abc3-ebfd9070efc8",
+    "platform": "jd",
+    "title": "华为 Mate 60 Pro 白色 京东官方店",
+    "category": "手机",
+    "brand": "华为",
+    "model": "Mate 60 Pro",
+    "price": 4556,
+    "original_price": 4875,
+    "color": "白色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/华为-Mate 60 Pro-3.jpg",
+    "sales": 17446,
+    "rating": 4.9,
+    "review_count": 8211,
+    "store": {
+      "name": "华为官方店",
+      "type": "official",
+      "rating": 4.8
+    },
+    "tags": [
+      "热销",
+      "新品"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "5eebce91-8550-43d6-80f8-38481a5396c5",
+    "platform": "jd",
+    "title": "华为 Mate 60 Pro 金色 京东官方店",
+    "category": "手机",
+    "brand": "华为",
+    "model": "Mate 60 Pro",
+    "price": 7190,
+    "original_price": 8269,
+    "color": "金色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/华为-Mate 60 Pro-4.jpg",
+    "sales": 59820,
+    "rating": 4.9,
+    "review_count": 1675,
+    "store": {
+      "name": "华为官方店",
+      "type": "official",
+      "rating": 4.4
+    },
+    "tags": [
+      "限时优惠",
+      "好评如潮"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "e4620562-a5ad-455f-a74d-71e24560f408",
+    "platform": "pdd",
+    "title": "华为 Pura 70 黑色 拼多多官方店",
+    "category": "手机",
+    "brand": "华为",
+    "model": "Pura 70",
+    "price": 4685,
+    "original_price": 5622,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/华为-Pura 70-1.jpg",
+    "sales": 20713,
+    "rating": 4.2,
+    "review_count": 11621,
+    "store": {
+      "name": "华为官方店",
+      "type": "official",
+      "rating": 5
+    },
+    "tags": [
+      "热销",
+      "新品",
+      "好评如潮"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "dca4060f-81b7-4835-b695-e386ae278f9c",
+    "platform": "pdd",
+    "title": "华为 Pura 70 金色 拼多多专营店",
+    "category": "手机",
+    "brand": "华为",
+    "model": "Pura 70",
+    "price": 6619,
+    "original_price": 8274,
+    "color": "金色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/华为-Pura 70-2.jpg",
+    "sales": 33497,
+    "rating": 5,
+    "review_count": 11556,
+    "store": {
+      "name": "华为专营店",
+      "type": "regular",
+      "rating": 4.9
+    },
+    "tags": [
+      "包邮",
+      "正品",
+      "好评如潮"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "01f23f31-6c58-428c-baa8-17d8012a1744",
+    "platform": "pdd",
+    "title": "华为 Mate 60 白色 拼多多旗舰店",
+    "category": "手机",
+    "brand": "华为",
+    "model": "Mate 60",
+    "price": 7784,
+    "original_price": 8796,
+    "color": "白色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/华为-Mate 60-3.jpg",
+    "sales": 77905,
+    "rating": 4.8,
+    "review_count": 4760,
+    "store": {
+      "name": "华为旗舰店",
+      "type": "flagship",
+      "rating": 4.8
+    },
+    "tags": [
+      "正品",
+      "同款低价",
+      "性价比"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "7a5eaeac-135f-46a4-aec1-bd6970a0988e",
+    "platform": "pdd",
+    "title": "华为 Mate 60 Pro 黑色 拼多多官方店",
+    "category": "手机",
+    "brand": "华为",
+    "model": "Mate 60 Pro",
+    "price": 5228,
+    "original_price": null,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/华为-Mate 60 Pro-4.jpg",
+    "sales": 82701,
+    "rating": 4.6,
+    "review_count": 15042,
+    "store": {
+      "name": "华为官方店",
+      "type": "official",
+      "rating": 4.9
+    },
+    "tags": [
+      "热销",
+      "新品",
+      "正品"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "90758886-a4f0-4e5d-b7ae-48d89f8ceafa",
+    "platform": "taobao",
+    "title": "小米 14 蓝色 淘宝官方店",
+    "category": "手机",
+    "brand": "小米",
+    "model": "14",
+    "price": 5283,
+    "original_price": null,
+    "color": "蓝色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/小米-14-1.jpg",
+    "sales": 58633,
+    "rating": 4.5,
+    "review_count": 12503,
+    "store": {
+      "name": "小米官方店",
+      "type": "official",
+      "rating": 4.5
+    },
+    "tags": [
+      "好评如潮",
+      "包邮"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "0e1a0a27-126c-4f1c-add2-228bda25daec",
+    "platform": "taobao",
+    "title": "小米 14 Pro 黑色 淘宝旗舰店",
+    "category": "手机",
+    "brand": "小米",
+    "model": "14 Pro",
+    "price": 5121,
+    "original_price": 6248,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/小米-14 Pro-2.jpg",
+    "sales": 59964,
+    "rating": 4.8,
+    "review_count": 2488,
+    "store": {
+      "name": "小米旗舰店",
+      "type": "flagship",
+      "rating": 4.5
+    },
+    "tags": [
+      "性价比",
+      "热销"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "01b9a468-1f17-4ca8-b826-b10b1c8317e6",
+    "platform": "taobao",
+    "title": "小米 14 Ultra 黑色 淘宝旗舰店",
+    "category": "手机",
+    "brand": "小米",
+    "model": "14 Ultra",
+    "price": 5117,
+    "original_price": 6396,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/小米-14 Ultra-3.jpg",
+    "sales": 14908,
+    "rating": 5,
+    "review_count": 5355,
+    "store": {
+      "name": "小米旗舰店",
+      "type": "flagship",
+      "rating": 4.9
+    },
+    "tags": [
+      "好评如潮",
+      "包邮"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "15427176-ef3d-42db-96ee-ddbb4b23946e",
+    "platform": "taobao",
+    "title": "小米 14 黑色 淘宝专营店",
+    "category": "手机",
+    "brand": "小米",
+    "model": "14",
+    "price": 5048,
+    "original_price": null,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/小米-14-4.jpg",
+    "sales": 9984,
+    "rating": 4.7,
+    "review_count": 16644,
+    "store": {
+      "name": "小米专营店",
+      "type": "regular",
+      "rating": 4.6
+    },
+    "tags": [
+      "正品",
+      "热销"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "74c1b387-1d92-4bd5-bd86-51bf6140147e",
+    "platform": "jd",
+    "title": "小米 14 Ultra 黑色 京东旗舰店",
+    "category": "手机",
+    "brand": "小米",
+    "model": "14 Ultra",
+    "price": 3014,
+    "original_price": 3285,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/小米-14 Ultra-1.jpg",
+    "sales": 1344,
+    "rating": 4.7,
+    "review_count": 14540,
+    "store": {
+      "name": "小米旗舰店",
+      "type": "flagship",
+      "rating": 4.7
+    },
+    "tags": [
+      "热销",
+      "包邮",
+      "好评如潮"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "040f344d-441e-40f2-866d-20c6d00abb61",
+    "platform": "jd",
+    "title": "小米 14 Pro 蓝色 京东旗舰店",
+    "category": "手机",
+    "brand": "小米",
+    "model": "14 Pro",
+    "price": 3175,
+    "original_price": 3366,
+    "color": "蓝色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/小米-14 Pro-2.jpg",
+    "sales": 89694,
+    "rating": 4.4,
+    "review_count": 9609,
+    "store": {
+      "name": "小米旗舰店",
+      "type": "flagship",
+      "rating": 4.8
+    },
+    "tags": [
+      "正品",
+      "新品",
+      "包邮"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "fc5c3b7b-4813-436b-b556-905cfa04768b",
+    "platform": "jd",
+    "title": "小米 14 白色 京东官方店",
+    "category": "手机",
+    "brand": "小米",
+    "model": "14",
+    "price": 3763,
+    "original_price": null,
+    "color": "白色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/小米-14-3.jpg",
+    "sales": 21928,
+    "rating": 4.7,
+    "review_count": 11474,
+    "store": {
+      "name": "小米官方店",
+      "type": "official",
+      "rating": 4.6
+    },
+    "tags": [
+      "同款低价"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "23c76eec-0930-4215-b3aa-379f829f2209",
+    "platform": "jd",
+    "title": "小米 14 Pro 黑色 京东旗舰店",
+    "category": "手机",
+    "brand": "小米",
+    "model": "14 Pro",
+    "price": 4219,
+    "original_price": 5021,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/小米-14 Pro-4.jpg",
+    "sales": 59281,
+    "rating": 5,
+    "review_count": 5587,
+    "store": {
+      "name": "小米旗舰店",
+      "type": "flagship",
+      "rating": 4.9
+    },
+    "tags": [
+      "包邮",
+      "热销"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "ab5cf8f7-394e-4c0f-a6c3-0edec1227cdb",
+    "platform": "pdd",
+    "title": "小米 14 Pro 黑色 拼多多官方店",
+    "category": "手机",
+    "brand": "小米",
+    "model": "14 Pro",
+    "price": 2863,
+    "original_price": 3436,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/小米-14 Pro-1.jpg",
+    "sales": 41054,
+    "rating": 4.4,
+    "review_count": 7412,
+    "store": {
+      "name": "小米官方店",
+      "type": "official",
+      "rating": 4.6
+    },
+    "tags": [
+      "性价比"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "ea94bbf2-b1fb-4800-9da5-dbb28d9c01ca",
+    "platform": "pdd",
+    "title": "小米 14 Pro 黑色 拼多多专营店",
+    "category": "手机",
+    "brand": "小米",
+    "model": "14 Pro",
+    "price": 6115,
+    "original_price": 7460,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/小米-14 Pro-2.jpg",
+    "sales": 18411,
+    "rating": 4.8,
+    "review_count": 10417,
+    "store": {
+      "name": "小米专营店",
+      "type": "regular",
+      "rating": 4.4
+    },
+    "tags": [
+      "性价比",
+      "包邮",
+      "正品"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "af9373ba-89c3-43c5-9e3d-ca9f460d1628",
+    "platform": "pdd",
+    "title": "小米 14 Pro 黑色 拼多多官方店",
+    "category": "手机",
+    "brand": "小米",
+    "model": "14 Pro",
+    "price": 5964,
+    "original_price": 7276,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/小米-14 Pro-3.jpg",
+    "sales": 71813,
+    "rating": 4.4,
+    "review_count": 12787,
+    "store": {
+      "name": "小米官方店",
+      "type": "official",
+      "rating": 5
+    },
+    "tags": [
+      "同款低价",
+      "热销",
+      "包邮"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "59fc4035-e5b1-41c2-92fd-965c65c1ae2f",
+    "platform": "pdd",
+    "title": "小米 14 Ultra 绿色 拼多多专营店",
+    "category": "手机",
+    "brand": "小米",
+    "model": "14 Ultra",
+    "price": 2584,
+    "original_price": 3023,
+    "color": "绿色",
+    "size": null,
+    "image_url": "https://example.com/mock/手机/小米-14 Ultra-4.jpg",
+    "sales": 60952,
+    "rating": 4.9,
+    "review_count": 17941,
+    "store": {
+      "name": "小米专营店",
+      "type": "regular",
+      "rating": 4.9
+    },
+    "tags": [
+      "热销",
+      "性价比"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "2ba4980f-b121-4b6f-8aab-9c5f64f08008",
+    "platform": "taobao",
+    "title": "Apple MacBook Pro 14 深空灰 淘宝官方店",
+    "category": "电脑",
+    "brand": "Apple",
+    "model": "MacBook Pro 14",
+    "price": 10828,
+    "original_price": 12560,
+    "color": "深空灰",
+    "size": null,
+    "image_url": "https://example.com/mock/电脑/Apple-MacBook Pro 14-1.jpg",
+    "sales": 19511,
+    "rating": 4.2,
+    "review_count": 12309,
+    "store": {
+      "name": "Apple官方店",
+      "type": "official",
+      "rating": 4.9
+    },
+    "tags": [
+      "正品"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "b7277ea4-f820-4ba7-a1e6-c5b896038f64",
+    "platform": "taobao",
+    "title": "Apple MacBook Pro 16 银色 淘宝旗舰店",
+    "category": "电脑",
+    "brand": "Apple",
+    "model": "MacBook Pro 16",
+    "price": 14133,
+    "original_price": null,
+    "color": "银色",
+    "size": null,
+    "image_url": "https://example.com/mock/电脑/Apple-MacBook Pro 16-2.jpg",
+    "sales": 42553,
+    "rating": 4.9,
+    "review_count": 6541,
+    "store": {
+      "name": "Apple旗舰店",
+      "type": "flagship",
+      "rating": 4.6
+    },
+    "tags": [
+      "正品",
+      "新品",
+      "同款低价"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "aa33197f-11d9-4e4b-acd2-0caaf59ce4d6",
+    "platform": "taobao",
+    "title": "Apple MacBook Pro 14 深空灰 淘宝专营店",
+    "category": "电脑",
+    "brand": "Apple",
+    "model": "MacBook Pro 14",
+    "price": 10444,
+    "original_price": 11593,
+    "color": "深空灰",
+    "size": null,
+    "image_url": "https://example.com/mock/电脑/Apple-MacBook Pro 14-3.jpg",
+    "sales": 23813,
+    "rating": 4.2,
+    "review_count": 11014,
+    "store": {
+      "name": "Apple专营店",
+      "type": "regular",
+      "rating": 4.7
+    },
+    "tags": [
+      "正品"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "821afc5a-5353-4622-84c6-48d9f843ad59",
+    "platform": "taobao",
+    "title": "Apple MacBook Pro 14 银色 淘宝旗舰店",
+    "category": "电脑",
+    "brand": "Apple",
+    "model": "MacBook Pro 14",
+    "price": 11404,
+    "original_price": 13457,
+    "color": "银色",
+    "size": null,
+    "image_url": "https://example.com/mock/电脑/Apple-MacBook Pro 14-4.jpg",
+    "sales": 40488,
+    "rating": 4.9,
+    "review_count": 8391,
+    "store": {
+      "name": "Apple旗舰店",
+      "type": "flagship",
+      "rating": 4.5
+    },
+    "tags": [
+      "好评如潮",
+      "限时优惠",
+      "新品"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "65fad569-3c91-4ef5-8ed8-04ef2575082d",
+    "platform": "jd",
+    "title": "Apple MacBook Pro 14 深空灰 京东官方店",
+    "category": "电脑",
+    "brand": "Apple",
+    "model": "MacBook Pro 14",
+    "price": 10178,
+    "original_price": 11501,
+    "color": "深空灰",
+    "size": null,
+    "image_url": "https://example.com/mock/电脑/Apple-MacBook Pro 14-1.jpg",
+    "sales": 16104,
+    "rating": 4.5,
+    "review_count": 14225,
+    "store": {
+      "name": "Apple官方店",
+      "type": "official",
+      "rating": 4.7
+    },
+    "tags": [
+      "好评如潮",
+      "限时优惠"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "aadd6a1d-8eb6-4f35-90fb-a83c5916401c",
+    "platform": "jd",
+    "title": "Apple MacBook Pro 16 午夜色 京东官方店",
+    "category": "电脑",
+    "brand": "Apple",
+    "model": "MacBook Pro 16",
+    "price": 26175,
+    "original_price": 29054,
+    "color": "午夜色",
+    "size": null,
+    "image_url": "https://example.com/mock/电脑/Apple-MacBook Pro 16-2.jpg",
+    "sales": 11096,
+    "rating": 4.8,
+    "review_count": 14080,
+    "store": {
+      "name": "Apple官方店",
+      "type": "official",
+      "rating": 4.7
+    },
+    "tags": [
+      "热销"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "ea56fb8d-a0a5-44bf-a223-14aa4195bc46",
+    "platform": "jd",
+    "title": "Apple MacBook Pro 14 银色 京东专营店",
+    "category": "电脑",
+    "brand": "Apple",
+    "model": "MacBook Pro 14",
+    "price": 9785,
+    "original_price": null,
+    "color": "银色",
+    "size": null,
+    "image_url": "https://example.com/mock/电脑/Apple-MacBook Pro 14-3.jpg",
+    "sales": 95114,
+    "rating": 4.4,
+    "review_count": 6439,
+    "store": {
+      "name": "Apple专营店",
+      "type": "regular",
+      "rating": 4.4
+    },
+    "tags": [
+      "正品",
+      "同款低价",
+      "新品"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "e8b0c960-effc-43ae-9225-b6976b38246a",
+    "platform": "jd",
+    "title": "Apple MacBook Pro 16 深空灰 京东专营店",
+    "category": "电脑",
+    "brand": "Apple",
+    "model": "MacBook Pro 16",
+    "price": 26564,
+    "original_price": 32674,
+    "color": "深空灰",
+    "size": null,
+    "image_url": "https://example.com/mock/电脑/Apple-MacBook Pro 16-4.jpg",
+    "sales": 58105,
+    "rating": 4.8,
+    "review_count": 1795,
+    "store": {
+      "name": "Apple专营店",
+      "type": "regular",
+      "rating": 4.4
+    },
+    "tags": [
+      "正品",
+      "包邮"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "6bcf51aa-31a2-4502-971c-9048b6828f6b",
+    "platform": "pdd",
+    "title": "Apple MacBook Pro 14 午夜色 拼多多旗舰店",
+    "category": "电脑",
+    "brand": "Apple",
+    "model": "MacBook Pro 14",
+    "price": 10736,
+    "original_price": null,
+    "color": "午夜色",
+    "size": null,
+    "image_url": "https://example.com/mock/电脑/Apple-MacBook Pro 14-1.jpg",
+    "sales": 44079,
+    "rating": 4.9,
+    "review_count": 10378,
+    "store": {
+      "name": "Apple旗舰店",
+      "type": "flagship",
+      "rating": 4.8
+    },
+    "tags": [
+      "新品",
+      "正品",
+      "限时优惠"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "f5852497-c706-4acb-a403-1deb8411d96c",
+    "platform": "pdd",
+    "title": "Apple MacBook Pro 14 银色 拼多多旗舰店",
+    "category": "电脑",
+    "brand": "Apple",
+    "model": "MacBook Pro 14",
+    "price": 12805,
+    "original_price": null,
+    "color": "银色",
+    "size": null,
+    "image_url": "https://example.com/mock/电脑/Apple-MacBook Pro 14-2.jpg",
+    "sales": 2238,
+    "rating": 4.8,
+    "review_count": 6662,
+    "store": {
+      "name": "Apple旗舰店",
+      "type": "flagship",
+      "rating": 5
+    },
+    "tags": [
+      "热销",
+      "同款低价"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "bddc716e-04f6-41c3-b238-0168ec024d86",
+    "platform": "pdd",
+    "title": "Apple MacBook Pro 14 银色 拼多多官方店",
+    "category": "电脑",
+    "brand": "Apple",
+    "model": "MacBook Pro 14",
+    "price": 17848,
+    "original_price": null,
+    "color": "银色",
+    "size": null,
+    "image_url": "https://example.com/mock/电脑/Apple-MacBook Pro 14-3.jpg",
+    "sales": 5348,
+    "rating": 4.8,
+    "review_count": 10530,
+    "store": {
+      "name": "Apple官方店",
+      "type": "official",
+      "rating": 4.7
+    },
+    "tags": [
+      "限时优惠",
+      "新品"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "71b43ecb-c459-4c16-9ca9-27f97a9007ee",
+    "platform": "pdd",
+    "title": "Apple MacBook Pro 16 银色 拼多多旗舰店",
+    "category": "电脑",
+    "brand": "Apple",
+    "model": "MacBook Pro 16",
+    "price": 18235,
+    "original_price": 20059,
+    "color": "银色",
+    "size": null,
+    "image_url": "https://example.com/mock/电脑/Apple-MacBook Pro 16-4.jpg",
+    "sales": 38092,
+    "rating": 4.3,
+    "review_count": 14324,
+    "store": {
+      "name": "Apple旗舰店",
+      "type": "flagship",
+      "rating": 4.5
+    },
+    "tags": [
+      "正品",
+      "同款低价"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "cf69770b-8bd3-49a6-8fd5-8d0cca71447f",
+    "platform": "taobao",
+    "title": "联想 小新 Pro 14 灰色 淘宝专营店",
+    "category": "电脑",
+    "brand": "联想",
+    "model": "小新 Pro 14",
+    "price": 7320,
+    "original_price": 8564,
+    "color": "灰色",
+    "size": null,
+    "image_url": "https://example.com/mock/电脑/联想-小新 Pro 14-1.jpg",
+    "sales": 97806,
+    "rating": 4.9,
+    "review_count": 4928,
+    "store": {
+      "name": "联想专营店",
+      "type": "regular",
+      "rating": 4.7
+    },
+    "tags": [
+      "热销",
+      "新品"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "c7eab695-68f3-4c84-81c9-7b87e770bf9b",
+    "platform": "taobao",
+    "title": "联想 拯救者 Y7000P 黑色 淘宝旗舰店",
+    "category": "电脑",
+    "brand": "联想",
+    "model": "拯救者 Y7000P",
+    "price": 15278,
+    "original_price": 16347,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/电脑/联想-拯救者 Y7000P-2.jpg",
+    "sales": 52452,
+    "rating": 4.7,
+    "review_count": 5930,
+    "store": {
+      "name": "联想旗舰店",
+      "type": "flagship",
+      "rating": 4.9
+    },
+    "tags": [
+      "好评如潮",
+      "同款低价",
+      "限时优惠"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "a4f14523-35f3-4a9a-87d2-7851fa4c213f",
+    "platform": "taobao",
+    "title": "联想 拯救者 Y7000P 灰色 淘宝旗舰店",
+    "category": "电脑",
+    "brand": "联想",
+    "model": "拯救者 Y7000P",
+    "price": 9378,
+    "original_price": null,
+    "color": "灰色",
+    "size": null,
+    "image_url": "https://example.com/mock/电脑/联想-拯救者 Y7000P-3.jpg",
+    "sales": 12657,
+    "rating": 4.4,
+    "review_count": 3282,
+    "store": {
+      "name": "联想旗舰店",
+      "type": "flagship",
+      "rating": 4.6
+    },
+    "tags": [
+      "同款低价"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "c9463224-71ef-4a75-bd82-bd4314b2d621",
+    "platform": "taobao",
+    "title": "联想 拯救者 Y7000P 黑色 淘宝官方店",
+    "category": "电脑",
+    "brand": "联想",
+    "model": "拯救者 Y7000P",
+    "price": 13607,
+    "original_price": 16601,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/电脑/联想-拯救者 Y7000P-4.jpg",
+    "sales": 14732,
+    "rating": 4.9,
+    "review_count": 8515,
+    "store": {
+      "name": "联想官方店",
+      "type": "official",
+      "rating": 5
+    },
+    "tags": [
+      "限时优惠",
+      "热销"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "2ec89057-109f-4213-a699-49ef3b6720e8",
+    "platform": "jd",
+    "title": "联想 ThinkPad X1 灰色 京东专营店",
+    "category": "电脑",
+    "brand": "联想",
+    "model": "ThinkPad X1",
+    "price": 12196,
+    "original_price": null,
+    "color": "灰色",
+    "size": null,
+    "image_url": "https://example.com/mock/电脑/联想-ThinkPad X1-1.jpg",
+    "sales": 52597,
+    "rating": 4.3,
+    "review_count": 8791,
+    "store": {
+      "name": "联想专营店",
+      "type": "regular",
+      "rating": 4.7
+    },
+    "tags": [
+      "正品"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "4e306c1c-903a-4524-a61b-ee852e976ab8",
+    "platform": "jd",
+    "title": "联想 小新 Pro 14 灰色 京东旗舰店",
+    "category": "电脑",
+    "brand": "联想",
+    "model": "小新 Pro 14",
+    "price": 13098,
+    "original_price": 13884,
+    "color": "灰色",
+    "size": null,
+    "image_url": "https://example.com/mock/电脑/联想-小新 Pro 14-2.jpg",
+    "sales": 55204,
+    "rating": 4.3,
+    "review_count": 7473,
+    "store": {
+      "name": "联想旗舰店",
+      "type": "flagship",
+      "rating": 4.8
+    },
+    "tags": [
+      "正品",
+      "热销",
+      "新品"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "cae5f138-2436-46bf-82a2-66d94217f948",
+    "platform": "jd",
+    "title": "联想 小新 Pro 14 黑色 京东专营店",
+    "category": "电脑",
+    "brand": "联想",
+    "model": "小新 Pro 14",
+    "price": 4257,
+    "original_price": 5023,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/电脑/联想-小新 Pro 14-3.jpg",
+    "sales": 23901,
+    "rating": 5,
+    "review_count": 14212,
+    "store": {
+      "name": "联想专营店",
+      "type": "regular",
+      "rating": 4.4
+    },
+    "tags": [
+      "热销"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "3e2cb3e4-9415-456c-a70a-e75a4873a0da",
+    "platform": "jd",
+    "title": "联想 小新 Pro 14 黑色 京东专营店",
+    "category": "电脑",
+    "brand": "联想",
+    "model": "小新 Pro 14",
+    "price": 13595,
+    "original_price": 15906,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/电脑/联想-小新 Pro 14-4.jpg",
+    "sales": 66047,
+    "rating": 4.1,
+    "review_count": 13345,
+    "store": {
+      "name": "联想专营店",
+      "type": "regular",
+      "rating": 4.7
+    },
+    "tags": [
+      "热销"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "f6c41ce7-b6d1-4cb3-b9eb-2ff1adbcd89a",
+    "platform": "pdd",
+    "title": "联想 拯救者 Y7000P 黑色 拼多多官方店",
+    "category": "电脑",
+    "brand": "联想",
+    "model": "拯救者 Y7000P",
+    "price": 5891,
+    "original_price": 6834,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/电脑/联想-拯救者 Y7000P-1.jpg",
+    "sales": 49466,
+    "rating": 4.5,
+    "review_count": 2717,
+    "store": {
+      "name": "联想官方店",
+      "type": "official",
+      "rating": 4.6
+    },
+    "tags": [
+      "新品",
+      "包邮"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "9725e8dd-80c0-45d3-81c1-3afaaa2a145e",
+    "platform": "pdd",
+    "title": "联想 拯救者 Y7000P 黑色 拼多多专营店",
+    "category": "电脑",
+    "brand": "联想",
+    "model": "拯救者 Y7000P",
+    "price": 4157,
+    "original_price": 4739,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/电脑/联想-拯救者 Y7000P-2.jpg",
+    "sales": 95825,
+    "rating": 5,
+    "review_count": 8909,
+    "store": {
+      "name": "联想专营店",
+      "type": "regular",
+      "rating": 5
+    },
+    "tags": [
+      "包邮",
+      "好评如潮"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "8b1eb58d-f069-4590-9ec4-1db3b83ce59e",
+    "platform": "pdd",
+    "title": "联想 拯救者 Y7000P 灰色 拼多多官方店",
+    "category": "电脑",
+    "brand": "联想",
+    "model": "拯救者 Y7000P",
+    "price": 12789,
+    "original_price": null,
+    "color": "灰色",
+    "size": null,
+    "image_url": "https://example.com/mock/电脑/联想-拯救者 Y7000P-3.jpg",
+    "sales": 96757,
+    "rating": 4.6,
+    "review_count": 12264,
+    "store": {
+      "name": "联想官方店",
+      "type": "official",
+      "rating": 4.9
+    },
+    "tags": [
+      "热销",
+      "好评如潮",
+      "同款低价"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "eb359d56-1eca-4275-a329-c54e54dd6e77",
+    "platform": "pdd",
+    "title": "联想 ThinkPad X1 银色 拼多多旗舰店",
+    "category": "电脑",
+    "brand": "联想",
+    "model": "ThinkPad X1",
+    "price": 13064,
+    "original_price": 14109,
+    "color": "银色",
+    "size": null,
+    "image_url": "https://example.com/mock/电脑/联想-ThinkPad X1-4.jpg",
+    "sales": 33671,
+    "rating": 4.8,
+    "review_count": 12554,
+    "store": {
+      "name": "联想旗舰店",
+      "type": "flagship",
+      "rating": 4.7
+    },
+    "tags": [
+      "同款低价",
+      "包邮",
+      "新品"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "130aabfe-d961-4805-8398-84b1f693797d",
+    "platform": "taobao",
+    "title": "Nike Air Max 蓝色 淘宝专营店",
+    "category": "鞋服",
+    "brand": "Nike",
+    "model": "Air Max",
+    "price": 1201,
+    "original_price": null,
+    "color": "蓝色",
+    "size": "40",
+    "image_url": "https://example.com/mock/鞋服/Nike-Air Max-1.jpg",
+    "sales": 60551,
+    "rating": 4.9,
+    "review_count": 35,
+    "store": {
+      "name": "Nike专营店",
+      "type": "regular",
+      "rating": 4.8
+    },
+    "tags": [
+      "热销",
+      "同款低价",
+      "新品"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "4d325eb9-9b3d-4e82-aaff-69f73ea140d0",
+    "platform": "taobao",
+    "title": "Nike Air Force 1 黑色 淘宝专营店",
+    "category": "鞋服",
+    "brand": "Nike",
+    "model": "Air Force 1",
+    "price": 1441,
+    "original_price": 1571,
+    "color": "黑色",
+    "size": "40",
+    "image_url": "https://example.com/mock/鞋服/Nike-Air Force 1-2.jpg",
+    "sales": 13673,
+    "rating": 4.6,
+    "review_count": 530,
+    "store": {
+      "name": "Nike专营店",
+      "type": "regular",
+      "rating": 4.9
+    },
+    "tags": [
+      "包邮",
+      "正品"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "773f0e47-f9a6-4660-96f2-94e11a505838",
+    "platform": "taobao",
+    "title": "Nike Dunk Low 蓝色 淘宝官方店",
+    "category": "鞋服",
+    "brand": "Nike",
+    "model": "Dunk Low",
+    "price": 790,
+    "original_price": 893,
+    "color": "蓝色",
+    "size": "42",
+    "image_url": "https://example.com/mock/鞋服/Nike-Dunk Low-3.jpg",
+    "sales": 16851,
+    "rating": 4.9,
+    "review_count": 10404,
+    "store": {
+      "name": "Nike官方店",
+      "type": "official",
+      "rating": 4.9
+    },
+    "tags": [
+      "热销"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "0b4a5717-d317-4da0-84c2-fcda0d42bc75",
+    "platform": "taobao",
+    "title": "Nike Dunk Low 黑色 淘宝官方店",
+    "category": "鞋服",
+    "brand": "Nike",
+    "model": "Dunk Low",
+    "price": 1168,
+    "original_price": 1425,
+    "color": "黑色",
+    "size": "38",
+    "image_url": "https://example.com/mock/鞋服/Nike-Dunk Low-4.jpg",
+    "sales": 22167,
+    "rating": 4.7,
+    "review_count": 6656,
+    "store": {
+      "name": "Nike官方店",
+      "type": "official",
+      "rating": 4.5
+    },
+    "tags": [
+      "热销"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "5db55aab-0642-4102-82ee-4f170f1c0c59",
+    "platform": "jd",
+    "title": "Nike Dunk Low 黑色 京东官方店",
+    "category": "鞋服",
+    "brand": "Nike",
+    "model": "Dunk Low",
+    "price": 1004,
+    "original_price": null,
+    "color": "黑色",
+    "size": "40",
+    "image_url": "https://example.com/mock/鞋服/Nike-Dunk Low-1.jpg",
+    "sales": 28362,
+    "rating": 4.8,
+    "review_count": 12393,
+    "store": {
+      "name": "Nike官方店",
+      "type": "official",
+      "rating": 4.4
+    },
+    "tags": [
+      "正品"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "43b198a8-78ee-482d-80d6-27ab065d3dc6",
+    "platform": "jd",
+    "title": "Nike Dunk Low 黑色 京东旗舰店",
+    "category": "鞋服",
+    "brand": "Nike",
+    "model": "Dunk Low",
+    "price": 388,
+    "original_price": null,
+    "color": "黑色",
+    "size": "38",
+    "image_url": "https://example.com/mock/鞋服/Nike-Dunk Low-2.jpg",
+    "sales": 24759,
+    "rating": 4.6,
+    "review_count": 13187,
+    "store": {
+      "name": "Nike旗舰店",
+      "type": "flagship",
+      "rating": 4.8
+    },
+    "tags": [
+      "同款低价",
+      "热销"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "9c1ca747-fa26-4347-8e4d-4d6292ec5375",
+    "platform": "jd",
+    "title": "Nike Air Max 蓝色 京东专营店",
+    "category": "鞋服",
+    "brand": "Nike",
+    "model": "Air Max",
+    "price": 865,
+    "original_price": 1012,
+    "color": "蓝色",
+    "size": "42",
+    "image_url": "https://example.com/mock/鞋服/Nike-Air Max-3.jpg",
+    "sales": 70297,
+    "rating": 4.2,
+    "review_count": 3426,
+    "store": {
+      "name": "Nike专营店",
+      "type": "regular",
+      "rating": 4.9
+    },
+    "tags": [
+      "性价比"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "2f404861-475a-4c78-b46f-14b3fdc5df30",
+    "platform": "jd",
+    "title": "Nike Air Max 白色 京东官方店",
+    "category": "鞋服",
+    "brand": "Nike",
+    "model": "Air Max",
+    "price": 1416,
+    "original_price": 1515,
+    "color": "白色",
+    "size": "40",
+    "image_url": "https://example.com/mock/鞋服/Nike-Air Max-4.jpg",
+    "sales": 53808,
+    "rating": 4.8,
+    "review_count": 17242,
+    "store": {
+      "name": "Nike官方店",
+      "type": "official",
+      "rating": 4.7
+    },
+    "tags": [
+      "正品",
+      "同款低价"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "d0834a83-3e81-4244-8be8-5b0f6d208f54",
+    "platform": "pdd",
+    "title": "Nike Air Max 黑色 拼多多官方店",
+    "category": "鞋服",
+    "brand": "Nike",
+    "model": "Air Max",
+    "price": 906,
+    "original_price": null,
+    "color": "黑色",
+    "size": "38",
+    "image_url": "https://example.com/mock/鞋服/Nike-Air Max-1.jpg",
+    "sales": 77576,
+    "rating": 4.2,
+    "review_count": 15606,
+    "store": {
+      "name": "Nike官方店",
+      "type": "official",
+      "rating": 4.7
+    },
+    "tags": [
+      "好评如潮"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "3cee3c21-3703-45ef-8842-2c1d56c344f3",
+    "platform": "pdd",
+    "title": "Nike Air Max 蓝色 拼多多官方店",
+    "category": "鞋服",
+    "brand": "Nike",
+    "model": "Air Max",
+    "price": 599,
+    "original_price": null,
+    "color": "蓝色",
+    "size": "44",
+    "image_url": "https://example.com/mock/鞋服/Nike-Air Max-2.jpg",
+    "sales": 86997,
+    "rating": 4.7,
+    "review_count": 10151,
+    "store": {
+      "name": "Nike官方店",
+      "type": "official",
+      "rating": 4.9
+    },
+    "tags": [
+      "正品"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "4a186654-3afe-4840-9c48-a4d1cb83becd",
+    "platform": "pdd",
+    "title": "Nike Dunk Low 红色 拼多多专营店",
+    "category": "鞋服",
+    "brand": "Nike",
+    "model": "Dunk Low",
+    "price": 1001,
+    "original_price": null,
+    "color": "红色",
+    "size": "38",
+    "image_url": "https://example.com/mock/鞋服/Nike-Dunk Low-3.jpg",
+    "sales": 38174,
+    "rating": 4.2,
+    "review_count": 13729,
+    "store": {
+      "name": "Nike专营店",
+      "type": "regular",
+      "rating": 4.7
+    },
+    "tags": [
+      "包邮",
+      "同款低价"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "407fcad6-d250-4891-b45f-c6f80d192031",
+    "platform": "pdd",
+    "title": "Nike Dunk Low 红色 拼多多官方店",
+    "category": "鞋服",
+    "brand": "Nike",
+    "model": "Dunk Low",
+    "price": 1182,
+    "original_price": 1383,
+    "color": "红色",
+    "size": "44",
+    "image_url": "https://example.com/mock/鞋服/Nike-Dunk Low-4.jpg",
+    "sales": 3129,
+    "rating": 4.6,
+    "review_count": 5965,
+    "store": {
+      "name": "Nike官方店",
+      "type": "official",
+      "rating": 4.8
+    },
+    "tags": [
+      "正品",
+      "新品"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "b2b6e8ed-5bbe-467a-85e7-8b729d392c1f",
+    "platform": "taobao",
+    "title": "Adidas Stan Smith 绿色 淘宝官方店",
+    "category": "鞋服",
+    "brand": "Adidas",
+    "model": "Stan Smith",
+    "price": 821,
+    "original_price": 928,
+    "color": "绿色",
+    "size": "36",
+    "image_url": "https://example.com/mock/鞋服/Adidas-Stan Smith-1.jpg",
+    "sales": 13552,
+    "rating": 4.9,
+    "review_count": 4761,
+    "store": {
+      "name": "Adidas官方店",
+      "type": "official",
+      "rating": 4.8
+    },
+    "tags": [
+      "热销",
+      "新品",
+      "正品"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "5e98dd7a-62ec-4ba9-9924-818818b93ab8",
+    "platform": "taobao",
+    "title": "Adidas UltraBoost 黑色 淘宝专营店",
+    "category": "鞋服",
+    "brand": "Adidas",
+    "model": "UltraBoost",
+    "price": 1443,
+    "original_price": 1587,
+    "color": "黑色",
+    "size": "44",
+    "image_url": "https://example.com/mock/鞋服/Adidas-UltraBoost-2.jpg",
+    "sales": 37841,
+    "rating": 4.6,
+    "review_count": 8954,
+    "store": {
+      "name": "Adidas专营店",
+      "type": "regular",
+      "rating": 4.7
+    },
+    "tags": [
+      "包邮",
+      "同款低价",
+      "热销"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "8a82ef09-d744-4ede-9a37-132560ef82a9",
+    "platform": "taobao",
+    "title": "Adidas Stan Smith 白色 淘宝旗舰店",
+    "category": "鞋服",
+    "brand": "Adidas",
+    "model": "Stan Smith",
+    "price": 573,
+    "original_price": 636,
+    "color": "白色",
+    "size": "36",
+    "image_url": "https://example.com/mock/鞋服/Adidas-Stan Smith-3.jpg",
+    "sales": 39871,
+    "rating": 4.6,
+    "review_count": 15071,
+    "store": {
+      "name": "Adidas旗舰店",
+      "type": "flagship",
+      "rating": 4.7
+    },
+    "tags": [
+      "好评如潮"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "0aafe330-651b-44b5-bab2-40f96a9cdbb0",
+    "platform": "taobao",
+    "title": "Adidas Stan Smith 灰色 淘宝旗舰店",
+    "category": "鞋服",
+    "brand": "Adidas",
+    "model": "Stan Smith",
+    "price": 1284,
+    "original_price": 1528,
+    "color": "灰色",
+    "size": "42",
+    "image_url": "https://example.com/mock/鞋服/Adidas-Stan Smith-4.jpg",
+    "sales": 23735,
+    "rating": 4.6,
+    "review_count": 6632,
+    "store": {
+      "name": "Adidas旗舰店",
+      "type": "flagship",
+      "rating": 4.5
+    },
+    "tags": [
+      "限时优惠",
+      "包邮",
+      "正品"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "c8b58b07-e927-446c-b17d-e736055850ab",
+    "platform": "jd",
+    "title": "Adidas Samba 灰色 京东官方店",
+    "category": "鞋服",
+    "brand": "Adidas",
+    "model": "Samba",
+    "price": 679,
+    "original_price": 794,
+    "color": "灰色",
+    "size": "42",
+    "image_url": "https://example.com/mock/鞋服/Adidas-Samba-1.jpg",
+    "sales": 36214,
+    "rating": 4.1,
+    "review_count": 9355,
+    "store": {
+      "name": "Adidas官方店",
+      "type": "official",
+      "rating": 4.5
+    },
+    "tags": [
+      "热销",
+      "包邮"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "664fe910-2d7d-47bd-9d23-7c12e16b55f8",
+    "platform": "jd",
+    "title": "Adidas Stan Smith 白色 京东官方店",
+    "category": "鞋服",
+    "brand": "Adidas",
+    "model": "Stan Smith",
+    "price": 1099,
+    "original_price": null,
+    "color": "白色",
+    "size": "42",
+    "image_url": "https://example.com/mock/鞋服/Adidas-Stan Smith-2.jpg",
+    "sales": 40536,
+    "rating": 4.9,
+    "review_count": 5217,
+    "store": {
+      "name": "Adidas官方店",
+      "type": "official",
+      "rating": 4.8
+    },
+    "tags": [
+      "同款低价",
+      "新品"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "89bf1c52-4f37-4125-9988-09f2e330613c",
+    "platform": "jd",
+    "title": "Adidas Stan Smith 黑色 京东官方店",
+    "category": "鞋服",
+    "brand": "Adidas",
+    "model": "Stan Smith",
+    "price": 906,
+    "original_price": null,
+    "color": "黑色",
+    "size": "36",
+    "image_url": "https://example.com/mock/鞋服/Adidas-Stan Smith-3.jpg",
+    "sales": 51439,
+    "rating": 4.3,
+    "review_count": 10467,
+    "store": {
+      "name": "Adidas官方店",
+      "type": "official",
+      "rating": 5
+    },
+    "tags": [
+      "限时优惠",
+      "正品"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "ff16ed8d-8212-43a6-b4c1-fab4336c6db3",
+    "platform": "jd",
+    "title": "Adidas UltraBoost 黑色 京东旗舰店",
+    "category": "鞋服",
+    "brand": "Adidas",
+    "model": "UltraBoost",
+    "price": 1189,
+    "original_price": 1391,
+    "color": "黑色",
+    "size": "44",
+    "image_url": "https://example.com/mock/鞋服/Adidas-UltraBoost-4.jpg",
+    "sales": 94560,
+    "rating": 4.7,
+    "review_count": 5432,
+    "store": {
+      "name": "Adidas旗舰店",
+      "type": "flagship",
+      "rating": 4.9
+    },
+    "tags": [
+      "热销",
+      "限时优惠"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "f3e0898e-bad3-4bee-9597-0b19a7575014",
+    "platform": "pdd",
+    "title": "Adidas UltraBoost 白色 拼多多专营店",
+    "category": "鞋服",
+    "brand": "Adidas",
+    "model": "UltraBoost",
+    "price": 644,
+    "original_price": null,
+    "color": "白色",
+    "size": "40",
+    "image_url": "https://example.com/mock/鞋服/Adidas-UltraBoost-1.jpg",
+    "sales": 89750,
+    "rating": 4.8,
+    "review_count": 12063,
+    "store": {
+      "name": "Adidas专营店",
+      "type": "regular",
+      "rating": 5
+    },
+    "tags": [
+      "热销",
+      "新品"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "98ed1842-3105-4cbb-93fb-ebd964ed3a16",
+    "platform": "pdd",
+    "title": "Adidas UltraBoost 黑色 拼多多旗舰店",
+    "category": "鞋服",
+    "brand": "Adidas",
+    "model": "UltraBoost",
+    "price": 1446,
+    "original_price": 1677,
+    "color": "黑色",
+    "size": "38",
+    "image_url": "https://example.com/mock/鞋服/Adidas-UltraBoost-2.jpg",
+    "sales": 91589,
+    "rating": 4.4,
+    "review_count": 9146,
+    "store": {
+      "name": "Adidas旗舰店",
+      "type": "flagship",
+      "rating": 4.6
+    },
+    "tags": [
+      "新品"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "8bda560c-c3bc-414a-b9a6-74d5fa0caa2e",
+    "platform": "pdd",
+    "title": "Adidas UltraBoost 绿色 拼多多专营店",
+    "category": "鞋服",
+    "brand": "Adidas",
+    "model": "UltraBoost",
+    "price": 1462,
+    "original_price": 1637,
+    "color": "绿色",
+    "size": "42",
+    "image_url": "https://example.com/mock/鞋服/Adidas-UltraBoost-3.jpg",
+    "sales": 55505,
+    "rating": 5,
+    "review_count": 3423,
+    "store": {
+      "name": "Adidas专营店",
+      "type": "regular",
+      "rating": 4.5
+    },
+    "tags": [
+      "限时优惠"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "939f7f9d-91aa-4cb9-ba1b-f174ed4cf889",
+    "platform": "pdd",
+    "title": "Adidas UltraBoost 白色 拼多多官方店",
+    "category": "鞋服",
+    "brand": "Adidas",
+    "model": "UltraBoost",
+    "price": 883,
+    "original_price": null,
+    "color": "白色",
+    "size": "44",
+    "image_url": "https://example.com/mock/鞋服/Adidas-UltraBoost-4.jpg",
+    "sales": 75926,
+    "rating": 4.5,
+    "review_count": 10063,
+    "store": {
+      "name": "Adidas官方店",
+      "type": "official",
+      "rating": 4.6
+    },
+    "tags": [
+      "正品",
+      "限时优惠",
+      "好评如潮"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "ec266fe0-9d7f-4fcb-a046-deebcc3e44a5",
+    "platform": "taobao",
+    "title": "小米 扫地机器人 X20 银色 淘宝官方店",
+    "category": "家电",
+    "brand": "小米",
+    "model": "扫地机器人 X20",
+    "price": 2899,
+    "original_price": 3421,
+    "color": "银色",
+    "size": null,
+    "image_url": "https://example.com/mock/家电/小米-扫地机器人 X20-1.jpg",
+    "sales": 80038,
+    "rating": 4.4,
+    "review_count": 3766,
+    "store": {
+      "name": "小米官方店",
+      "type": "official",
+      "rating": 4.7
+    },
+    "tags": [
+      "热销"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "0c7341ea-8a84-42e1-8b2b-de851b9186ef",
+    "platform": "taobao",
+    "title": "小米 空气净化器 4 Pro 黑色 淘宝旗舰店",
+    "category": "家电",
+    "brand": "小米",
+    "model": "空气净化器 4 Pro",
+    "price": 2502,
+    "original_price": null,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/家电/小米-空气净化器 4 Pro-2.jpg",
+    "sales": 12663,
+    "rating": 5,
+    "review_count": 15645,
+    "store": {
+      "name": "小米旗舰店",
+      "type": "flagship",
+      "rating": 4.5
+    },
+    "tags": [
+      "限时优惠",
+      "包邮",
+      "正品"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "1eb98017-ca77-415b-87a1-e21ebedbc6d0",
+    "platform": "taobao",
+    "title": "小米 空气净化器 4 Pro 白色 淘宝官方店",
+    "category": "家电",
+    "brand": "小米",
+    "model": "空气净化器 4 Pro",
+    "price": 2822,
+    "original_price": 3415,
+    "color": "白色",
+    "size": null,
+    "image_url": "https://example.com/mock/家电/小米-空气净化器 4 Pro-3.jpg",
+    "sales": 33631,
+    "rating": 4.1,
+    "review_count": 5178,
+    "store": {
+      "name": "小米官方店",
+      "type": "official",
+      "rating": 5
+    },
+    "tags": [
+      "新品"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "9d824532-a7a8-4154-85da-e7b124a99782",
+    "platform": "taobao",
+    "title": "小米 空气净化器 4 Pro 黑色 淘宝专营店",
+    "category": "家电",
+    "brand": "小米",
+    "model": "空气净化器 4 Pro",
+    "price": 374,
+    "original_price": 460,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/家电/小米-空气净化器 4 Pro-4.jpg",
+    "sales": 30321,
+    "rating": 4.4,
+    "review_count": 327,
+    "store": {
+      "name": "小米专营店",
+      "type": "regular",
+      "rating": 4.8
+    },
+    "tags": [
+      "同款低价",
+      "包邮",
+      "限时优惠"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "7ed73afa-fb19-461e-852c-80f85042ff53",
+    "platform": "jd",
+    "title": "小米 扫地机器人 X20 银色 京东专营店",
+    "category": "家电",
+    "brand": "小米",
+    "model": "扫地机器人 X20",
+    "price": 1298,
+    "original_price": 1467,
+    "color": "银色",
+    "size": null,
+    "image_url": "https://example.com/mock/家电/小米-扫地机器人 X20-1.jpg",
+    "sales": 36368,
+    "rating": 4.5,
+    "review_count": 13472,
+    "store": {
+      "name": "小米专营店",
+      "type": "regular",
+      "rating": 4.8
+    },
+    "tags": [
+      "热销",
+      "新品"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "d3720b03-fd92-46dd-9a5c-8ec496aa9622",
+    "platform": "jd",
+    "title": "小米 空气净化器 4 Pro 白色 京东旗舰店",
+    "category": "家电",
+    "brand": "小米",
+    "model": "空气净化器 4 Pro",
+    "price": 1512,
+    "original_price": 1754,
+    "color": "白色",
+    "size": null,
+    "image_url": "https://example.com/mock/家电/小米-空气净化器 4 Pro-2.jpg",
+    "sales": 78375,
+    "rating": 4.7,
+    "review_count": 14385,
+    "store": {
+      "name": "小米旗舰店",
+      "type": "flagship",
+      "rating": 4.6
+    },
+    "tags": [
+      "新品",
+      "正品"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "0baec3eb-61c9-43e4-94e8-b0f56105c028",
+    "platform": "jd",
+    "title": "小米 空气净化器 4 Pro 银色 京东官方店",
+    "category": "家电",
+    "brand": "小米",
+    "model": "空气净化器 4 Pro",
+    "price": 4032,
+    "original_price": 4717,
+    "color": "银色",
+    "size": null,
+    "image_url": "https://example.com/mock/家电/小米-空气净化器 4 Pro-3.jpg",
+    "sales": 15530,
+    "rating": 4.7,
+    "review_count": 7556,
+    "store": {
+      "name": "小米官方店",
+      "type": "official",
+      "rating": 4.8
+    },
+    "tags": [
+      "限时优惠"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "05faa0c4-27b5-416b-b65f-fb1275c1f3b1",
+    "platform": "jd",
+    "title": "小米 扫地机器人 X20 黑色 京东专营店",
+    "category": "家电",
+    "brand": "小米",
+    "model": "扫地机器人 X20",
+    "price": 920,
+    "original_price": 1095,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/家电/小米-扫地机器人 X20-4.jpg",
+    "sales": 67485,
+    "rating": 4.4,
+    "review_count": 17765,
+    "store": {
+      "name": "小米专营店",
+      "type": "regular",
+      "rating": 4.5
+    },
+    "tags": [
+      "热销"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "ca5997da-554d-45da-ad4a-f7c400ea63c2",
+    "platform": "pdd",
+    "title": "小米 扫地机器人 X20 黑色 拼多多旗舰店",
+    "category": "家电",
+    "brand": "小米",
+    "model": "扫地机器人 X20",
+    "price": 1890,
+    "original_price": 2268,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/家电/小米-扫地机器人 X20-1.jpg",
+    "sales": 47514,
+    "rating": 4.7,
+    "review_count": 9058,
+    "store": {
+      "name": "小米旗舰店",
+      "type": "flagship",
+      "rating": 4.7
+    },
+    "tags": [
+      "性价比",
+      "热销"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "0df87041-757b-4313-8c69-b420c256a5f2",
+    "platform": "pdd",
+    "title": "小米 空气净化器 4 Pro 银色 拼多多官方店",
+    "category": "家电",
+    "brand": "小米",
+    "model": "空气净化器 4 Pro",
+    "price": 2619,
+    "original_price": 2829,
+    "color": "银色",
+    "size": null,
+    "image_url": "https://example.com/mock/家电/小米-空气净化器 4 Pro-2.jpg",
+    "sales": 44228,
+    "rating": 4.4,
+    "review_count": 4342,
+    "store": {
+      "name": "小米官方店",
+      "type": "official",
+      "rating": 4.8
+    },
+    "tags": [
+      "包邮",
+      "同款低价"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "afec5856-fec6-4ea3-9dc0-fb45bb0b6b79",
+    "platform": "pdd",
+    "title": "小米 扫地机器人 X20 白色 拼多多官方店",
+    "category": "家电",
+    "brand": "小米",
+    "model": "扫地机器人 X20",
+    "price": 1104,
+    "original_price": 1303,
+    "color": "白色",
+    "size": null,
+    "image_url": "https://example.com/mock/家电/小米-扫地机器人 X20-3.jpg",
+    "sales": 74444,
+    "rating": 4.7,
+    "review_count": 1524,
+    "store": {
+      "name": "小米官方店",
+      "type": "official",
+      "rating": 4.8
+    },
+    "tags": [
+      "热销",
+      "好评如潮",
+      "新品"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "a5ba9bd0-b5b3-4a94-8545-ddffe0c83fdd",
+    "platform": "pdd",
+    "title": "小米 扫地机器人 X20 黑色 拼多多官方店",
+    "category": "家电",
+    "brand": "小米",
+    "model": "扫地机器人 X20",
+    "price": 378,
+    "original_price": 442,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/家电/小米-扫地机器人 X20-4.jpg",
+    "sales": 3460,
+    "rating": 4.9,
+    "review_count": 13254,
+    "store": {
+      "name": "小米官方店",
+      "type": "official",
+      "rating": 4.7
+    },
+    "tags": [
+      "新品"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "d5fada95-d4f2-421c-84bc-cf2c901cfd31",
+    "platform": "taobao",
+    "title": "Sony WF-1000XM5 黑色 淘宝专营店",
+    "category": "数码",
+    "brand": "Sony",
+    "model": "WF-1000XM5",
+    "price": 2398,
+    "original_price": 2566,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/数码/Sony-WF-1000XM5-1.jpg",
+    "sales": 26175,
+    "rating": 4.2,
+    "review_count": 10573,
+    "store": {
+      "name": "Sony专营店",
+      "type": "regular",
+      "rating": 4.8
+    },
+    "tags": [
+      "同款低价",
+      "性价比",
+      "好评如潮"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "55a25224-a997-4932-9591-d073385ec244",
+    "platform": "taobao",
+    "title": "Sony SRS-XE300 黑色 淘宝专营店",
+    "category": "数码",
+    "brand": "Sony",
+    "model": "SRS-XE300",
+    "price": 991,
+    "original_price": 1090,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/数码/Sony-SRS-XE300-2.jpg",
+    "sales": 50082,
+    "rating": 4.2,
+    "review_count": 15903,
+    "store": {
+      "name": "Sony专营店",
+      "type": "regular",
+      "rating": 4.9
+    },
+    "tags": [
+      "正品"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "75af7310-212a-42f0-9e81-22b2c16dd8d0",
+    "platform": "taobao",
+    "title": "Sony WF-1000XM5 黑色 淘宝官方店",
+    "category": "数码",
+    "brand": "Sony",
+    "model": "WF-1000XM5",
+    "price": 952,
+    "original_price": null,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/数码/Sony-WF-1000XM5-3.jpg",
+    "sales": 34624,
+    "rating": 4.4,
+    "review_count": 5050,
+    "store": {
+      "name": "Sony官方店",
+      "type": "official",
+      "rating": 4.6
+    },
+    "tags": [
+      "热销"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "d3cdbae6-879a-4bcf-bb1e-491d64c95669",
+    "platform": "taobao",
+    "title": "Sony SRS-XE300 黑色 淘宝旗舰店",
+    "category": "数码",
+    "brand": "Sony",
+    "model": "SRS-XE300",
+    "price": 2329,
+    "original_price": 2772,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/数码/Sony-SRS-XE300-4.jpg",
+    "sales": 76248,
+    "rating": 4.5,
+    "review_count": 8301,
+    "store": {
+      "name": "Sony旗舰店",
+      "type": "flagship",
+      "rating": 4.6
+    },
+    "tags": [
+      "包邮"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "e397f9a9-c37f-466b-b9b7-dd9783453454",
+    "platform": "jd",
+    "title": "Sony SRS-XE300 白色 京东专营店",
+    "category": "数码",
+    "brand": "Sony",
+    "model": "SRS-XE300",
+    "price": 2812,
+    "original_price": 2953,
+    "color": "白色",
+    "size": null,
+    "image_url": "https://example.com/mock/数码/Sony-SRS-XE300-1.jpg",
+    "sales": 32747,
+    "rating": 4.9,
+    "review_count": 13751,
+    "store": {
+      "name": "Sony专营店",
+      "type": "regular",
+      "rating": 4.7
+    },
+    "tags": [
+      "限时优惠"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "ef2c8f2c-9e56-4c53-8dd3-cfb05df58c8c",
+    "platform": "jd",
+    "title": "Sony WH-1000XM5 蓝色 京东旗舰店",
+    "category": "数码",
+    "brand": "Sony",
+    "model": "WH-1000XM5",
+    "price": 1382,
+    "original_price": 1631,
+    "color": "蓝色",
+    "size": null,
+    "image_url": "https://example.com/mock/数码/Sony-WH-1000XM5-2.jpg",
+    "sales": 26772,
+    "rating": 5,
+    "review_count": 404,
+    "store": {
+      "name": "Sony旗舰店",
+      "type": "flagship",
+      "rating": 5
+    },
+    "tags": [
+      "新品",
+      "正品"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "b6716d27-2cce-4197-97bf-8e71da5ce7a0",
+    "platform": "jd",
+    "title": "Sony WF-1000XM5 蓝色 京东官方店",
+    "category": "数码",
+    "brand": "Sony",
+    "model": "WF-1000XM5",
+    "price": 3071,
+    "original_price": 3747,
+    "color": "蓝色",
+    "size": null,
+    "image_url": "https://example.com/mock/数码/Sony-WF-1000XM5-3.jpg",
+    "sales": 75143,
+    "rating": 4.8,
+    "review_count": 14364,
+    "store": {
+      "name": "Sony官方店",
+      "type": "official",
+      "rating": 4.6
+    },
+    "tags": [
+      "新品",
+      "正品",
+      "好评如潮"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "ce9c81e7-a82f-4d57-9a56-fee72a2e16e8",
+    "platform": "jd",
+    "title": "Sony WH-1000XM5 白色 京东旗舰店",
+    "category": "数码",
+    "brand": "Sony",
+    "model": "WH-1000XM5",
+    "price": 1479,
+    "original_price": null,
+    "color": "白色",
+    "size": null,
+    "image_url": "https://example.com/mock/数码/Sony-WH-1000XM5-4.jpg",
+    "sales": 78399,
+    "rating": 4.7,
+    "review_count": 458,
+    "store": {
+      "name": "Sony旗舰店",
+      "type": "flagship",
+      "rating": 4.6
+    },
+    "tags": [
+      "同款低价",
+      "热销"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "45d2bc8e-d595-47ec-9ded-4891a195283c",
+    "platform": "pdd",
+    "title": "Sony WH-1000XM5 蓝色 拼多多旗舰店",
+    "category": "数码",
+    "brand": "Sony",
+    "model": "WH-1000XM5",
+    "price": 1192,
+    "original_price": 1335,
+    "color": "蓝色",
+    "size": null,
+    "image_url": "https://example.com/mock/数码/Sony-WH-1000XM5-1.jpg",
+    "sales": 15216,
+    "rating": 4.6,
+    "review_count": 10117,
+    "store": {
+      "name": "Sony旗舰店",
+      "type": "flagship",
+      "rating": 4.6
+    },
+    "tags": [
+      "性价比"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "7e40265a-ba43-418f-bfd0-48c5e35bbb85",
+    "platform": "pdd",
+    "title": "Sony WH-1000XM5 白色 拼多多专营店",
+    "category": "数码",
+    "brand": "Sony",
+    "model": "WH-1000XM5",
+    "price": 1091,
+    "original_price": 1266,
+    "color": "白色",
+    "size": null,
+    "image_url": "https://example.com/mock/数码/Sony-WH-1000XM5-2.jpg",
+    "sales": 2352,
+    "rating": 4.8,
+    "review_count": 13653,
+    "store": {
+      "name": "Sony专营店",
+      "type": "regular",
+      "rating": 4.5
+    },
+    "tags": [
+      "新品",
+      "好评如潮",
+      "热销"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "31d0db79-a9d7-4981-8df5-09d8b583486f",
+    "platform": "pdd",
+    "title": "Sony WH-1000XM5 黑色 拼多多专营店",
+    "category": "数码",
+    "brand": "Sony",
+    "model": "WH-1000XM5",
+    "price": 2001,
+    "original_price": 2301,
+    "color": "黑色",
+    "size": null,
+    "image_url": "https://example.com/mock/数码/Sony-WH-1000XM5-3.jpg",
+    "sales": 58981,
+    "rating": 4.9,
+    "review_count": 7715,
+    "store": {
+      "name": "Sony专营店",
+      "type": "regular",
+      "rating": 4.6
+    },
+    "tags": [
+      "同款低价",
+      "热销"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "46ae8af6-531c-45f5-8ef5-a8ecb4355312",
+    "platform": "pdd",
+    "title": "Sony WH-1000XM5 白色 拼多多专营店",
+    "category": "数码",
+    "brand": "Sony",
+    "model": "WH-1000XM5",
+    "price": 1082,
+    "original_price": 1223,
+    "color": "白色",
+    "size": null,
+    "image_url": "https://example.com/mock/数码/Sony-WH-1000XM5-4.jpg",
+    "sales": 30357,
+    "rating": 4.8,
+    "review_count": 16914,
+    "store": {
+      "name": "Sony专营店",
+      "type": "regular",
+      "rating": 4.6
+    },
+    "tags": [
+      "限时优惠",
+      "包邮",
+      "正品"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "7ef1333c-a1ec-49f0-b28c-252faead41c1",
+    "platform": "taobao",
+    "title": "兰蔻 持妆粉底液 自然色 淘宝专营店",
+    "category": "美妆",
+    "brand": "兰蔻",
+    "model": "持妆粉底液",
+    "price": 1108,
+    "original_price": null,
+    "color": "自然色",
+    "size": null,
+    "image_url": "https://example.com/mock/美妆/兰蔻-持妆粉底液-1.jpg",
+    "sales": 40677,
+    "rating": 4.3,
+    "review_count": 7571,
+    "store": {
+      "name": "兰蔻专营店",
+      "type": "regular",
+      "rating": 4.5
+    },
+    "tags": [
+      "正品"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "08b77543-9a1d-43f5-b42f-d56dfdf693b9",
+    "platform": "taobao",
+    "title": "兰蔻 持妆粉底液 自然色 淘宝官方店",
+    "category": "美妆",
+    "brand": "兰蔻",
+    "model": "持妆粉底液",
+    "price": 354,
+    "original_price": 375,
+    "color": "自然色",
+    "size": null,
+    "image_url": "https://example.com/mock/美妆/兰蔻-持妆粉底液-2.jpg",
+    "sales": 49500,
+    "rating": 4.6,
+    "review_count": 13097,
+    "store": {
+      "name": "兰蔻官方店",
+      "type": "official",
+      "rating": 4.7
+    },
+    "tags": [
+      "性价比",
+      "限时优惠",
+      "热销"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "3f92df56-31b3-45b2-b8f0-4e022b55325d",
+    "platform": "taobao",
+    "title": "兰蔻 持妆粉底液 象牙白 淘宝专营店",
+    "category": "美妆",
+    "brand": "兰蔻",
+    "model": "持妆粉底液",
+    "price": 1166,
+    "original_price": 1318,
+    "color": "象牙白",
+    "size": null,
+    "image_url": "https://example.com/mock/美妆/兰蔻-持妆粉底液-3.jpg",
+    "sales": 4009,
+    "rating": 4.3,
+    "review_count": 17031,
+    "store": {
+      "name": "兰蔻专营店",
+      "type": "regular",
+      "rating": 4.8
+    },
+    "tags": [
+      "性价比"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "f91a7078-714a-452f-b723-3e8b8f9eb735",
+    "platform": "taobao",
+    "title": "兰蔻 持妆粉底液 透明 淘宝旗舰店",
+    "category": "美妆",
+    "brand": "兰蔻",
+    "model": "持妆粉底液",
+    "price": 1405,
+    "original_price": 1630,
+    "color": "透明",
+    "size": null,
+    "image_url": "https://example.com/mock/美妆/兰蔻-持妆粉底液-4.jpg",
+    "sales": 76553,
+    "rating": 4.5,
+    "review_count": 9675,
+    "store": {
+      "name": "兰蔻旗舰店",
+      "type": "flagship",
+      "rating": 4.8
+    },
+    "tags": [
+      "性价比"
+    ],
+    "attributes": {
+      "platform_label": "淘宝",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "55c31d11-f4d1-4d01-8407-d3956e182229",
+    "platform": "jd",
+    "title": "兰蔻 持妆粉底液 象牙白 京东旗舰店",
+    "category": "美妆",
+    "brand": "兰蔻",
+    "model": "持妆粉底液",
+    "price": 1519,
+    "original_price": 1777,
+    "color": "象牙白",
+    "size": null,
+    "image_url": "https://example.com/mock/美妆/兰蔻-持妆粉底液-1.jpg",
+    "sales": 44331,
+    "rating": 4.1,
+    "review_count": 15122,
+    "store": {
+      "name": "兰蔻旗舰店",
+      "type": "flagship",
+      "rating": 4.9
+    },
+    "tags": [
+      "同款低价",
+      "包邮"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "6594ab46-c665-4628-b211-8527769410b4",
+    "platform": "jd",
+    "title": "兰蔻 小黑瓶精华 自然色 京东专营店",
+    "category": "美妆",
+    "brand": "兰蔻",
+    "model": "小黑瓶精华",
+    "price": 620,
+    "original_price": 763,
+    "color": "自然色",
+    "size": null,
+    "image_url": "https://example.com/mock/美妆/兰蔻-小黑瓶精华-2.jpg",
+    "sales": 84493,
+    "rating": 4.2,
+    "review_count": 8483,
+    "store": {
+      "name": "兰蔻专营店",
+      "type": "regular",
+      "rating": 5
+    },
+    "tags": [
+      "限时优惠",
+      "正品"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "9889650d-78e3-4637-8595-193785187d6a",
+    "platform": "jd",
+    "title": "兰蔻 持妆粉底液 自然色 京东官方店",
+    "category": "美妆",
+    "brand": "兰蔻",
+    "model": "持妆粉底液",
+    "price": 492,
+    "original_price": 610,
+    "color": "自然色",
+    "size": null,
+    "image_url": "https://example.com/mock/美妆/兰蔻-持妆粉底液-3.jpg",
+    "sales": 8637,
+    "rating": 4.6,
+    "review_count": 8113,
+    "store": {
+      "name": "兰蔻官方店",
+      "type": "official",
+      "rating": 4.7
+    },
+    "tags": [
+      "同款低价",
+      "好评如潮",
+      "限时优惠"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "47f0165b-fa9d-4105-9998-604a72fe9df5",
+    "platform": "jd",
+    "title": "兰蔻 菁纯面霜 自然色 京东专营店",
+    "category": "美妆",
+    "brand": "兰蔻",
+    "model": "菁纯面霜",
+    "price": 700,
+    "original_price": 819,
+    "color": "自然色",
+    "size": null,
+    "image_url": "https://example.com/mock/美妆/兰蔻-菁纯面霜-4.jpg",
+    "sales": 94423,
+    "rating": 4.3,
+    "review_count": 8387,
+    "store": {
+      "name": "兰蔻专营店",
+      "type": "regular",
+      "rating": 4.9
+    },
+    "tags": [
+      "同款低价",
+      "限时优惠",
+      "正品"
+    ],
+    "attributes": {
+      "platform_label": "京东",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "ad070829-da25-459e-922b-ac78d54d4b46",
+    "platform": "pdd",
+    "title": "兰蔻 菁纯面霜 象牙白 拼多多官方店",
+    "category": "美妆",
+    "brand": "兰蔻",
+    "model": "菁纯面霜",
+    "price": 1050,
+    "original_price": null,
+    "color": "象牙白",
+    "size": null,
+    "image_url": "https://example.com/mock/美妆/兰蔻-菁纯面霜-1.jpg",
+    "sales": 49456,
+    "rating": 4.4,
+    "review_count": 5025,
+    "store": {
+      "name": "兰蔻官方店",
+      "type": "official",
+      "rating": 4.7
+    },
+    "tags": [
+      "同款低价",
+      "好评如潮"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "fcc8718c-5bd9-4c46-adc3-25c6a2cb222b",
+    "platform": "pdd",
+    "title": "兰蔻 小黑瓶精华 透明 拼多多旗舰店",
+    "category": "美妆",
+    "brand": "兰蔻",
+    "model": "小黑瓶精华",
+    "price": 973,
+    "original_price": null,
+    "color": "透明",
+    "size": null,
+    "image_url": "https://example.com/mock/美妆/兰蔻-小黑瓶精华-2.jpg",
+    "sales": 13210,
+    "rating": 4.2,
+    "review_count": 13848,
+    "store": {
+      "name": "兰蔻旗舰店",
+      "type": "flagship",
+      "rating": 4.5
+    },
+    "tags": [
+      "性价比"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "4b32d152-239b-46f8-bb46-ef63e557941d",
+    "platform": "pdd",
+    "title": "兰蔻 菁纯面霜 透明 拼多多官方店",
+    "category": "美妆",
+    "brand": "兰蔻",
+    "model": "菁纯面霜",
+    "price": 828,
+    "original_price": 911,
+    "color": "透明",
+    "size": null,
+    "image_url": "https://example.com/mock/美妆/兰蔻-菁纯面霜-3.jpg",
+    "sales": 4071,
+    "rating": 4.5,
+    "review_count": 4678,
+    "store": {
+      "name": "兰蔻官方店",
+      "type": "official",
+      "rating": 4.9
+    },
+    "tags": [
+      "同款低价"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "官方保修",
+      "source": "mock"
+    }
+  },
+  {
+    "id": "5336a76b-d9f4-4634-91da-79656b49596a",
+    "platform": "pdd",
+    "title": "兰蔻 菁纯面霜 自然色 拼多多专营店",
+    "category": "美妆",
+    "brand": "兰蔻",
+    "model": "菁纯面霜",
+    "price": 519,
+    "original_price": 649,
+    "color": "自然色",
+    "size": null,
+    "image_url": "https://example.com/mock/美妆/兰蔻-菁纯面霜-4.jpg",
+    "sales": 49417,
+    "rating": 5,
+    "review_count": 5900,
+    "store": {
+      "name": "兰蔻专营店",
+      "type": "regular",
+      "rating": 4.8
+    },
+    "tags": [
+      "包邮",
+      "同款低价"
+    ],
+    "attributes": {
+      "platform_label": "拼多多",
+      "warranty": "店铺保修",
+      "source": "mock"
+    }
+  }
+]
