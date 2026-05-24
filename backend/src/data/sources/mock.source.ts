@@ -63,6 +63,18 @@ export class MockDataSource implements DataSource {
       results = results.filter((product) => product.price <= params.priceMax!);
     }
 
+    if (params.ratingMin !== undefined) {
+      results = results.filter((product) => product.rating >= params.ratingMin!);
+    }
+
+    if (params.salesMin !== undefined) {
+      results = results.filter((product) => product.sales >= params.salesMin!);
+    }
+
+    if (params.storeType) {
+      results = results.filter((product) => product.store.type === params.storeType);
+    }
+
     return results.slice(0, params.limit ?? 50);
   }
 

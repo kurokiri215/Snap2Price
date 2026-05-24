@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { storeTypeSchema } from './product.js';
+
 export const recognizeRequestSchema = z.object({
   image: z.string().min(1, 'image is required'),
   sessionId: z.string().uuid().optional()
@@ -13,6 +15,9 @@ export const searchRequestSchema = z.object({
   color: z.string().optional(),
   priceMin: z.number().nonnegative().optional(),
   priceMax: z.number().nonnegative().optional(),
+  ratingMin: z.number().min(0).max(5).optional(),
+  salesMin: z.number().int().nonnegative().optional(),
+  storeType: storeTypeSchema.optional(),
   limit: z.number().int().positive().max(100).optional().default(50)
 });
 

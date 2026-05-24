@@ -155,7 +155,12 @@
 ```json
 {
   "sessionId": "uuid",
-  "query": "1000元以内，黑色，评价4.8分以上"
+  "query": "1000元以内，黑色，官方店，评价4.8分以上",
+  "base": {
+    "category": "手机",
+    "brand": "Apple",
+    "limit": 50
+  }
 }
 ```
 
@@ -167,7 +172,8 @@
     "conditions": {
       "price": { "max": 1000 },
       "color": "黑色",
-      "rating": { "min": 4.8 }
+      "rating": { "min": 4.8 },
+      "store_type": "official"
     },
     "products": [ /* 筛选后的商品列表 */ ],
     "message": "为您筛选出15个商品",

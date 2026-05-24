@@ -108,7 +108,10 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _filter() async {
     await _run(() async {
-      final result = await _api.parseFilter(_filterController.text);
+      final result = await _api.parseFilter(
+        _filterController.text,
+        base: _filterBase(),
+      );
       final suggestions = result.products.isEmpty
           ? [
               const SuggestionCardData(
@@ -126,6 +129,20 @@ class _HomePageState extends State<HomePage> {
         _conditions = result.conditions;
       });
     });
+  }
+
+  Map<String, dynamic>? _filterBase() {
+    final attributes = _recognition?.attributes;
+    if (attributes == null) {
+      return null;
+    }
+
+    return {
+      'category': attributes.category,
+      if (attributes.brand != null) 'brand': attributes.brand,
+      if (attributes.model != null) 'model': attributes.model,
+      'limit': 50,
+    };
   }
 
   Future<void> _applySuggestion(SuggestionCardData suggestion) async {
@@ -802,8 +819,15 @@ class ApiClient {
     return RecognitionData.fromJson(json['data'] as Map<String, dynamic>);
   }
 
-  Future<FilterResult> parseFilter(String query) async {
-    final json = await _post('/filter/parse', {'query': query});
+  Future<FilterResult> parseFilter(
+    String query, {
+    Map<String, dynamic>? base,
+  }) async {
+    final body = <String, dynamic>{'query': query};
+    if (base != null) {
+      body['base'] = base;
+    }
+    final json = await _post('/filter/parse', body);
     return FilterResult.fromJson(json['data'] as Map<String, dynamic>);
   }
 

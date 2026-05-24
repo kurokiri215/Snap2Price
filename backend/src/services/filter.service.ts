@@ -7,6 +7,8 @@ export interface ParsedFilter {
     color?: string;
     priceMin?: number;
     priceMax?: number;
+    ratingMin?: number;
+    storeType?: 'official' | 'flagship' | 'regular';
   };
 }
 
@@ -53,12 +55,15 @@ export function parseFilterQuery(query: string): ParsedFilter {
   const rating = matchNumber(query, /(?:评分|评价|好评).*?(\d(?:\.\d)?)/);
   if (rating !== null) {
     conditions.rating = { min: rating };
+    searchParams.ratingMin = rating;
   }
 
   if (query.includes('官方')) {
     conditions.store_type = 'official';
+    searchParams.storeType = 'official';
   } else if (query.includes('旗舰')) {
     conditions.store_type = 'flagship';
+    searchParams.storeType = 'flagship';
   }
 
   return { conditions, searchParams };
@@ -68,4 +73,3 @@ function matchNumber(value: string, pattern: RegExp): number | null {
   const match = value.match(pattern);
   return match ? Number(match[1]) : null;
 }
-
