@@ -42,6 +42,7 @@
 | [development_plan.md](development_plan.md) | 阶段计划、里程碑、执行顺序 | 阶段完成或计划调整时更新 |
 | [deployment.md](deployment.md) | Web、后端、APK 部署方案 | 部署方式变化时更新 |
 | [flutter_setup.md](flutter_setup.md) | Flutter 环境配置 | 环境依赖变化时更新 |
+| [demo_runbook.md](demo_runbook.md) | 本地 Mock 演示启动、验证和构建步骤 | 演示流程或构建方式变化时更新 |
 
 ---
 
