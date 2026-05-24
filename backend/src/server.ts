@@ -12,7 +12,7 @@ export function createApp() {
 
   app.use(helmet());
   app.use(cors());
-  app.use(express.json({ limit: '2mb' }));
+  app.use(express.json({ limit: '8mb' }));
 
   app.use(env.API_PREFIX, apiRouter);
 
@@ -21,4 +21,3 @@ export function createApp() {
 
   return app;
 }
-

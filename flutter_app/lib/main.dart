@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
 
 void main() {
   runApp(const Snap2PriceApp());
@@ -36,15 +38,16 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final ApiClient _api = ApiClient();
-  final TextEditingController _imageController = TextEditingController(
-    text: 'mock iphone black product image',
-  );
+  final ImagePicker _imagePicker = ImagePicker();
   final TextEditingController _filterController = TextEditingController(
     text: '5000元以内黑色Apple',
   );
 
   bool _loading = false;
   bool _hasSearched = false;
+  String? _selectedImageBase64;
+  String? _selectedImageName;
+  Uint8List? _selectedImageBytes;
   String? _error;
   RecognitionData? _recognition;
   List<Product> _products = const [];
@@ -53,14 +56,43 @@ class _HomePageState extends State<HomePage> {
 
   @override
   void dispose() {
-    _imageController.dispose();
     _filterController.dispose();
     super.dispose();
   }
 
+  Future<void> _pickImage(ImageSource source) async {
+    try {
+      final image = await _imagePicker.pickImage(
+        source: source,
+        maxWidth: 1280,
+        imageQuality: 76,
+      );
+      if (image == null) return;
+
+      final bytes = await image.readAsBytes();
+      setState(() {
+        _selectedImageBytes = bytes;
+        _selectedImageBase64 = base64Encode(bytes);
+        _selectedImageName = image.name;
+        _error = null;
+      });
+    } catch (error) {
+      setState(() {
+        _error = '图片读取失败：$error';
+      });
+    }
+  }
+
   Future<void> _recognize() async {
+    if (_selectedImageBase64 == null) {
+      setState(() {
+        _error = '请先选择图片或拍照';
+      });
+      return;
+    }
+
     await _run(() async {
-      final result = await _api.recognize(_imageController.text);
+      final result = await _api.recognize(_selectedImageBase64!);
       final suggestions = await _api.generateSuggestions(
         category: result.attributes.category,
       );
@@ -137,11 +169,14 @@ class _HomePageState extends State<HomePage> {
             final wide = constraints.maxWidth >= 980;
             final content = [
               _ControlPanel(
-                imageController: _imageController,
                 filterController: _filterController,
                 loading: _loading,
+                selectedImageBytes: _selectedImageBytes,
+                selectedImageName: _selectedImageName,
                 recognition: _recognition,
                 conditions: _conditions,
+                onPickFromGallery: () => _pickImage(ImageSource.gallery),
+                onTakePhoto: () => _pickImage(ImageSource.camera),
                 onRecognize: _recognize,
                 onFilter: _filter,
               ),
@@ -193,20 +228,26 @@ class _HomePageState extends State<HomePage> {
 
 class _ControlPanel extends StatelessWidget {
   const _ControlPanel({
-    required this.imageController,
     required this.filterController,
     required this.loading,
+    required this.selectedImageBytes,
+    required this.selectedImageName,
     required this.recognition,
     required this.conditions,
+    required this.onPickFromGallery,
+    required this.onTakePhoto,
     required this.onRecognize,
     required this.onFilter,
   });
 
-  final TextEditingController imageController;
   final TextEditingController filterController;
   final bool loading;
+  final Uint8List? selectedImageBytes;
+  final String? selectedImageName;
   final RecognitionData? recognition;
   final Map<String, dynamic>? conditions;
+  final VoidCallback onPickFromGallery;
+  final VoidCallback onTakePhoto;
   final VoidCallback onRecognize;
   final VoidCallback onFilter;
 
@@ -221,21 +262,38 @@ class _ControlPanel extends StatelessWidget {
             children: [
               _SectionTitle(icon: Icons.camera_alt_outlined, title: '图片识别'),
               const SizedBox(height: 12),
-              TextField(
-                controller: imageController,
-                minLines: 2,
-                maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: '图片输入',
-                  hintText: '当前阶段可输入 mock image 描述',
-                  border: OutlineInputBorder(),
-                ),
+              _ImageInputPreview(
+                bytes: selectedImageBytes,
+                fileName: selectedImageName,
               ),
               const SizedBox(height: 12),
-              FilledButton.icon(
-                onPressed: loading ? null : onRecognize,
-                icon: const Icon(Icons.search),
-                label: const Text('识别并检索'),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: loading ? null : onPickFromGallery,
+                      icon: const Icon(Icons.photo_library_outlined),
+                      label: const Text('选择图片'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: loading ? null : onTakePhoto,
+                      icon: const Icon(Icons.photo_camera_outlined),
+                      label: const Text('拍照'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: loading ? null : onRecognize,
+                  icon: const Icon(Icons.search),
+                  label: const Text('识别并检索'),
+                ),
               ),
             ],
           ),
@@ -318,6 +376,65 @@ class _ControlPanel extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+class _ImageInputPreview extends StatelessWidget {
+  const _ImageInputPreview({required this.bytes, required this.fileName});
+
+  final Uint8List? bytes;
+  final String? fileName;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 188,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: const Color(0xFFF4FAF9),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFD5E5E2)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: bytes == null
+          ? const Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.add_photo_alternate_outlined, size: 42),
+                SizedBox(height: 10),
+                Text('选择图片或拍照'),
+              ],
+            )
+          : Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.memory(bytes!, fit: BoxFit.cover),
+                Positioned(
+                  left: 8,
+                  right: 8,
+                  bottom: 8,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.58),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
+                      ),
+                      child: Text(
+                        fileName ?? '已选择图片',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }

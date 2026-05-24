@@ -9,7 +9,7 @@
 | 字段 | 内容 |
 |------|------|
 | 当前阶段 | Phase 0：项目骨架与工程约束 |
-| 当前目标 | 后端 Mock P0 闭环已完成；Flutter 项目已创建，正在接入 Mock API |
+| 当前目标 | 后端 Mock P0 闭环已完成；Flutter 正在接入真实图片选择/拍照输入 |
 | P0 闭环 | 图片输入 -> 后端识别 -> 商品检索 -> 商品列表 -> 建议卡片 -> 自然语言筛选 |
 | 最近更新 | 2026-05-23 |
 
@@ -29,7 +29,7 @@
 | P1-004 | P0 | Done | 实现筛选解析 API Mock/规则解析 | `api_design.md`、`prompt_design.md` | 常见中文价格、颜色、品牌条件可解析 |
 | P1-005 | P0 | Done | 实现建议生成 API | `api_design.md`、`functional_requirements.md` | 返回 3-5 张可执行建议卡片 |
 | P2-001 | P0 | Review | Flutter 页面骨架和 API Client | `project_structure.md`、`api_design.md` | 已实现首屏、API Client、识别结果、商品列表、建议卡片；待用户本机重新 analyze |
-| P2-002 | P0 | Planned | Flutter 图片输入和识别调用 | `functional_requirements.md` | Web 可上传图片并展示识别结果 |
+| P2-002 | P0 | Review | Flutter 图片输入和识别调用 | `functional_requirements.md` | 已加入图片选择/拍照、图片预览、base64 上传；待用户本机 `flutter pub get` 与 `flutter analyze` |
 | P2-003 | P0 | Planned | Flutter 商品列表和建议卡片 | `functional_requirements.md` | 卡片点击能排序或筛选列表 |
 | P4-001 | P0 | Planned | 自然语言筛选前后端联调 | `ai_pipeline.md`、`prompt_design.md` | 输入中文条件后列表刷新 |
 | P3-001 | P0 | Planned | 火山引擎 AI Provider | `tech_stack.md`、`ai_pipeline.md` | 环境变量配置；Mock 降级可用 |
@@ -60,12 +60,13 @@
 | 2026-05-23 | P1-001 至 P1-005 后端 Mock P0 闭环 | `npm run typecheck`、`npm test` 通过 | 新增识别、搜索、筛选解析、建议卡片接口 |
 | 2026-05-23 | P0-002 Flutter 项目创建 | 用户本机 `flutter analyze` 通过 | `flutter_app/` 已创建 |
 | 2026-05-23 | P2-001 Flutter Mock API 首屏 | `dart format flutter_app\lib\main.dart` 通过 | 新增识别、筛选、商品列表、建议卡片界面；待本机 `flutter pub get` 和 `flutter analyze` |
+| 2026-05-24 | P2-002 Flutter 图片输入 | `dart format flutter_app\lib\main.dart` 通过 | 替换文本框为选择图片/拍照入口，待本机 `flutter pub get` 和 `flutter analyze` |
 
 ---
 
 ## 下一步建议
 
-1. 用户在 `flutter_app/` 执行 `flutter pub get`。
+1. 用户在 `flutter_app/` 执行 `flutter pub get`，更新 `image_picker` 依赖。
 2. 用户在 `flutter_app/` 执行 `flutter analyze`。
 3. 启动后端：`cd backend && npm run dev`。
 4. 用户在 `flutter_app/` 执行 `flutter run -d chrome`，验证前端调用 Mock API。
