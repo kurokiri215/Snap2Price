@@ -394,4 +394,10 @@ Mock 数据自检：
 ```powershell
 node scripts\generate_mock_data.mjs
 ```
+## 当前 AI Provider 实现状态
+
+- 后端已提供 `AIProvider` 抽象，识别服务通过 Provider 获取商品属性。
+- `AI_PROVIDER=mock` 时使用 `MockAIProvider`，不需要密钥。
+- `AI_PROVIDER=volcengine` 但密钥缺失时会降级为 Mock，并在 `GET /api/v1/health` 的 `activeAIProvider` 与 `aiProviderFallbackReason` 中体现。
+- 火山引擎真实签名请求客户端尚未接入；配置真实密钥前不应把生产环境切到 `volcengine`。
 

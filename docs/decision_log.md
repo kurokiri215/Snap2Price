@@ -61,6 +61,24 @@
 - 后续接入 LLM 生成建议时必须保证 action/params 符合 API Schema。
 
 ---
+## 2026-05-24：先落地 AI Provider 抽象和 Mock 降级
+**状态**：Accepted
+
+**背景**：火山引擎真实调用需要密钥、模型端点和签名请求实现，但当前开发仍需要稳定的 Mock 闭环。
+
+**决策**：
+- 新增 `AIProvider` 接口，识别服务只依赖 Provider，不直接写死 Mock 推断逻辑。
+- 新增 `MockAIProvider` 承载当前识别 Mock 逻辑。
+- 新增 `VolcengineAIProvider` 占位实现，真实签名客户端后续补齐。
+- `AI_PROVIDER=volcengine` 但密钥缺失时降级为 Mock，并在健康检查中暴露降级原因。
+
+**影响**：
+- 后续接入火山引擎时只需要实现 Provider，不需要重写识别服务主流程。
+- 无密钥环境继续可开发、测试和演示。
+- 健康检查可以区分配置 Provider 和实际启用 Provider。
+
+---
+
 ## 2026-05-24：建议生成改为策略引擎
 **状态**：Accepted
 

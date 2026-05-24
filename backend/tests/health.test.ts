@@ -11,9 +11,10 @@ describe('GET /api/v1/health', () => {
       success: true,
       data: {
         status: 'ok',
-        service: 'ai-byte-class-backend'
+        service: 'ai-byte-class-backend',
+        aiProvider: 'mock',
+        activeAIProvider: 'mock'
       }
     });
   });
 });
-

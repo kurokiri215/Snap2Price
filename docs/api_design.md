@@ -22,6 +22,8 @@
     "service": "ai-byte-class-backend",
     "environment": "development",
     "aiProvider": "mock",
+    "activeAIProvider": "mock",
+    "aiProviderFallbackReason": null,
     "timestamp": "2026-05-23T09:30:00.000Z"
   }
 }

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 
+import { aiProviderSelection } from '../ai/providers/index.js';
 import { env } from '../config/env.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 
@@ -11,7 +12,8 @@ healthRouter.get('/health', (_req, res) => {
     service: 'ai-byte-class-backend',
     environment: env.NODE_ENV,
     aiProvider: env.AI_PROVIDER,
+    activeAIProvider: aiProviderSelection.activeProvider.name,
+    aiProviderFallbackReason: aiProviderSelection.fallbackReason,
     timestamp: new Date().toISOString()
   });
 });
-
