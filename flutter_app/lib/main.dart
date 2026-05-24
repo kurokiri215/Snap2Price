@@ -50,6 +50,7 @@ class _HomePageState extends State<HomePage> {
   Uint8List? _selectedImageBytes;
   String? _error;
   RecognitionData? _recognition;
+  ProductStats? _stats;
   List<Product> _products = const [];
   List<SuggestionCardData> _suggestions = const [];
   Map<String, dynamic>? _conditions;
@@ -100,6 +101,7 @@ class _HomePageState extends State<HomePage> {
         _hasSearched = true;
         _recognition = result;
         _products = result.products;
+        _stats = result.stats;
         _suggestions = suggestions;
         _conditions = null;
       });
@@ -125,6 +127,7 @@ class _HomePageState extends State<HomePage> {
       setState(() {
         _hasSearched = true;
         _products = result.products;
+        _stats = result.stats;
         _suggestions = suggestions;
         _conditions = result.conditions;
       });
@@ -150,13 +153,14 @@ class _HomePageState extends State<HomePage> {
       final sortBy = suggestion.params['sortBy']?.toString() ?? 'comprehensive';
       final order = suggestion.params['order']?.toString() ?? 'desc';
       await _run(() async {
-        final products = await _api.sortProducts(
+        final result = await _api.sortProducts(
           _products,
           sortBy: sortBy,
           order: order,
         );
         setState(() {
-          _products = products;
+          _products = result.products;
+          _stats = result.stats;
           _hasSearched = true;
         });
       });
@@ -178,6 +182,7 @@ class _HomePageState extends State<HomePage> {
               ratingMin == null || product.rating >= ratingMin;
           return matchesStore && matchesRating;
         }).toList();
+        _stats = ProductStats.fromProducts(_products);
         if (storeType != null) {
           nextConditions['store_type'] = storeType;
         }
@@ -257,6 +262,7 @@ class _HomePageState extends State<HomePage> {
               _ResultPanel(
                 products: _products,
                 suggestions: _suggestions,
+                stats: _stats,
                 hasSearched: _hasSearched,
                 loading: _loading,
                 error: _error,
@@ -518,6 +524,7 @@ class _ResultPanel extends StatelessWidget {
   const _ResultPanel({
     required this.products,
     required this.suggestions,
+    required this.stats,
     required this.hasSearched,
     required this.loading,
     required this.error,
@@ -526,6 +533,7 @@ class _ResultPanel extends StatelessWidget {
 
   final List<Product> products;
   final List<SuggestionCardData> suggestions;
+  final ProductStats? stats;
   final bool hasSearched;
   final bool loading;
   final String? error;
@@ -575,6 +583,9 @@ class _ResultPanel extends StatelessWidget {
             ),
           ),
         if (suggestions.isNotEmpty) const SizedBox(height: 12),
+        if (stats != null && stats!.totalCount > 0)
+          _PriceStatsPanel(stats: stats!),
+        if (stats != null && stats!.totalCount > 0) const SizedBox(height: 12),
         _Panel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -594,6 +605,111 @@ class _ResultPanel extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _PriceStatsPanel extends StatelessWidget {
+  const _PriceStatsPanel({required this.stats});
+
+  final ProductStats stats;
+
+  @override
+  Widget build(BuildContext context) {
+    final platforms = stats.platformStats.entries.toList()
+      ..sort(
+        (left, right) =>
+            left.value.lowestPrice.compareTo(right.value.lowestPrice),
+      );
+
+    return _Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _SectionTitle(icon: Icons.compare_arrows, title: '跨平台比价'),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              _StatTile(label: '最低价', value: '¥${stats.lowestPrice ?? '-'}'),
+              _StatTile(label: '均价', value: '¥${stats.averagePrice ?? '-'}'),
+              _StatTile(label: '商品数', value: '${stats.totalCount}'),
+            ],
+          ),
+          if (platforms.isNotEmpty) const SizedBox(height: 12),
+          if (platforms.isNotEmpty)
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: platforms
+                  .map(
+                    (entry) => _PlatformStatTile(
+                      platform: entry.key,
+                      stats: entry.value,
+                    ),
+                  )
+                  .toList(),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  const _StatTile({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 104,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: const Color(0xFF0F766E),
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PlatformStatTile extends StatelessWidget {
+  const _PlatformStatTile({required this.platform, required this.stats});
+
+  final String platform;
+  final PlatformStats stats;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 168,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7FAF9),
+        border: Border.all(color: const Color(0xFFE0E7E7)),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(platform, style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 6),
+          Text('最低 ¥${stats.lowestPrice}'),
+          Text('均价 ¥${stats.averagePrice} · ${stats.count} 件'),
+        ],
+      ),
     );
   }
 }
@@ -860,7 +976,7 @@ class ApiClient {
         .toList();
   }
 
-  Future<List<Product>> sortProducts(
+  Future<ProductListResult> sortProducts(
     List<Product> products, {
     required String sortBy,
     required String order,
@@ -872,10 +988,7 @@ class ApiClient {
       'limit': products.isEmpty ? 1 : products.length,
     });
     final data = json['data'] as Map<String, dynamic>;
-    final sortedProducts = data['products'] as List<dynamic>;
-    return sortedProducts
-        .map((item) => Product.fromJson(item as Map<String, dynamic>))
-        .toList();
+    return ProductListResult.fromJson(data);
   }
 
   Future<Map<String, dynamic>> _post(
@@ -902,11 +1015,13 @@ class RecognitionData {
     required this.sessionId,
     required this.attributes,
     required this.products,
+    required this.stats,
   });
 
   final String sessionId;
   final ProductAttributes attributes;
   final List<Product> products;
+  final ProductStats stats;
 
   factory RecognitionData.fromJson(Map<String, dynamic> json) {
     final products = json['products'] as List<dynamic>;
@@ -918,15 +1033,21 @@ class RecognitionData {
       products: products
           .map((item) => Product.fromJson(item as Map<String, dynamic>))
           .toList(),
+      stats: ProductStats.fromJson(json['stats'] as Map<String, dynamic>),
     );
   }
 }
 
 class FilterResult {
-  const FilterResult({required this.conditions, required this.products});
+  const FilterResult({
+    required this.conditions,
+    required this.products,
+    required this.stats,
+  });
 
   final Map<String, dynamic> conditions;
   final List<Product> products;
+  final ProductStats stats;
 
   factory FilterResult.fromJson(Map<String, dynamic> json) {
     final products = json['products'] as List<dynamic>;
@@ -935,8 +1056,116 @@ class FilterResult {
       products: products
           .map((item) => Product.fromJson(item as Map<String, dynamic>))
           .toList(),
+      stats: ProductStats.fromJson(json['stats'] as Map<String, dynamic>),
     );
   }
+}
+
+class ProductListResult {
+  const ProductListResult({required this.products, required this.stats});
+
+  final List<Product> products;
+  final ProductStats stats;
+
+  factory ProductListResult.fromJson(Map<String, dynamic> json) {
+    final products = json['products'] as List<dynamic>;
+    return ProductListResult(
+      products: products
+          .map((item) => Product.fromJson(item as Map<String, dynamic>))
+          .toList(),
+      stats: ProductStats.fromJson(json['stats'] as Map<String, dynamic>),
+    );
+  }
+}
+
+class ProductStats {
+  const ProductStats({
+    required this.totalCount,
+    required this.lowestPrice,
+    required this.averagePrice,
+    required this.platformStats,
+  });
+
+  final int totalCount;
+  final int? lowestPrice;
+  final int? averagePrice;
+  final Map<String, PlatformStats> platformStats;
+
+  factory ProductStats.fromJson(Map<String, dynamic> json) {
+    final rawPlatformStats =
+        json['platformStats'] as Map<String, dynamic>? ?? {};
+    return ProductStats(
+      totalCount: json['totalCount'] as int,
+      lowestPrice: (json['lowestPrice'] as num?)?.round(),
+      averagePrice: (json['averagePrice'] as num?)?.round(),
+      platformStats: rawPlatformStats.map(
+        (key, value) => MapEntry(
+          key,
+          PlatformStats.fromJson(value as Map<String, dynamic>),
+        ),
+      ),
+    );
+  }
+
+  factory ProductStats.fromProducts(List<Product> products) {
+    if (products.isEmpty) {
+      return const ProductStats(
+        totalCount: 0,
+        lowestPrice: null,
+        averagePrice: null,
+        platformStats: {},
+      );
+    }
+
+    final prices = products.map((product) => product.price).toList();
+    final grouped = <String, List<Product>>{};
+    for (final product in products) {
+      grouped.putIfAbsent(product.platform, () => []).add(product);
+    }
+
+    return ProductStats(
+      totalCount: products.length,
+      lowestPrice: prices.reduce((left, right) => left < right ? left : right),
+      averagePrice: _average(prices),
+      platformStats: grouped.map(
+        (platform, items) =>
+            MapEntry(platform, PlatformStats.fromProducts(items)),
+      ),
+    );
+  }
+}
+
+class PlatformStats {
+  const PlatformStats({
+    required this.count,
+    required this.lowestPrice,
+    required this.averagePrice,
+  });
+
+  final int count;
+  final int lowestPrice;
+  final int averagePrice;
+
+  factory PlatformStats.fromJson(Map<String, dynamic> json) {
+    return PlatformStats(
+      count: json['count'] as int,
+      lowestPrice: (json['lowestPrice'] as num).round(),
+      averagePrice: (json['averagePrice'] as num).round(),
+    );
+  }
+
+  factory PlatformStats.fromProducts(List<Product> products) {
+    final prices = products.map((product) => product.price).toList();
+    return PlatformStats(
+      count: products.length,
+      lowestPrice: prices.reduce((left, right) => left < right ? left : right),
+      averagePrice: _average(prices),
+    );
+  }
+}
+
+int _average(List<int> values) {
+  return (values.reduce((sum, value) => sum + value) / values.length).round();
 }
 
 class ProductAttributes {

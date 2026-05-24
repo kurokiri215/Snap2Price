@@ -14,6 +14,7 @@ describe('product API', () => {
     expect(response.body.data.attributes.category).toBe('手机');
     expect(response.body.data.products.length).toBeGreaterThan(0);
     expect(response.body.data.stats.totalCount).toBe(response.body.data.products.length);
+    expect(response.body.data.stats.platformStats).toBeDefined();
   });
 
   it('searches mock products by category and brand', async () => {
@@ -36,5 +37,6 @@ describe('product API', () => {
     const products = response.body.data.products as Array<{ price: number }>;
     expect(products.length).toBeGreaterThan(0);
     expect(products.every((product, index) => index === 0 || product.price >= products[index - 1].price)).toBe(true);
+    expect(response.body.data.stats.lowestPrice).toBe(products[0].price);
   });
 });

@@ -98,7 +98,14 @@
     ],
     "stats": {
       "totalCount": 50,
-      "platformCount": { "taobao": 20, "jd": 15, "pdd": 15 }
+      "platformCount": { "taobao": 20, "jd": 15, "pdd": 15 },
+      "platformStats": {
+        "taobao": { "count": 20, "lowestPrice": 5000, "averagePrice": 6200 },
+        "jd": { "count": 15, "lowestPrice": 5200, "averagePrice": 6500 },
+        "pdd": { "count": 15, "lowestPrice": 4800, "averagePrice": 5900 }
+      },
+      "lowestPrice": 4800,
+      "averagePrice": 6200
     }
   }
 }
