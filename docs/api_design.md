@@ -134,8 +134,19 @@
 ```json
 {
   "sessionId": "uuid",
+  "attributes": {
+    "category": "手机",
+    "brand": "Apple",
+    "model": null,
+    "color": null,
+    "size": null,
+    "price_range": { "min": 1000, "max": 15000 },
+    "keywords": ["手机"],
+    "confidence": 0.7
+  },
   "attribute": "color",
-  "value": "深蓝色"
+  "value": "黑色",
+  "limit": 50
 }
 ```
 
@@ -145,9 +156,17 @@
   "success": true,
   "data": {
     "attributes": {
-      "color": "深蓝色"
+      "category": "手机",
+      "brand": "Apple",
+      "model": null,
+      "color": "黑色",
+      "size": null,
+      "price_range": { "min": 1000, "max": 15000 },
+      "keywords": ["手机", "Apple", "黑色"],
+      "confidence": 0.7
     },
-    "products": [ /* 更新后的商品列表 */ ]
+    "products": [ /* 更新后的商品列表 */ ],
+    "stats": { /* 更新后的比价统计 */ }
   }
 }
 ```

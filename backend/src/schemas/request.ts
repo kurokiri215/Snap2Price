@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { storeTypeSchema } from './product.js';
+import { productAttributesSchema, storeTypeSchema } from './product.js';
 
 export const recognizeRequestSchema = z.object({
   image: z.string().min(1, 'image is required'),
@@ -37,7 +37,16 @@ export const sortProductsRequestSchema = z.object({
   limit: z.number().int().positive().max(100).optional().default(50)
 });
 
+export const correctProductRequestSchema = z.object({
+  sessionId: z.string().uuid().optional(),
+  attributes: productAttributesSchema,
+  attribute: z.enum(['category', 'brand', 'model', 'color', 'size']),
+  value: z.string().trim().min(1, 'value is required'),
+  limit: z.number().int().positive().max(100).optional().default(50)
+});
+
 export type RecognizeRequest = z.infer<typeof recognizeRequestSchema>;
 export type SearchRequest = z.infer<typeof searchRequestSchema>;
 export type ParseFilterRequest = z.infer<typeof parseFilterRequestSchema>;
 export type SortProductsRequest = z.infer<typeof sortProductsRequestSchema>;
+export type CorrectProductRequest = z.infer<typeof correctProductRequestSchema>;

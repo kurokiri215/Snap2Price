@@ -134,6 +134,61 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
+  Future<void> _correctAttribute(String attribute, String currentValue) async {
+    final recognition = _recognition;
+    if (recognition == null) return;
+
+    final value = await showDialog<String>(
+      context: context,
+      builder: (context) {
+        final controller = TextEditingController(
+          text: currentValue == '-' ? '' : currentValue,
+        );
+        return AlertDialog(
+          title: const Text('修正识别属性'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            decoration: const InputDecoration(border: OutlineInputBorder()),
+            onSubmitted: (value) => Navigator.of(context).pop(value),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('取消'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(controller.text),
+              child: const Text('应用'),
+            ),
+          ],
+        );
+      },
+    );
+
+    final normalized = value?.trim();
+    if (normalized == null || normalized.isEmpty) return;
+
+    await _run(() async {
+      final result = await _api.correctProduct(
+        recognition.attributes,
+        attribute: attribute,
+        value: normalized,
+      );
+      final suggestions = await _api.generateSuggestions(
+        category: result.attributes.category,
+      );
+      setState(() {
+        _recognition = recognition.copyWith(attributes: result.attributes);
+        _products = result.products;
+        _stats = result.stats;
+        _suggestions = suggestions;
+        _conditions = null;
+        _hasSearched = true;
+      });
+    });
+  }
+
   Map<String, dynamic>? _filterBase() {
     final attributes = _recognition?.attributes;
     if (attributes == null) {
@@ -258,6 +313,7 @@ class _HomePageState extends State<HomePage> {
                 onTakePhoto: () => _pickImage(ImageSource.camera),
                 onRecognize: _recognize,
                 onFilter: _filter,
+                onCorrectAttribute: _correctAttribute,
               ),
               _ResultPanel(
                 products: _products,
@@ -319,6 +375,7 @@ class _ControlPanel extends StatelessWidget {
     required this.onTakePhoto,
     required this.onRecognize,
     required this.onFilter,
+    required this.onCorrectAttribute,
   });
 
   final TextEditingController filterController;
@@ -331,6 +388,7 @@ class _ControlPanel extends StatelessWidget {
   final VoidCallback onTakePhoto;
   final VoidCallback onRecognize;
   final VoidCallback onFilter;
+  final void Function(String attribute, String currentValue) onCorrectAttribute;
 
   @override
   Widget build(BuildContext context) {
@@ -421,14 +479,32 @@ class _ControlPanel extends StatelessWidget {
                     _InfoChip(
                       label: '类目',
                       value: recognition!.attributes.category,
+                      onTap: loading
+                          ? null
+                          : () => onCorrectAttribute(
+                              'category',
+                              recognition!.attributes.category,
+                            ),
                     ),
                     _InfoChip(
                       label: '品牌',
                       value: recognition!.attributes.brand ?? '-',
+                      onTap: loading
+                          ? null
+                          : () => onCorrectAttribute(
+                              'brand',
+                              recognition!.attributes.brand ?? '',
+                            ),
                     ),
                     _InfoChip(
                       label: '型号',
                       value: recognition!.attributes.model ?? '-',
+                      onTap: loading
+                          ? null
+                          : () => onCorrectAttribute(
+                              'model',
+                              recognition!.attributes.model ?? '',
+                            ),
                     ),
                     _InfoChip(
                       label: '置信度',
@@ -868,14 +944,22 @@ class _SectionTitle extends StatelessWidget {
 }
 
 class _InfoChip extends StatelessWidget {
-  const _InfoChip({required this.label, required this.value});
+  const _InfoChip({required this.label, required this.value, this.onTap});
 
   final String label;
   final String value;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Chip(label: Text('$label：$value'));
+    if (onTap == null) {
+      return Chip(label: Text('$label：$value'));
+    }
+    return ActionChip(
+      avatar: const Icon(Icons.edit_outlined, size: 16),
+      label: Text('$label：$value'),
+      onPressed: onTap,
+    );
   }
 }
 
@@ -991,6 +1075,20 @@ class ApiClient {
     return ProductListResult.fromJson(data);
   }
 
+  Future<CorrectionResult> correctProduct(
+    ProductAttributes attributes, {
+    required String attribute,
+    required String value,
+  }) async {
+    final json = await _post('/product/correct', {
+      'attributes': attributes.toJson(),
+      'attribute': attribute,
+      'value': value,
+      'limit': 50,
+    });
+    return CorrectionResult.fromJson(json['data'] as Map<String, dynamic>);
+  }
+
   Future<Map<String, dynamic>> _post(
     String path,
     Map<String, dynamic> body,
@@ -1036,6 +1134,15 @@ class RecognitionData {
       stats: ProductStats.fromJson(json['stats'] as Map<String, dynamic>),
     );
   }
+
+  RecognitionData copyWith({ProductAttributes? attributes}) {
+    return RecognitionData(
+      sessionId: sessionId,
+      attributes: attributes ?? this.attributes,
+      products: products,
+      stats: stats,
+    );
+  }
 }
 
 class FilterResult {
@@ -1070,6 +1177,31 @@ class ProductListResult {
   factory ProductListResult.fromJson(Map<String, dynamic> json) {
     final products = json['products'] as List<dynamic>;
     return ProductListResult(
+      products: products
+          .map((item) => Product.fromJson(item as Map<String, dynamic>))
+          .toList(),
+      stats: ProductStats.fromJson(json['stats'] as Map<String, dynamic>),
+    );
+  }
+}
+
+class CorrectionResult {
+  const CorrectionResult({
+    required this.attributes,
+    required this.products,
+    required this.stats,
+  });
+
+  final ProductAttributes attributes;
+  final List<Product> products;
+  final ProductStats stats;
+
+  factory CorrectionResult.fromJson(Map<String, dynamic> json) {
+    final products = json['products'] as List<dynamic>;
+    return CorrectionResult(
+      attributes: ProductAttributes.fromJson(
+        json['attributes'] as Map<String, dynamic>,
+      ),
       products: products
           .map((item) => Product.fromJson(item as Map<String, dynamic>))
           .toList(),
@@ -1173,12 +1305,20 @@ class ProductAttributes {
     required this.category,
     required this.brand,
     required this.model,
+    required this.color,
+    required this.size,
+    required this.priceRange,
+    required this.keywords,
     required this.confidence,
   });
 
   final String category;
   final String? brand;
   final String? model;
+  final String? color;
+  final String? size;
+  final Map<String, dynamic>? priceRange;
+  final List<String> keywords;
   final double confidence;
 
   factory ProductAttributes.fromJson(Map<String, dynamic> json) {
@@ -1186,9 +1326,26 @@ class ProductAttributes {
       category: json['category'] as String,
       brand: json['brand'] as String?,
       model: json['model'] as String?,
+      color: json['color'] as String?,
+      size: json['size'] as String?,
+      priceRange: json['price_range'] as Map<String, dynamic>?,
+      keywords: (json['keywords'] as List<dynamic>? ?? const [])
+          .map((item) => item.toString())
+          .toList(),
       confidence: (json['confidence'] as num).toDouble(),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'category': category,
+    'brand': brand,
+    'model': model,
+    'color': color,
+    'size': size,
+    'price_range': priceRange,
+    'keywords': keywords,
+    'confidence': confidence,
+  };
 }
 
 class Product {

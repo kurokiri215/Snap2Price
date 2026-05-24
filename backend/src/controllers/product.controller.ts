@@ -2,7 +2,13 @@ import type { RequestHandler } from 'express';
 
 import { createDataSourceFactory } from '../data/sources/factory.js';
 import { productSchema } from '../schemas/product.js';
-import { recognizeRequestSchema, searchRequestSchema, sortProductsRequestSchema } from '../schemas/request.js';
+import {
+  correctProductRequestSchema,
+  recognizeRequestSchema,
+  searchRequestSchema,
+  sortProductsRequestSchema
+} from '../schemas/request.js';
+import { correctProductAttributes } from '../services/correction.service.js';
 import { RecognitionService } from '../services/recognition.service.js';
 import { buildProductStats } from '../services/productStats.service.js';
 import { sortProducts as sortProductList } from '../services/sort.service.js';
@@ -50,6 +56,29 @@ export const sortProducts: RequestHandler = async (req, res, next) => {
     sendSuccess(res, {
       products: sortedProducts,
       stats: buildProductStats(sortedProducts)
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const correctProduct: RequestHandler = async (req, res, next) => {
+  try {
+    const body = correctProductRequestSchema.parse(req.body);
+    const attributes = correctProductAttributes(body);
+    const products = await dataSource.search({
+      keywords: attributes.keywords,
+      category: attributes.category,
+      brand: attributes.brand ?? undefined,
+      model: attributes.model ?? undefined,
+      color: attributes.color ?? undefined,
+      limit: body.limit
+    });
+
+    sendSuccess(res, {
+      attributes,
+      products,
+      stats: buildProductStats(products)
     });
   } catch (error) {
     next(error);

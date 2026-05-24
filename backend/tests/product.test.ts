@@ -39,4 +39,28 @@ describe('product API', () => {
     expect(products.every((product, index) => index === 0 || product.price >= products[index - 1].price)).toBe(true);
     expect(response.body.data.stats.lowestPrice).toBe(products[0].price);
   });
+
+  it('corrects product attributes and refreshes products', async () => {
+    const response = await request(createApp())
+      .post('/api/v1/product/correct')
+      .send({
+        attributes: {
+          category: '手机',
+          brand: 'Apple',
+          model: null,
+          color: null,
+          size: null,
+          price_range: { min: 1000, max: 15000 },
+          keywords: ['手机'],
+          confidence: 0.7
+        },
+        attribute: 'brand',
+        value: '华为'
+      })
+      .expect(200);
+
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.attributes.brand).toBe('华为');
+    expect(response.body.data.products.every((product: { brand: string }) => product.brand === '华为')).toBe(true);
+  });
 });

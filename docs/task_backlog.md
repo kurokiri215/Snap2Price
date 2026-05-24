@@ -35,7 +35,7 @@
 | P5-001 | P0 | Review | 建议卡片策略引擎 | `ai_pipeline.md`、`api_design.md` | 后端建议生成已改为策略列表；支持低价、官方店、热销、高评分、跨平台比价候选，待用户本机 `flutter analyze` 验证 |
 | P3-001 | P0 | Review | 火山引擎 AI Provider | `tech_stack.md`、`ai_pipeline.md` | 已新增 AIProvider 抽象、MockAIProvider、VolcengineProvider 占位和健康检查降级信息；真实签名客户端待密钥和模型端点确认 |
 | P6-001 | P1 | Review | 跨平台比价统计 | `functional_requirements.md` | 后端 stats 已返回各平台数量、最低价、均价；Flutter 已展示跨平台比价面板，待用户本机 `flutter analyze` 验证 |
-| P6-002 | P1 | Planned | 属性修正流程 | `functional_requirements.md`、`api_design.md` | 修正属性后重新检索 |
+| P6-002 | P1 | Review | 属性修正流程 | `functional_requirements.md`、`api_design.md` | 后端已新增 `POST /api/v1/product/correct`；Flutter 识别属性可点击修正并重新检索，待用户本机 `flutter analyze` 验证 |
 | P7-001 | P1 | Planned | Web/APK/后端交付 | `deployment.md` | 构建产物和部署步骤可复现 |
 
 ---
@@ -68,11 +68,12 @@
 | 2026-05-24 | P5-001 建议卡片策略引擎 | `npm run typecheck`、`npm run build`、Node smoke test 通过；待用户本机 `flutter analyze` | 后端建议生成拆分为独立策略，并新增高评分与跨平台候选 |
 | 2026-05-24 | P3-001 AI Provider 抽象 | `npm run typecheck`、`npm run build`、Node smoke test 通过 | 识别服务改为依赖 AIProvider；无密钥时保持 Mock 降级 |
 | 2026-05-24 | P6-001 跨平台比价统计 | `npm run typecheck`、`npm run build`、Node smoke test 通过；待用户本机 `flutter analyze` | 后端新增平台统计，Flutter 展示最低价、均价、商品数和平台价差 |
+| 2026-05-24 | P6-002 属性修正流程 | `npm run typecheck`、`npm run build`、Node smoke test 通过；待用户本机 `flutter analyze` | 识别属性支持点击修正，修正后重新检索商品并刷新建议与统计 |
 
 ---
 
 ## 下一步建议
 
-1. 用户在 `flutter_app/` 执行 `flutter analyze`，验证跨平台比价面板改动。
+1. 用户在 `flutter_app/` 执行 `flutter analyze`，验证属性修正 UI 改动。
 2. 启动后端：`cd backend && npm run dev`。
-3. 用户在 `flutter_app/` 执行 `flutter run -d chrome`，查看识别、筛选、建议排序后的跨平台比价统计是否同步刷新。
+3. 用户在 `flutter_app/` 执行 `flutter run -d chrome`，点击识别属性中的类目、品牌、型号标签，验证修正后商品列表、建议卡片和比价统计同步刷新。
