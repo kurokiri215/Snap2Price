@@ -61,3 +61,20 @@
 - 后续接入 LLM 生成建议时必须保证 action/params 符合 API Schema。
 
 ---
+## 2026-05-24：建议生成改为策略引擎
+**状态**：Accepted
+
+**背景**：单个 `generateSuggestions` 函数可以支撑 Mock 演示，但不利于持续增加价格、平台、店铺、评分、预算和用户行为等推荐策略。
+
+**决策**：
+- 后端建议生成改为 `SuggestionStrategy[]` 策略列表。
+- 每个策略接收统一 `SuggestionContext`，根据商品统计决定是否产出 `SuggestionCard`。
+- 统一按 `priority` 排序并限制返回数量。
+- 前端继续只依赖 `action + params` 执行动作，避免和具体策略类型强绑定。
+
+**影响**：
+- 新增推荐策略只需要添加一个策略对象，不必改动主流程。
+- 后续 LLM 建议生成可以作为策略之一，或用于改写策略候选的标题与说明。
+- 策略输出仍遵循既有 `SuggestionCard` Schema，前端兼容当前协议。
+
+---

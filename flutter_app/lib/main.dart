@@ -167,12 +167,24 @@ class _HomePageState extends State<HomePage> {
       final storeType =
           suggestion.params['store_type']?.toString() ??
           suggestion.params['storeType']?.toString();
-      if (storeType == null) return;
+      final ratingMin = (suggestion.params['ratingMin'] as num?)?.toDouble();
+      if (storeType == null && ratingMin == null) return;
       setState(() {
-        _products = _products
-            .where((product) => product.storeType == storeType)
-            .toList();
-        _conditions = {...?_conditions, 'store_type': storeType};
+        final nextConditions = {...?_conditions};
+        _products = _products.where((product) {
+          final matchesStore =
+              storeType == null || product.storeType == storeType;
+          final matchesRating =
+              ratingMin == null || product.rating >= ratingMin;
+          return matchesStore && matchesRating;
+        }).toList();
+        if (storeType != null) {
+          nextConditions['store_type'] = storeType;
+        }
+        if (ratingMin != null) {
+          nextConditions['rating'] = {'min': ratingMin};
+        }
+        _conditions = nextConditions;
         _hasSearched = true;
         if (_products.isEmpty) {
           _suggestions = const [

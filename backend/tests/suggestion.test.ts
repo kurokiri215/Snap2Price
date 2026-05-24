@@ -12,10 +12,13 @@ describe('POST /api/v1/suggestion/generate', () => {
 
     expect(response.body.success).toBe(true);
     expect(response.body.data.suggestions.length).toBeGreaterThanOrEqual(3);
+    expect(response.body.data.suggestions.length).toBeLessThanOrEqual(5);
     expect(response.body.data.suggestions[0]).toMatchObject({
       action: 'sort',
       priority: 5
     });
+    expect(response.body.data.suggestions.map((item: { type: string }) => item.type)).toEqual(
+      expect.arrayContaining(['price_compare', 'official_store', 'hot_pick'])
+    );
   });
 });
-

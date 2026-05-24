@@ -297,6 +297,30 @@ interface UserContext {
 // 3. 商品评分高但销量低 → hot_pick建议
 ```
 
+### 4.3 当前 Mock 策略引擎
+
+后端建议生成已采用策略列表模式：
+
+```typescript
+interface SuggestionStrategy {
+  type: string;
+  create(context: SuggestionContext): SuggestionCard | null;
+}
+```
+
+当前策略：
+
+| 策略 | 触发条件 | action | params |
+|---|---|---|---|
+| `broaden_search` | 当前商品为空 | `search` | `{}` |
+| `price_compare` | 至少 2 个商品 | `sort` | `{ sortBy: "price", order: "asc" }` |
+| `official_store` | 存在官方店商品 | `filter` | `{ store_type: "official" }` |
+| `hot_pick` | 存在销量数据 | `sort` | `{ sortBy: "sales", order: "desc" }` |
+| `high_rating` | 存在 4.7 分以上商品 | `filter` | `{ ratingMin: 4.7 }` |
+| `platform_compare` | 覆盖至少 2 个平台 | `sort` | `{ sortBy: "price", order: "asc", groupBy: "platform" }` |
+
+策略输出统一按 `priority` 降序排序，并限制返回数量。后续接入 LLM 时，推荐采用“规则策略先生成候选，LLM 负责补充表达和少量个性化排序”的方式，避免把可验证业务逻辑完全交给模型。
+
 ---
 
 ## 五、属性修正 Pipeline
