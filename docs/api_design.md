@@ -31,6 +31,7 @@
 
 - `POST /api/v1/product/recognize`
 - `POST /api/v1/product/search`
+- `POST /api/v1/product/sort`
 - `POST /api/v1/filter/parse`
 - `POST /api/v1/suggestion/generate`
 
@@ -260,6 +261,8 @@
 ### POST /api/v1/product/sort
 
 **功能**：对商品列表进行排序
+
+**当前实现**：已实现 Mock 版本。可传入 `products` 直接排序，也可传入 `category`、`brand`、`color` 后从 Mock 数据源检索再排序。
 
 **请求**：
 ```json

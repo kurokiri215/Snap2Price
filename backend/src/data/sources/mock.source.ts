@@ -1,12 +1,10 @@
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 
 import { productSchema, type Product } from '../../schemas/product.js';
 import type { DataSource, SearchParams } from './interface.js';
 
-const rootDir = dirname(dirname(dirname(dirname(fileURLToPath(import.meta.url)))));
-const defaultDataPath = join(rootDir, '..', 'data', 'mock_products.json');
+const defaultDataPath = join(process.cwd(), '..', 'data', 'mock_products.json');
 
 export class MockDataSource implements DataSource {
   readonly name = 'mock';
@@ -76,4 +74,3 @@ export class MockDataSource implements DataSource {
 function normalize(value: string | null | undefined): string {
   return (value ?? '').trim().toLowerCase();
 }
-

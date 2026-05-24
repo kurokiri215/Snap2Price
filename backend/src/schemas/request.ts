@@ -22,6 +22,17 @@ export const parseFilterRequestSchema = z.object({
   base: searchRequestSchema.partial().optional()
 });
 
+export const sortProductsRequestSchema = z.object({
+  products: z.array(z.unknown()).optional(),
+  category: z.string().optional(),
+  brand: z.string().optional(),
+  color: z.string().optional(),
+  sortBy: z.enum(['comprehensive', 'price', 'sales', 'rating']).default('comprehensive'),
+  order: z.enum(['asc', 'desc']).default('desc'),
+  limit: z.number().int().positive().max(100).optional().default(50)
+});
+
 export type RecognizeRequest = z.infer<typeof recognizeRequestSchema>;
 export type SearchRequest = z.infer<typeof searchRequestSchema>;
 export type ParseFilterRequest = z.infer<typeof parseFilterRequestSchema>;
+export type SortProductsRequest = z.infer<typeof sortProductsRequestSchema>;

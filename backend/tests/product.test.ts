@@ -26,5 +26,15 @@ describe('product API', () => {
     expect(response.body.data.products.length).toBeGreaterThan(0);
     expect(response.body.data.products.every((product: { category: string; brand: string }) => product.category === '电脑' && product.brand === 'Apple')).toBe(true);
   });
-});
 
+  it('sorts mock products by price ascending', async () => {
+    const response = await request(createApp())
+      .post('/api/v1/product/sort')
+      .send({ category: '手机', sortBy: 'price', order: 'asc', limit: 10 })
+      .expect(200);
+
+    const products = response.body.data.products as Array<{ price: number }>;
+    expect(products.length).toBeGreaterThan(0);
+    expect(products.every((product, index) => index === 0 || product.price >= products[index - 1].price)).toBe(true);
+  });
+});
