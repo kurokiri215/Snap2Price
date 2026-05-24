@@ -30,7 +30,7 @@
 | P1-005 | P0 | Done | 实现建议生成 API | `api_design.md`、`functional_requirements.md` | 返回 3-5 张可执行建议卡片 |
 | P2-001 | P0 | Review | Flutter 页面骨架和 API Client | `project_structure.md`、`api_design.md` | 已实现首屏、API Client、识别结果、商品列表、建议卡片；待用户本机重新 analyze |
 | P2-002 | P0 | Review | Flutter 图片输入和识别调用 | `functional_requirements.md` | 已加入图片选择/拍照、图片预览、base64 上传；待用户本机 `flutter pub get` 与 `flutter analyze` |
-| P2-003 | P0 | In Progress | Flutter 商品列表和建议卡片 | `functional_requirements.md` | 后端排序 API 已完成；下一步实现卡片点击联动 |
+| P2-003 | P0 | Review | Flutter 商品列表和建议卡片 | `functional_requirements.md` | 后端排序 API 已完成；建议卡片已支持点击触发排序/店铺筛选，待用户本机 `flutter analyze` 验证 |
 | P4-001 | P0 | Planned | 自然语言筛选前后端联调 | `ai_pipeline.md`、`prompt_design.md` | 输入中文条件后列表刷新 |
 | P3-001 | P0 | Planned | 火山引擎 AI Provider | `tech_stack.md`、`ai_pipeline.md` | 环境变量配置；Mock 降级可用 |
 | P6-001 | P1 | Planned | 跨平台比价统计 | `functional_requirements.md` | 展示各平台最低价、均价、数量 |
@@ -62,12 +62,12 @@
 | 2026-05-23 | P2-001 Flutter Mock API 首屏 | `dart format flutter_app\lib\main.dart` 通过 | 新增识别、筛选、商品列表、建议卡片界面；待本机 `flutter pub get` 和 `flutter analyze` |
 | 2026-05-24 | P2-002 Flutter 图片输入 | `dart format flutter_app\lib\main.dart` 通过 | 替换文本框为选择图片/拍照入口，待本机 `flutter pub get` 和 `flutter analyze` |
 | 2026-05-24 | 后端商品排序 API | `npm run typecheck`、`npm run build`、Node smoke test 通过 | 新增 `POST /api/v1/product/sort`，支持价格、销量、评分、综合排序 |
+| 2026-05-24 | P2-003 Flutter 建议卡片联动 | `dart format flutter_app\lib\main.dart` 通过；Codex 沙箱 `dart analyze` 因 Windows 进程权限受限失败 | 建议卡片可点击触发后端排序或本地官方店筛选，待用户本机执行 `flutter analyze` |
 
 ---
 
 ## 下一步建议
 
-1. 用户在 `flutter_app/` 执行 `flutter pub get`，更新 `image_picker` 依赖。
-2. 用户在 `flutter_app/` 执行 `flutter analyze`。
-3. 启动后端：`cd backend && npm run dev`。
-4. 用户在 `flutter_app/` 执行 `flutter run -d chrome`，验证前端调用 Mock API。
+1. 用户在 `flutter_app/` 执行 `flutter analyze`，验证建议卡片联动改动。
+2. 启动后端：`cd backend && npm run dev`。
+3. 用户在 `flutter_app/` 执行 `flutter run -d chrome`，验证点击“查看同款低价”“热销优先”“只看官方店”等建议卡片后的列表变化。

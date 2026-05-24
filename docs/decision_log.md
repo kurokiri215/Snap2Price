@@ -44,3 +44,20 @@
 - 后续 AI 代理应优先从 `task_backlog.md` 选择任务。
 - 每次代码改动必须同步更新相关设计文档。
 - 当前 P0 目标调整为先打通 Mock 可演示闭环，再接入真实火山引擎 AI。
+## 2026-05-24：建议卡片采用可执行 action 协议
+**状态**：Accepted
+
+**背景**：Flutter 已展示智能建议卡片，但用户点击后需要直接推动筛选或排序，否则“建议”只停留在说明文本，无法形成识别 -> 决策的闭环。
+
+**决策**：
+- 前端读取后端 `SuggestionCard.action` 和 `SuggestionCard.params`，按 action 执行对应交互。
+- `sort` 类建议调用后端 `POST /api/v1/product/sort`，复用后端排序规则。
+- `filter` 类建议优先在当前结果集内做轻量筛选，例如官方店筛选；后续可扩展为统一筛选 API。
+- Flutter `Product` 保留接口返回的原始 JSON，以便排序请求仍满足后端 Product Schema。
+
+**影响**：
+- 建议卡片从展示组件升级为可执行入口。
+- 后端排序逻辑成为前端列表排序的单一规则来源。
+- 后续接入 LLM 生成建议时必须保证 action/params 符合 API Schema。
+
+---

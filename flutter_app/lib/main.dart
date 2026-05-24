@@ -114,6 +114,8 @@ class _HomePageState extends State<HomePage> {
               const SuggestionCardData(
                 title: '放宽筛选条件',
                 description: '当前没有匹配商品，建议减少品牌、颜色或价格限制',
+                action: 'search',
+                params: {},
               ),
             ]
           : await _api.generateSuggestions();
@@ -124,6 +126,49 @@ class _HomePageState extends State<HomePage> {
         _conditions = result.conditions;
       });
     });
+  }
+
+  Future<void> _applySuggestion(SuggestionCardData suggestion) async {
+    if (suggestion.action == 'sort') {
+      final sortBy = suggestion.params['sortBy']?.toString() ?? 'comprehensive';
+      final order = suggestion.params['order']?.toString() ?? 'desc';
+      await _run(() async {
+        final products = await _api.sortProducts(
+          _products,
+          sortBy: sortBy,
+          order: order,
+        );
+        setState(() {
+          _products = products;
+          _hasSearched = true;
+        });
+      });
+      return;
+    }
+
+    if (suggestion.action == 'filter') {
+      final storeType =
+          suggestion.params['store_type']?.toString() ??
+          suggestion.params['storeType']?.toString();
+      if (storeType == null) return;
+      setState(() {
+        _products = _products
+            .where((product) => product.storeType == storeType)
+            .toList();
+        _conditions = {...?_conditions, 'store_type': storeType};
+        _hasSearched = true;
+        if (_products.isEmpty) {
+          _suggestions = const [
+            SuggestionCardData(
+              title: '放宽筛选条件',
+              description: '当前没有匹配商品，建议减少品牌、颜色或价格限制',
+              action: 'search',
+              params: {},
+            ),
+          ];
+        }
+      });
+    }
   }
 
   Future<void> _run(Future<void> Function() task) async {
@@ -186,6 +231,7 @@ class _HomePageState extends State<HomePage> {
                 hasSearched: _hasSearched,
                 loading: _loading,
                 error: _error,
+                onSuggestionTap: _applySuggestion,
               ),
             ];
 
@@ -446,6 +492,7 @@ class _ResultPanel extends StatelessWidget {
     required this.hasSearched,
     required this.loading,
     required this.error,
+    required this.onSuggestionTap,
   });
 
   final List<Product> products;
@@ -453,6 +500,7 @@ class _ResultPanel extends StatelessWidget {
   final bool hasSearched;
   final bool loading;
   final String? error;
+  final ValueChanged<SuggestionCardData> onSuggestionTap;
 
   @override
   Widget build(BuildContext context) {
@@ -486,7 +534,12 @@ class _ResultPanel extends StatelessWidget {
                   spacing: 10,
                   runSpacing: 10,
                   children: suggestions
-                      .map((item) => _SuggestionCard(item: item))
+                      .map(
+                        (item) => _SuggestionCard(
+                          item: item,
+                          onTap: () => onSuggestionTap(item),
+                        ),
+                      )
                       .toList(),
                 ),
               ],
@@ -581,31 +634,51 @@ class _ProductTile extends StatelessWidget {
 }
 
 class _SuggestionCard extends StatelessWidget {
-  const _SuggestionCard({required this.item});
+  const _SuggestionCard({required this.item, required this.onTap});
 
   final SuggestionCardData item;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: 240,
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          border: Border.all(color: const Color(0xFFD5E5E2)),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
           borderRadius: BorderRadius.circular(8),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(item.title, style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: 6),
-            Text(
-              item.description,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
+          child: Ink(
+            decoration: BoxDecoration(
+              border: Border.all(color: const Color(0xFFD5E5E2)),
+              borderRadius: BorderRadius.circular(8),
             ),
-          ],
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          item.title,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                      ),
+                      const Icon(Icons.arrow_forward_ios, size: 14),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    item.description,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -751,6 +824,24 @@ class ApiClient {
         .toList();
   }
 
+  Future<List<Product>> sortProducts(
+    List<Product> products, {
+    required String sortBy,
+    required String order,
+  }) async {
+    final json = await _post('/product/sort', {
+      'products': products.map((product) => product.toJson()).toList(),
+      'sortBy': sortBy,
+      'order': order,
+      'limit': products.isEmpty ? 1 : products.length,
+    });
+    final data = json['data'] as Map<String, dynamic>;
+    final sortedProducts = data['products'] as List<dynamic>;
+    return sortedProducts
+        .map((item) => Product.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
   Future<Map<String, dynamic>> _post(
     String path,
     Map<String, dynamic> body,
@@ -843,6 +934,7 @@ class Product {
     required this.sales,
     required this.rating,
     required this.storeType,
+    required this.raw,
   });
 
   final String title;
@@ -851,6 +943,7 @@ class Product {
   final int sales;
   final double rating;
   final String storeType;
+  final Map<String, dynamic> raw;
 
   factory Product.fromJson(Map<String, dynamic> json) {
     final store = json['store'] as Map<String, dynamic>;
@@ -861,20 +954,32 @@ class Product {
       sales: json['sales'] as int,
       rating: (json['rating'] as num).toDouble(),
       storeType: store['type'] as String,
+      raw: Map<String, dynamic>.from(json),
     );
   }
+
+  Map<String, dynamic> toJson() => raw;
 }
 
 class SuggestionCardData {
-  const SuggestionCardData({required this.title, required this.description});
+  const SuggestionCardData({
+    required this.title,
+    required this.description,
+    required this.action,
+    required this.params,
+  });
 
   final String title;
   final String description;
+  final String action;
+  final Map<String, dynamic> params;
 
   factory SuggestionCardData.fromJson(Map<String, dynamic> json) {
     return SuggestionCardData(
       title: json['title'] as String,
       description: json['description'] as String,
+      action: json['action'] as String? ?? 'search',
+      params: (json['params'] as Map?)?.cast<String, dynamic>() ?? const {},
     );
   }
 }
