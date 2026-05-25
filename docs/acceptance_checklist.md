@@ -81,7 +81,7 @@
 ## 演示验收
 
 - [x] 可以从首页完成一次完整 Mock 演示：图片输入 -> 识别 -> 商品列表 -> 建议 -> 筛选 -> 比价 -> 属性修正。
-- [ ] Flutter Web 已完成 release 构建。
+- [x] Flutter Web 已完成 release 构建。
 - [x] Android APK 已完成 release 构建。
 - [x] 演示步骤已写入 `demo_runbook.md`。
 - [ ] 线上部署地址已确认。

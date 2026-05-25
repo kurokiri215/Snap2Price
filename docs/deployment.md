@@ -31,7 +31,7 @@
 
 - 火山引擎真实 Provider 尚未完成签名请求客户端。
 - 线上 Web/API 地址尚未配置。
-- APK 和 Web release 产物仍需在用户本机执行构建命令确认。
+- Web release 构建已在 2026-05-25 通过，产物路径为 `flutter_app/build/web`。
 - Android APK release 构建已在 2026-05-25 通过，产物路径为 `flutter_app/build/app/outputs/flutter-apk/app-release.apk`。
 - Android 构建已配置国内 Gradle/Maven 镜像，并禁用 Kotlin incremental 以规避 Windows 跨盘缓存问题。
 

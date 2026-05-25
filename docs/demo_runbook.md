@@ -80,6 +80,12 @@ cd D:\AI_byte_class\flutter_app
 flutter build web --release
 ```
 
+已验证 Web 产物路径：
+
+```text
+D:\AI_byte_class\flutter_app\build\web
+```
+
 Android APK 构建：
 
 ```powershell

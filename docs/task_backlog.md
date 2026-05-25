@@ -37,7 +37,7 @@
 | P5-001 | P0 | Done | 建议卡片策略引擎 | `ai_pipeline.md`、`api_design.md` | 后端建议生成改为策略列表，支持低价、官方店、热销、高评分、跨平台比价候选 |
 | P6-001 | P1 | Done | 跨平台比价统计 | `functional_requirements.md` | 后端 stats 返回各平台数量、最低价、均价；Flutter 展示比价面板 |
 | P6-002 | P1 | Done | 属性修正流程 | `functional_requirements.md`、`api_design.md` | 修正属性后重新检索商品并刷新建议与统计 |
-| P7-001 | P1 | Review | Web/APK/后端交付文档 | `deployment.md`、`demo_runbook.md` | APK release 构建已通过；Web release 构建和线上部署地址待确认 |
+| P7-001 | P1 | Done | Web/APK/后端交付文档 | `deployment.md`、`demo_runbook.md` | Web 与 APK release 构建均已通过；线上部署地址待确认 |
 
 ---
 
@@ -47,7 +47,7 @@
 |----|----------|------|----------|
 | B-001 | Codex 沙箱运行 Flutter 命令不稳定 | Codex 不能稳定直接验证 Flutter UI | 用户本机运行 `flutter analyze`、`flutter run -d chrome` |
 | B-002 | 火山引擎密钥、模型端点未配置 | 不能调用真实 AI | 用户提供火山引擎服务开通状态、模型端点和环境变量 |
-| B-003 | 尚未执行 Web/APK 产物构建 | 不能确认最终部署包 | 用户本机执行 `flutter build web`、`flutter build apk` 或允许 Codex 提权运行 |
+| B-003 | 线上部署地址尚未确认 | 不能提供公网演示链接 | 选择 Web 和后端部署平台，并配置线上 API 地址 |
 
 ---
 
@@ -57,6 +57,7 @@
 |------|------|------|------|
 | 2026-05-24 | P6-002 属性修正流程 | `npm run typecheck`、`npm run build`、Node smoke test、用户本机 `flutter analyze` 通过 | 识别属性支持点击修正，修正后重新检索商品并刷新建议与统计 |
 | 2026-05-25 | Android APK 构建验证 | 用户本机 `flutter build apk --release` 通过 | 产物为 `flutter_app\build\app\outputs\flutter-apk\app-release.apk`；已配置 Gradle/Maven 国内镜像和 Kotlin 增量编译规避 |
+| 2026-05-25 | Flutter Web 构建验证 | 用户本机 `flutter build web --release` 通过 | 产物为 `flutter_app\build\web` |
 | 2026-05-24 | P7-001 交付文档收尾 | 文档检查通过 | 新增 `docs/demo_runbook.md`，整理任务状态、验收清单和部署说明 |
 | 2026-05-24 | P6-001 跨平台比价统计 | `npm run typecheck`、`npm run build`、Node smoke test、用户本机 `flutter analyze` 通过 | 后端新增平台统计，Flutter 展示最低价、均价、商品数和平台价差 |
 | 2026-05-24 | P3-001 AI Provider 抽象 | `npm run typecheck`、`npm run build`、Node smoke test 通过 | 识别服务改为依赖 AIProvider；无密钥时保持 Mock 降级 |
@@ -72,6 +73,6 @@
 ## 下一步建议
 
 1. 按 `docs/demo_runbook.md` 启动后端和 Flutter Web，完成一次端到端手工演示。
-2. 执行 `flutter build web --release`，确认 Web 产物可生成。
+2. 使用 `flutter_app\build\web` 做 Web 部署验证。
 3. 使用 `flutter_app\build\app\outputs\flutter-apk\app-release.apk` 做 Android 真机安装验证。
 4. 若要接入真实 AI，先补齐火山引擎密钥、模型端点和签名客户端实现。
