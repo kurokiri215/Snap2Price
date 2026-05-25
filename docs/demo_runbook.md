@@ -87,6 +87,27 @@ cd D:\AI_byte_class\flutter_app
 flutter build apk --release
 ```
 
+已验证 APK 产物路径：
+
+```text
+D:\AI_byte_class\flutter_app\build\app\outputs\flutter-apk\app-release.apk
+```
+
+国内网络环境下，项目已配置：
+
+- Gradle wrapper 使用腾讯云 Gradle 镜像。
+- Android Gradle 插件、Google Maven、Maven Central 前置阿里云镜像。
+- `kotlin.incremental=false`，规避 Windows 跨盘 Kotlin 增量缓存问题。
+
+若 Flutter 引擎产物下载缓慢，建议配置：
+
+```powershell
+setx FLUTTER_STORAGE_BASE_URL "https://storage.flutter-io.cn"
+$env:FLUTTER_STORAGE_BASE_URL="https://storage.flutter-io.cn"
+```
+
+当前 APK 构建有一个非阻塞警告：`image_picker_android` 使用 Kotlin Gradle Plugin。后续 Flutter 版本可能要求插件迁移到 Built-in Kotlin，升级 `image_picker` 时需要复查。
+
 后端构建：
 
 ```powershell
