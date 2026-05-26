@@ -1,6 +1,7 @@
 import type { RequestHandler } from 'express';
 
 import { createDataSourceFactory } from '../data/sources/factory.js';
+import { createRuntimeProvider, createRuntimeProviderSelection } from '../ai/providers/runtime.js';
 import { productSchema } from '../schemas/product.js';
 import {
   correctProductRequestSchema,
@@ -20,7 +21,14 @@ const recognitionService = new RecognitionService(dataSource);
 export const recognizeProduct: RequestHandler = async (req, res, next) => {
   try {
     const body = recognizeRequestSchema.parse(req.body);
-    const result = await recognitionService.recognize(body.image, body.sessionId);
+    const visionProvider = createRuntimeProviderSelection(body.runtime?.vision);
+    const result = await recognitionService.recognize(
+      body.image,
+      body.sessionId,
+      visionProvider.provider,
+      visionProvider.requestedMode,
+      visionProvider.fallbackReason
+    );
     sendSuccess(res, result);
   } catch (error) {
     next(error);
@@ -30,7 +38,8 @@ export const recognizeProduct: RequestHandler = async (req, res, next) => {
 export const searchProducts: RequestHandler = async (req, res, next) => {
   try {
     const body = searchRequestSchema.parse(req.body);
-    const products = await dataSource.search(body);
+    const { runtime: _runtime, ...searchParams } = body;
+    const products = await dataSource.search(searchParams);
     sendSuccess(res, {
       products,
       stats: buildProductStats(products)

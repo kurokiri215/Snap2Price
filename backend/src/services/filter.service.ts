@@ -1,4 +1,5 @@
 import type { FilterConditions } from '../schemas/product.js';
+import type { AIProvider } from '../ai/providers/types.js';
 
 export interface ParsedFilter {
   conditions: FilterConditions;
@@ -67,6 +68,38 @@ export function parseFilterQuery(query: string): ParsedFilter {
   }
 
   return { conditions, searchParams };
+}
+
+export async function parseFilterQueryWithProvider(
+  query: string,
+  provider?: AIProvider
+): Promise<ParsedFilter> {
+  if (provider?.parseFilterQuery) {
+    try {
+      const conditions = await provider.parseFilterQuery(query);
+      return {
+        conditions,
+        searchParams: filterConditionsToSearchParams(conditions)
+      };
+    } catch {
+      return parseFilterQuery(query);
+    }
+  }
+
+  return parseFilterQuery(query);
+}
+
+export function filterConditionsToSearchParams(conditions: FilterConditions): ParsedFilter['searchParams'] {
+  const color = Array.isArray(conditions.color) ? conditions.color[0] : conditions.color;
+
+  return {
+    brand: conditions.brand,
+    color,
+    priceMin: conditions.price?.min,
+    priceMax: conditions.price?.max,
+    ratingMin: conditions.rating?.min,
+    storeType: conditions.store_type
+  };
 }
 
 function matchNumber(value: string, pattern: RegExp): number | null {

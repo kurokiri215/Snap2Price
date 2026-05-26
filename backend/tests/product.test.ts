@@ -28,6 +28,37 @@ describe('product API', () => {
     expect(response.body.data.products.every((product: { category: string; brand: string }) => product.category === '电脑' && product.brand === 'Apple')).toBe(true);
   });
 
+  it('recalls products with fuzzy and synonym keywords', async () => {
+    const response = await request(createApp())
+      .post('/api/v1/product/search')
+      .send({ keywords: ['智能手机', '苹果'], limit: 10 })
+      .expect(200);
+
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.products.length).toBeGreaterThan(0);
+    expect(
+      response.body.data.products.every(
+        (product: { category: string; brand: string }) =>
+          product.category === '手机' && product.brand === 'Apple'
+      )
+    ).toBe(true);
+  });
+
+  it('recalls laptop products from natural LLM-style keywords', async () => {
+    const response = await request(createApp())
+      .post('/api/v1/product/search')
+      .send({ keywords: ['笔记本电脑'], limit: 10 })
+      .expect(200);
+
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.products.length).toBeGreaterThan(0);
+    expect(
+      response.body.data.products.every(
+        (product: { category: string }) => product.category === '电脑'
+      )
+    ).toBe(true);
+  });
+
   it('sorts mock products by price ascending', async () => {
     const response = await request(createApp())
       .post('/api/v1/product/sort')

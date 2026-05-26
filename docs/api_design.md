@@ -29,6 +29,83 @@
 }
 ```
 
+---
+
+## 2026-05-26 更新：本地运行时配置
+
+当前本地演示支持在请求体中携带 `runtime`，用于选择商品数据源以及视觉/文本 AI 模式。商品数据源目前只有 `mock` 可选；视觉处理和文本能力（智能建议、自然语言筛选）分开配置。
+
+```json
+{
+  "runtime": {
+    "dataSource": "mock",
+    "vision": {
+      "mode": "mock",
+      "apiFormat": "volcengine-ark",
+      "baseUrl": "http://localhost:11434/v1",
+      "model": "llava",
+      "apiKey": ""
+    },
+    "text": {
+      "mode": "llm",
+      "apiFormat": "volcengine-ark",
+      "baseUrl": "http://localhost:11434/v1",
+      "model": "qwen2.5",
+      "apiKey": ""
+    }
+  }
+}
+```
+
+适用端点：
+
+- `POST /api/v1/product/recognize`：使用 `runtime.vision` 做视觉识别，失败时回退 Mock 识别。
+- `POST /api/v1/filter/parse`：使用 `runtime.text` 做自然语言筛选解析，失败时回退规则解析。
+- `POST /api/v1/suggestion/generate`：使用 `runtime.text` 生成建议卡片，失败时回退基于商品统计的策略建议。
+- `POST /api/v1/product/search|sort|correct`：保留 `runtime` 字段以维持前后端统一配置协议。
+
+`runtime.vision.apiFormat` 和 `runtime.text.apiFormat` 当前支持：
+
+- `openai-compatible`：OpenAI 兼容 `/chat/completions`。
+- `volcengine-ark`：火山方舟/豆包 `/api/v3/chat/completions`。
+- `ollama`：Ollama 原生 `/api/chat`。
+
+`/product/recognize` 响应会包含 `ai` 字段，便于确认是否真正调用视觉 LLM：
+
+```json
+{
+  "ai": {
+    "requestedMode": "llm",
+    "activeProvider": "llm",
+    "usedFallback": false,
+    "fallbackReason": null
+  }
+}
+```
+
+新增配置发现接口：
+
+### GET /api/v1/config/options
+
+返回本地演示可选配置。
+
+```json
+{
+  "success": true,
+  "data": {
+    "dataSources": [{ "id": "mock", "label": "Mock" }],
+    "aiModes": [
+      { "id": "mock", "label": "Mock response" },
+      { "id": "llm", "label": "OpenAI-compatible LLM" }
+    ],
+    "capabilities": {
+      "vision": ["mock", "llm"],
+      "text": ["mock", "llm"]
+    }
+  }
+}
+```
+
 已实现以下 Mock API：
 
 - `POST /api/v1/product/recognize`

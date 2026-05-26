@@ -14,6 +14,11 @@ healthRouter.get('/health', (_req, res) => {
     aiProvider: env.AI_PROVIDER,
     activeAIProvider: aiProviderSelection.activeProvider.name,
     aiProviderFallbackReason: aiProviderSelection.fallbackReason,
+    runtimeConfig: {
+      dataSources: ['mock'],
+      aiModes: ['mock', 'llm'],
+      visionAndTextConfiguredSeparately: true
+    },
     timestamp: new Date().toISOString()
   });
 });

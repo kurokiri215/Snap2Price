@@ -1,5 +1,21 @@
 # Prompt 模板设计
 
+## 2026-05-26 更新：LLM 模式结构化输出 Prompt
+
+当前代码中的运行时 Prompt 集中在 `backend/src/ai/prompts.ts`，用于 OpenAI-compatible LLM 模式：
+
+- `visionRecognitionPrompt`：图片识别，要求输出 `ProductAttributes` JSON。
+- `filterParsingPrompt`：自然语言筛选，要求输出 `FilterConditions` JSON。
+- `suggestionPrompt`：智能建议，要求输出 `{ "suggestions": SuggestionCard[] }`，并明确只能使用传入的商品与统计数据，不得编造价格或数量。
+
+所有 LLM 输出都必须经过对应 Zod Schema 校验。校验失败时不直接暴露模型原始输出，而是回退到 Mock/规则/数据策略，保证本地演示闭环稳定。
+
+2026-05-26 追加：
+
+- Prompt 中加入完整 JSON 样例，用上下文学习强化结构化输出。
+- 视觉识别 Prompt 不再要求模型估算 `price_range`；价格和比价只来自商品数据源。
+- 后端为了兼容历史 Schema，会在视觉模型未返回价格时补 `price_range: null`。
+
 > AI 拍照识物与智能比价购物助手 - Prompt模板设计详解
 
 ---

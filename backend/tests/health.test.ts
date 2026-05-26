@@ -13,7 +13,12 @@ describe('GET /api/v1/health', () => {
         status: 'ok',
         service: 'ai-byte-class-backend',
         aiProvider: 'mock',
-        activeAIProvider: 'mock'
+        activeAIProvider: 'mock',
+        runtimeConfig: {
+          dataSources: ['mock'],
+          aiModes: ['mock', 'llm'],
+          visionAndTextConfiguredSeparately: true
+        }
       }
     });
   });

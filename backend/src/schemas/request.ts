@@ -1,10 +1,27 @@
 import { z } from 'zod';
 
-import { productAttributesSchema, storeTypeSchema } from './product.js';
+import { productAttributesSchema, productSchema, storeTypeSchema } from './product.js';
+
+export const aiRuntimeSchema = z.object({
+  mode: z.enum(['mock', 'llm']).default('mock'),
+  apiFormat: z.enum(['openai-compatible', 'volcengine-ark', 'ollama']).default('openai-compatible'),
+  baseUrl: z.string().url().optional().or(z.literal('')),
+  apiKey: z.string().optional().default(''),
+  model: z.string().optional().default('')
+});
+
+export const runtimeConfigSchema = z
+  .object({
+    dataSource: z.enum(['mock']).default('mock'),
+    vision: aiRuntimeSchema.optional(),
+    text: aiRuntimeSchema.optional()
+  })
+  .optional();
 
 export const recognizeRequestSchema = z.object({
   image: z.string().min(1, 'image is required'),
-  sessionId: z.string().uuid().optional()
+  sessionId: z.string().uuid().optional(),
+  runtime: runtimeConfigSchema
 });
 
 export const searchRequestSchema = z.object({
@@ -18,13 +35,15 @@ export const searchRequestSchema = z.object({
   ratingMin: z.number().min(0).max(5).optional(),
   salesMin: z.number().int().nonnegative().optional(),
   storeType: storeTypeSchema.optional(),
-  limit: z.number().int().positive().max(100).optional().default(50)
+  limit: z.number().int().positive().max(100).optional().default(50),
+  runtime: runtimeConfigSchema
 });
 
 export const parseFilterRequestSchema = z.object({
   sessionId: z.string().uuid().optional(),
   query: z.string().min(1, 'query is required'),
-  base: searchRequestSchema.partial().optional()
+  base: searchRequestSchema.partial().optional(),
+  runtime: runtimeConfigSchema
 });
 
 export const sortProductsRequestSchema = z.object({
@@ -34,7 +53,8 @@ export const sortProductsRequestSchema = z.object({
   color: z.string().optional(),
   sortBy: z.enum(['comprehensive', 'price', 'sales', 'rating']).default('comprehensive'),
   order: z.enum(['asc', 'desc']).default('desc'),
-  limit: z.number().int().positive().max(100).optional().default(50)
+  limit: z.number().int().positive().max(100).optional().default(50),
+  runtime: runtimeConfigSchema
 });
 
 export const correctProductRequestSchema = z.object({
@@ -42,6 +62,12 @@ export const correctProductRequestSchema = z.object({
   attributes: productAttributesSchema,
   attribute: z.enum(['category', 'brand', 'model', 'color', 'size']),
   value: z.string().trim().min(1, 'value is required'),
+  limit: z.number().int().positive().max(100).optional().default(50),
+  runtime: runtimeConfigSchema
+});
+
+export const suggestionRequestSchema = searchRequestSchema.partial().extend({
+  products: z.array(productSchema).optional(),
   limit: z.number().int().positive().max(100).optional().default(50)
 });
 
@@ -50,3 +76,6 @@ export type SearchRequest = z.infer<typeof searchRequestSchema>;
 export type ParseFilterRequest = z.infer<typeof parseFilterRequestSchema>;
 export type SortProductsRequest = z.infer<typeof sortProductsRequestSchema>;
 export type CorrectProductRequest = z.infer<typeof correctProductRequestSchema>;
+export type SuggestionRequest = z.infer<typeof suggestionRequestSchema>;
+export type RuntimeConfig = NonNullable<z.infer<typeof runtimeConfigSchema>>;
+export type AIRuntimeConfig = z.infer<typeof aiRuntimeSchema>;

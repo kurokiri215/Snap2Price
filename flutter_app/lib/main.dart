@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   runApp(const Snap2PriceApp());
@@ -37,13 +38,32 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  static const String _settingsPrefix = 'runtime_settings.';
+  static const String _defaultLlmBaseUrl = 'http://localhost:11434/v1';
+
   final ApiClient _api = ApiClient();
   final ImagePicker _imagePicker = ImagePicker();
   final TextEditingController _filterController = TextEditingController(
     text: '5000元以内黑色Apple',
   );
 
+  final TextEditingController _visionBaseUrlController = TextEditingController(
+    text: _defaultLlmBaseUrl,
+  );
+  final TextEditingController _visionModelController = TextEditingController();
+  final TextEditingController _visionApiKeyController = TextEditingController();
+  final TextEditingController _textBaseUrlController = TextEditingController(
+    text: _defaultLlmBaseUrl,
+  );
+  final TextEditingController _textModelController = TextEditingController();
+  final TextEditingController _textApiKeyController = TextEditingController();
+
   bool _loading = false;
+  String _dataSource = 'mock';
+  String _visionMode = 'mock';
+  String _textMode = 'mock';
+  String _visionApiFormat = 'volcengine-ark';
+  String _textApiFormat = 'volcengine-ark';
   bool _hasSearched = false;
   String? _selectedImageBase64;
   String? _selectedImageName;
@@ -56,9 +76,266 @@ class _HomePageState extends State<HomePage> {
   Map<String, dynamic>? _conditions;
 
   @override
+  void initState() {
+    super.initState();
+    _loadRuntimeSettings();
+  }
+
+  @override
   void dispose() {
     _filterController.dispose();
+    _visionBaseUrlController.dispose();
+    _visionModelController.dispose();
+    _visionApiKeyController.dispose();
+    _textBaseUrlController.dispose();
+    _textModelController.dispose();
+    _textApiKeyController.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadRuntimeSettings() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+
+    setState(() {
+      _dataSource = prefs.getString('${_settingsPrefix}dataSource') ?? 'mock';
+      _visionMode = prefs.getString('${_settingsPrefix}visionMode') ?? 'mock';
+      _textMode = prefs.getString('${_settingsPrefix}textMode') ?? 'mock';
+      _visionApiFormat =
+          prefs.getString('${_settingsPrefix}visionApiFormat') ??
+          'openai-compatible';
+      _textApiFormat =
+          prefs.getString('${_settingsPrefix}textApiFormat') ??
+          'openai-compatible';
+      _visionBaseUrlController.text =
+          prefs.getString('${_settingsPrefix}visionBaseUrl') ??
+          _defaultLlmBaseUrl;
+      _visionModelController.text =
+          prefs.getString('${_settingsPrefix}visionModel') ?? '';
+      _visionApiKeyController.text =
+          prefs.getString('${_settingsPrefix}visionApiKey') ?? '';
+      _textBaseUrlController.text =
+          prefs.getString('${_settingsPrefix}textBaseUrl') ??
+          _defaultLlmBaseUrl;
+      _textModelController.text =
+          prefs.getString('${_settingsPrefix}textModel') ?? '';
+      _textApiKeyController.text =
+          prefs.getString('${_settingsPrefix}textApiKey') ?? '';
+    });
+  }
+
+  Future<void> _saveRuntimeSettings() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('${_settingsPrefix}dataSource', _dataSource);
+    await prefs.setString('${_settingsPrefix}visionMode', _visionMode);
+    await prefs.setString('${_settingsPrefix}textMode', _textMode);
+    await prefs.setString(
+      '${_settingsPrefix}visionApiFormat',
+      _visionApiFormat,
+    );
+    await prefs.setString('${_settingsPrefix}textApiFormat', _textApiFormat);
+    await prefs.setString(
+      '${_settingsPrefix}visionBaseUrl',
+      _visionBaseUrlController.text.trim(),
+    );
+    await prefs.setString(
+      '${_settingsPrefix}visionModel',
+      _visionModelController.text.trim(),
+    );
+    await prefs.setString(
+      '${_settingsPrefix}visionApiKey',
+      _visionApiKeyController.text.trim(),
+    );
+    await prefs.setString(
+      '${_settingsPrefix}textBaseUrl',
+      _textBaseUrlController.text.trim(),
+    );
+    await prefs.setString(
+      '${_settingsPrefix}textModel',
+      _textModelController.text.trim(),
+    );
+    await prefs.setString(
+      '${_settingsPrefix}textApiKey',
+      _textApiKeyController.text.trim(),
+    );
+  }
+
+  Future<void> _openRuntimeSettings() async {
+    final visionBaseUrlController = TextEditingController(
+      text: _visionBaseUrlController.text,
+    );
+    final visionModelController = TextEditingController(
+      text: _visionModelController.text,
+    );
+    final visionApiKeyController = TextEditingController(
+      text: _visionApiKeyController.text,
+    );
+    final textBaseUrlController = TextEditingController(
+      text: _textBaseUrlController.text,
+    );
+    final textModelController = TextEditingController(
+      text: _textModelController.text,
+    );
+    final textApiKeyController = TextEditingController(
+      text: _textApiKeyController.text,
+    );
+    var dataSource = _dataSource;
+    var visionMode = _visionMode;
+    var textMode = _textMode;
+    var visionApiFormat = _visionApiFormat;
+    var textApiFormat = _textApiFormat;
+
+    final result = await showDialog<RuntimeConfigData>(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text('Runtime settings'),
+              content: SizedBox(
+                width: 520,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      DropdownButtonFormField<String>(
+                        initialValue: dataSource,
+                        decoration: const InputDecoration(
+                          labelText: 'Product data source',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: const [
+                          DropdownMenuItem(value: 'mock', child: Text('Mock')),
+                        ],
+                        onChanged: (value) {
+                          if (value == null) return;
+                          setDialogState(() {
+                            dataSource = value;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      _AiModeFields(
+                        title: 'Vision processing',
+                        mode: visionMode,
+                        apiFormat: visionApiFormat,
+                        baseUrlController: visionBaseUrlController,
+                        modelController: visionModelController,
+                        apiKeyController: visionApiKeyController,
+                        onModeChanged: (value) {
+                          setDialogState(() {
+                            visionMode = value;
+                          });
+                        },
+                        onApiFormatChanged: (value) {
+                          setDialogState(() {
+                            visionApiFormat = value;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      _AiModeFields(
+                        title: 'Suggestions and filters',
+                        mode: textMode,
+                        apiFormat: textApiFormat,
+                        baseUrlController: textBaseUrlController,
+                        modelController: textModelController,
+                        apiKeyController: textApiKeyController,
+                        onModeChanged: (value) {
+                          setDialogState(() {
+                            textMode = value;
+                          });
+                        },
+                        onApiFormatChanged: (value) {
+                          setDialogState(() {
+                            textApiFormat = value;
+                          });
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: () {
+                    Navigator.of(context).pop(
+                      RuntimeConfigData(
+                        dataSource: dataSource,
+                        vision: AiRuntimeData(
+                          mode: visionMode,
+                          apiFormat: visionApiFormat,
+                          baseUrl: visionBaseUrlController.text.trim(),
+                          apiKey: visionApiKeyController.text.trim(),
+                          model: visionModelController.text.trim(),
+                        ),
+                        text: AiRuntimeData(
+                          mode: textMode,
+                          apiFormat: textApiFormat,
+                          baseUrl: textBaseUrlController.text.trim(),
+                          apiKey: textApiKeyController.text.trim(),
+                          model: textModelController.text.trim(),
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Text('Apply'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    visionBaseUrlController.dispose();
+    visionModelController.dispose();
+    visionApiKeyController.dispose();
+    textBaseUrlController.dispose();
+    textModelController.dispose();
+    textApiKeyController.dispose();
+
+    if (result == null || !mounted) return;
+
+    setState(() {
+      _dataSource = result.dataSource;
+      _visionMode = result.vision.mode;
+      _textMode = result.text.mode;
+      _visionApiFormat = result.vision.apiFormat;
+      _textApiFormat = result.text.apiFormat;
+      _visionBaseUrlController.text = result.vision.baseUrl;
+      _visionModelController.text = result.vision.model;
+      _visionApiKeyController.text = result.vision.apiKey;
+      _textBaseUrlController.text = result.text.baseUrl;
+      _textModelController.text = result.text.model;
+      _textApiKeyController.text = result.text.apiKey;
+    });
+    await _saveRuntimeSettings();
+  }
+
+  RuntimeConfigData _runtimeConfig() {
+    return RuntimeConfigData(
+      dataSource: _dataSource,
+      vision: AiRuntimeData(
+        mode: _visionMode,
+        apiFormat: _visionApiFormat,
+        baseUrl: _visionBaseUrlController.text.trim(),
+        apiKey: _visionApiKeyController.text.trim(),
+        model: _visionModelController.text.trim(),
+      ),
+      text: AiRuntimeData(
+        mode: _textMode,
+        apiFormat: _textApiFormat,
+        baseUrl: _textBaseUrlController.text.trim(),
+        apiKey: _textApiKeyController.text.trim(),
+        model: _textModelController.text.trim(),
+      ),
+    );
   }
 
   Future<void> _pickImage(ImageSource source) async {
@@ -93,9 +370,11 @@ class _HomePageState extends State<HomePage> {
     }
 
     await _run(() async {
-      final result = await _api.recognize(_selectedImageBase64!);
+      final runtime = _runtimeConfig();
+      final result = await _api.recognize(_selectedImageBase64!, runtime);
       final suggestions = await _api.generateSuggestions(
-        category: result.attributes.category,
+        products: result.products,
+        runtime: runtime,
       );
       setState(() {
         _hasSearched = true;
@@ -113,6 +392,7 @@ class _HomePageState extends State<HomePage> {
       final result = await _api.parseFilter(
         _filterController.text,
         base: _filterBase(),
+        runtime: _runtimeConfig(),
       );
       final suggestions = result.products.isEmpty
           ? [
@@ -123,7 +403,10 @@ class _HomePageState extends State<HomePage> {
                 params: {},
               ),
             ]
-          : await _api.generateSuggestions();
+          : await _api.generateSuggestions(
+              products: result.products,
+              runtime: _runtimeConfig(),
+            );
       setState(() {
         _hasSearched = true;
         _products = result.products;
@@ -174,9 +457,11 @@ class _HomePageState extends State<HomePage> {
         recognition.attributes,
         attribute: attribute,
         value: normalized,
+        runtime: _runtimeConfig(),
       );
       final suggestions = await _api.generateSuggestions(
-        category: result.attributes.category,
+        products: result.products,
+        runtime: _runtimeConfig(),
       );
       setState(() {
         _recognition = recognition.copyWith(attributes: result.attributes);
@@ -212,6 +497,7 @@ class _HomePageState extends State<HomePage> {
           _products,
           sortBy: sortBy,
           order: order,
+          runtime: _runtimeConfig(),
         );
         setState(() {
           _products = result.products;
@@ -309,6 +595,12 @@ class _HomePageState extends State<HomePage> {
                 selectedImageName: _selectedImageName,
                 recognition: _recognition,
                 conditions: _conditions,
+                dataSource: _dataSource,
+                visionMode: _visionMode,
+                textMode: _textMode,
+                visionApiFormat: _visionApiFormat,
+                textApiFormat: _textApiFormat,
+                onConfigureRuntime: _openRuntimeSettings,
                 onPickFromGallery: () => _pickImage(ImageSource.gallery),
                 onTakePhoto: () => _pickImage(ImageSource.camera),
                 onRecognize: _recognize,
@@ -332,9 +624,14 @@ class _HomePageState extends State<HomePage> {
                   ? Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SizedBox(width: 360, child: content.first),
+                        SizedBox(
+                          width: 360,
+                          child: SingleChildScrollView(child: content.first),
+                        ),
                         const SizedBox(width: 16),
-                        Expanded(child: content.last),
+                        Expanded(
+                          child: SingleChildScrollView(child: content.last),
+                        ),
                       ],
                     )
                   : ListView(
@@ -371,6 +668,12 @@ class _ControlPanel extends StatelessWidget {
     required this.selectedImageName,
     required this.recognition,
     required this.conditions,
+    required this.dataSource,
+    required this.visionMode,
+    required this.textMode,
+    required this.visionApiFormat,
+    required this.textApiFormat,
+    required this.onConfigureRuntime,
     required this.onPickFromGallery,
     required this.onTakePhoto,
     required this.onRecognize,
@@ -384,6 +687,12 @@ class _ControlPanel extends StatelessWidget {
   final String? selectedImageName;
   final RecognitionData? recognition;
   final Map<String, dynamic>? conditions;
+  final String dataSource;
+  final String visionMode;
+  final String textMode;
+  final String visionApiFormat;
+  final String textApiFormat;
+  final VoidCallback onConfigureRuntime;
   final VoidCallback onPickFromGallery;
   final VoidCallback onTakePhoto;
   final VoidCallback onRecognize;
@@ -438,6 +747,15 @@ class _ControlPanel extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
+        _RuntimeSettingsPanel(
+          dataSource: dataSource,
+          visionMode: visionMode,
+          textMode: textMode,
+          visionApiFormat: visionApiFormat,
+          textApiFormat: textApiFormat,
+          onConfigureRuntime: onConfigureRuntime,
+        ),
+        const SizedBox(height: 12),
         _Panel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -471,6 +789,8 @@ class _ControlPanel extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _SectionTitle(icon: Icons.fact_check_outlined, title: '识别属性'),
+                const SizedBox(height: 12),
+                _RecognitionAIStatus(info: recognition!.ai),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
@@ -532,6 +852,219 @@ class _ControlPanel extends StatelessWidget {
             ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+class _RuntimeSettingsPanel extends StatelessWidget {
+  const _RuntimeSettingsPanel({
+    required this.dataSource,
+    required this.visionMode,
+    required this.textMode,
+    required this.visionApiFormat,
+    required this.textApiFormat,
+    required this.onConfigureRuntime,
+  });
+
+  final String dataSource;
+  final String visionMode;
+  final String textMode;
+  final String visionApiFormat;
+  final String textApiFormat;
+  final VoidCallback onConfigureRuntime;
+
+  @override
+  Widget build(BuildContext context) {
+    return _Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _SectionTitle(icon: Icons.settings_outlined, title: 'Settings'),
+          const SizedBox(height: 12),
+          _RuntimeSummaryRow(label: 'Product data source', value: dataSource),
+          const SizedBox(height: 8),
+          _RuntimeSummaryRow(
+            label: 'Vision processing',
+            value: '$visionMode · $visionApiFormat',
+          ),
+          const SizedBox(height: 8),
+          _RuntimeSummaryRow(
+            label: 'Suggestions and filters',
+            value: '$textMode · $textApiFormat',
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: onConfigureRuntime,
+              icon: const Icon(Icons.lock_outline),
+              label: const Text('Configure runtime'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RuntimeSummaryRow extends StatelessWidget {
+  const _RuntimeSummaryRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(child: Text(label)),
+        Chip(
+          label: Text(value.toUpperCase()),
+          visualDensity: VisualDensity.compact,
+        ),
+      ],
+    );
+  }
+}
+
+class _RecognitionAIStatus extends StatelessWidget {
+  const _RecognitionAIStatus({required this.info});
+
+  final RecognitionAIInfo info;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final color = info.usedFallback
+        ? colorScheme.errorContainer
+        : colorScheme.secondaryContainer;
+    final textColor = info.usedFallback
+        ? colorScheme.onErrorContainer
+        : colorScheme.onSecondaryContainer;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'AI: requested ${info.requestedMode.toUpperCase()} · active ${info.activeProvider.toUpperCase()}',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: textColor,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          if (info.usedFallback && info.fallbackReason != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Fallback: ${info.fallbackReason}',
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: textColor),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _AiModeFields extends StatelessWidget {
+  const _AiModeFields({
+    required this.title,
+    required this.mode,
+    required this.apiFormat,
+    required this.baseUrlController,
+    required this.modelController,
+    required this.apiKeyController,
+    required this.onModeChanged,
+    required this.onApiFormatChanged,
+  });
+
+  final String title;
+  final String mode;
+  final String apiFormat;
+  final TextEditingController baseUrlController;
+  final TextEditingController modelController;
+  final TextEditingController apiKeyController;
+  final ValueChanged<String> onModeChanged;
+  final ValueChanged<String> onApiFormatChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = mode == 'llm';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: 8),
+        SegmentedButton<String>(
+          segments: const [
+            ButtonSegment(value: 'mock', label: Text('Mock')),
+            ButtonSegment(value: 'llm', label: Text('LLM')),
+          ],
+          selected: {mode},
+          onSelectionChanged: (values) => onModeChanged(values.first),
+        ),
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String>(
+          initialValue: apiFormat,
+          decoration: const InputDecoration(
+            labelText: 'API format',
+            border: OutlineInputBorder(),
+          ),
+          items: const [
+            DropdownMenuItem(
+              value: 'volcengine-ark',
+              child: Text('Volcengine Ark / Doubao'),
+            ),
+            DropdownMenuItem(
+              value: 'openai-compatible',
+              child: Text('OpenAI-compatible'),
+            ),
+            DropdownMenuItem(value: 'ollama', child: Text('Ollama native')),
+          ],
+          onChanged: enabled
+              ? (value) {
+                  if (value != null) onApiFormatChanged(value);
+                }
+              : null,
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: baseUrlController,
+          enabled: enabled,
+          decoration: const InputDecoration(
+            labelText: 'Base URL',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: modelController,
+          enabled: enabled,
+          decoration: const InputDecoration(
+            labelText: 'Model',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: apiKeyController,
+          enabled: enabled,
+          obscureText: true,
+          decoration: const InputDecoration(
+            labelText: 'API key',
+            border: OutlineInputBorder(),
+          ),
+        ),
       ],
     );
   }
@@ -1026,16 +1559,23 @@ class _NoResultsState extends StatelessWidget {
 class ApiClient {
   static const String baseUrl = 'http://localhost:3000/api/v1';
 
-  Future<RecognitionData> recognize(String image) async {
-    final json = await _post('/product/recognize', {'image': image});
+  Future<RecognitionData> recognize(
+    String image,
+    RuntimeConfigData runtime,
+  ) async {
+    final json = await _post('/product/recognize', {
+      'image': image,
+      'runtime': runtime.toJson(),
+    });
     return RecognitionData.fromJson(json['data'] as Map<String, dynamic>);
   }
 
   Future<FilterResult> parseFilter(
     String query, {
     Map<String, dynamic>? base,
+    required RuntimeConfigData runtime,
   }) async {
-    final body = <String, dynamic>{'query': query};
+    final body = <String, dynamic>{'query': query, 'runtime': runtime.toJson()};
     if (base != null) {
       body['base'] = base;
     }
@@ -1044,9 +1584,14 @@ class ApiClient {
   }
 
   Future<List<SuggestionCardData>> generateSuggestions({
+    List<Product>? products,
     String? category,
+    required RuntimeConfigData runtime,
   }) async {
-    final body = <String, dynamic>{'limit': 20};
+    final body = <String, dynamic>{'limit': 20, 'runtime': runtime.toJson()};
+    if (products != null) {
+      body['products'] = products.map((product) => product.toJson()).toList();
+    }
     if (category != null) {
       body['category'] = category;
     }
@@ -1064,12 +1609,14 @@ class ApiClient {
     List<Product> products, {
     required String sortBy,
     required String order,
+    required RuntimeConfigData runtime,
   }) async {
     final json = await _post('/product/sort', {
       'products': products.map((product) => product.toJson()).toList(),
       'sortBy': sortBy,
       'order': order,
       'limit': products.isEmpty ? 1 : products.length,
+      'runtime': runtime.toJson(),
     });
     final data = json['data'] as Map<String, dynamic>;
     return ProductListResult.fromJson(data);
@@ -1079,12 +1626,14 @@ class ApiClient {
     ProductAttributes attributes, {
     required String attribute,
     required String value,
+    required RuntimeConfigData runtime,
   }) async {
     final json = await _post('/product/correct', {
       'attributes': attributes.toJson(),
       'attribute': attribute,
       'value': value,
       'limit': 50,
+      'runtime': runtime.toJson(),
     });
     return CorrectionResult.fromJson(json['data'] as Map<String, dynamic>);
   }
@@ -1108,18 +1657,66 @@ class ApiClient {
   }
 }
 
+class RuntimeConfigData {
+  const RuntimeConfigData({
+    required this.dataSource,
+    required this.vision,
+    required this.text,
+  });
+
+  final String dataSource;
+  final AiRuntimeData vision;
+  final AiRuntimeData text;
+
+  Map<String, dynamic> toJson() {
+    return {
+      'dataSource': dataSource,
+      'vision': vision.toJson(),
+      'text': text.toJson(),
+    };
+  }
+}
+
+class AiRuntimeData {
+  const AiRuntimeData({
+    required this.mode,
+    required this.apiFormat,
+    required this.baseUrl,
+    required this.apiKey,
+    required this.model,
+  });
+
+  final String mode;
+  final String apiFormat;
+  final String baseUrl;
+  final String apiKey;
+  final String model;
+
+  Map<String, dynamic> toJson() {
+    return {
+      'mode': mode,
+      'apiFormat': apiFormat,
+      if (baseUrl.isNotEmpty) 'baseUrl': baseUrl,
+      if (apiKey.isNotEmpty) 'apiKey': apiKey,
+      if (model.isNotEmpty) 'model': model,
+    };
+  }
+}
+
 class RecognitionData {
   const RecognitionData({
     required this.sessionId,
     required this.attributes,
     required this.products,
     required this.stats,
+    required this.ai,
   });
 
   final String sessionId;
   final ProductAttributes attributes;
   final List<Product> products;
   final ProductStats stats;
+  final RecognitionAIInfo ai;
 
   factory RecognitionData.fromJson(Map<String, dynamic> json) {
     final products = json['products'] as List<dynamic>;
@@ -1132,6 +1729,9 @@ class RecognitionData {
           .map((item) => Product.fromJson(item as Map<String, dynamic>))
           .toList(),
       stats: ProductStats.fromJson(json['stats'] as Map<String, dynamic>),
+      ai: RecognitionAIInfo.fromJson(
+        (json['ai'] as Map?)?.cast<String, dynamic>() ?? const {},
+      ),
     );
   }
 
@@ -1141,6 +1741,30 @@ class RecognitionData {
       attributes: attributes ?? this.attributes,
       products: products,
       stats: stats,
+      ai: ai,
+    );
+  }
+}
+
+class RecognitionAIInfo {
+  const RecognitionAIInfo({
+    required this.requestedMode,
+    required this.activeProvider,
+    required this.usedFallback,
+    required this.fallbackReason,
+  });
+
+  final String requestedMode;
+  final String activeProvider;
+  final bool usedFallback;
+  final String? fallbackReason;
+
+  factory RecognitionAIInfo.fromJson(Map<String, dynamic> json) {
+    return RecognitionAIInfo(
+      requestedMode: json['requestedMode'] as String? ?? 'mock',
+      activeProvider: json['activeProvider'] as String? ?? 'mock',
+      usedFallback: json['usedFallback'] as bool? ?? false,
+      fallbackReason: json['fallbackReason'] as String?,
     );
   }
 }

@@ -1,5 +1,77 @@
 # 决策记录
 
+## 2026-05-26：商品检索规划为召回、评分与硬过滤架构
+
+**状态**：Accepted
+
+**背景**：扩充外部商品数据后发现，真实数据集通常不提供可直接匹配的 `keywords` 标签。视觉 LLM 返回的 `keywords` 更像自然语言线索，可能与商品标题、类目、描述或规格近似相关，但不会稳定等于数据源字段。如果继续依赖关键词字段或精确包含匹配，识别结果正确时也可能检索为空。
+
+**决策**：
+- 将 LLM/VLM 输出的 `keywords` 定义为召回线索，而不是必须存在于商品数据中的标签。
+- 后续新增或重构 `SearchService`，内部执行 `buildQueryTerms -> recallCandidates -> scoreProduct -> applyHardFilters -> sortByScoreThenBusinessSignals`。
+- 可搜索文本从 `title`、`category`、`brand`、`model`、`description`、`specifications`、`tags` 等商品字段构建。
+- 标题、类目、品牌、型号作为高权重信号；颜色和标签作为中等权重信号；描述和规格作为弱权重信号。
+- 用户明确表达的价格、评分、平台、店铺类型等条件作为硬过滤；视觉识别属性默认作为软评分信号，只有高置信度或用户确认后才升级为硬过滤。
+- 当结果过少时，按品牌型号类目颜色、品牌类目、类目关键词、关键词、类目的顺序逐级放宽，并在响应中保留匹配原因与放宽信息。
+
+**影响**：
+- 本地 Mock 数据和后续真实数据源可以共用同一套检索语义，不再要求数据源必须有 `keywords`。
+- 商品结果更容易解释，可向前端暴露 `reasons`、`score` 和放宽提示。
+- 下一步实现重点从继续堆叠同义词表转为建设可测试的召回评分引擎。
+
+## 2026-05-26：运行时配置拆分视觉与文本 LLM，并保留 Mock 回退
+
+**状态**：Accepted
+
+**背景**：当前商品数据仍以 Mock 为主，但比价和智能建议需要严格基于数据集合生成；同时本地演示需要允许配置 LLM 服务地址、模型和 API key，并区分视觉处理与文本推荐/筛选能力。
+
+**决策**：
+- 前后端统一使用 `runtime` 请求协议，包含 `dataSource`、`vision`、`text`。
+- `dataSource` 当前仅开放 `mock`，后续真实合法 API 作为新数据源适配器接入。
+- `vision` 和 `text` 分别支持 `mock` 与 OpenAI-compatible `llm` 模式，互不绑定。
+- LLM 配置新增 `apiFormat`，先支持 `openai-compatible`、`volcengine-ark` 和 `ollama` 三种请求格式。
+- Flutter 客户端使用 `shared_preferences` 在本地持久化上述设置，主界面只展示模式摘要；Base URL、模型名和 API key 仅在配置弹窗中填写，Apply 后关闭。
+- LLM 输出必须经过 Zod Schema 校验；失败时视觉回退 Mock 识别，筛选回退规则解析，建议回退数据驱动策略。
+- `/suggestion/generate` 支持直接接收当前商品列表，确保建议卡片中的价格、数量、平台等来自当前数据。
+
+**影响**：
+- 本地可以在无密钥环境继续演示 Mock 闭环，也可以接入本地或私有 LLM 做真实推理。
+- API key 由前端本地设置传给后端请求，不写入代码或仓库文件。
+- 本地持久化依赖客户端存储，清理站点数据或卸载 App 后配置会被清除。
+- 后续若接入 Gemini、Anthropic 或其他真实平台，只需扩展 LLM adapter/DataSource，不改变前端主流程。
+
+## 2026-05-26：Mock 检索增加关键词模糊召回
+
+**状态**：Accepted
+
+**背景**：视觉 LLM 返回的 `keywords` 通常是自然语言描述，不一定与 Mock 商品数据中的类目、标签、品牌完全一致。纯字面包含匹配会导致识别正确但检索为空。
+
+**决策**：
+- MockDataSource 在关键词检索前做归一化和同义词扩展。
+- 字面包含失败时，用字符 bigram 相似度做轻量模糊召回。
+- 结构化字段过滤仍保持精确匹配，作为结果收敛约束。
+
+**影响**：
+- 本地演示对 LLM 输出更鲁棒，如 `智能手机` 可召回 `手机`，`笔记本电脑` 可召回 `电脑`。
+- 该方案不替代未来真实搜索能力；后续可扩展为全文检索、向量召回或类目词表聚类。
+
+## 2026-05-26：用外部 Kaggle 电商数据扩充 Mock 商品库
+
+**状态**：Accepted
+
+**背景**：本地演示验收前，原有 120 条手工生成 Mock 商品覆盖面偏窄，不利于验证真实视觉 LLM 返回的多样商品关键词、图片、价格和类目。
+
+**决策**：
+- 原始数据集放入 `data/external/kaggle_ecommerce/`，并通过 `.gitignore` 排除。
+- 新增 `scripts/import_kaggle_ecommerce.mjs` 将 `Combined_dataset.csv` 转换为当前 `Product` Schema。
+- 转换结果写入 `data/processed/imported_products.json`，并合并到应用实际读取的 `data/mock_products.json`。
+- 外部数据价格从 INR 以固定汇率折算为本地演示价格，平台、店铺类型、销量等字段按稳定规则补齐。
+
+**影响**：
+- 当前 `data/mock_products.json` 从 120 条扩展到 1120 条。
+- 新增鞋服、箱包、家居、美妆、饰品等类目和真实图片 URL。
+- 后续可复用导入脚本调整导入数量或映射策略。
+
 > 记录影响架构、接口、数据模型、AI 流程和交付方式的重要决定。新记录追加在顶部。
 
 ---

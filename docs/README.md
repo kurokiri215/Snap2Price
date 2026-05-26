@@ -43,6 +43,7 @@
 | [deployment.md](deployment.md) | Web、后端、APK 部署方案 | 部署方式变化时更新 |
 | [flutter_setup.md](flutter_setup.md) | Flutter 环境配置 | 环境依赖变化时更新 |
 | [demo_runbook.md](demo_runbook.md) | 本地 Mock 演示启动、验证和构建步骤 | 演示流程或构建方式变化时更新 |
+| [runtime_config.md](runtime_config.md) | 本地运行时配置、Mock/LLM 双模式、结构化输出与回退策略 | AI Provider、前端设置面板、数据源配置变化时更新 |
 
 ---
 

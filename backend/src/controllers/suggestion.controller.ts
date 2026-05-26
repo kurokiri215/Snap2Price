@@ -1,25 +1,31 @@
 import type { RequestHandler } from 'express';
 
 import { createDataSourceFactory } from '../data/sources/factory.js';
-import { searchRequestSchema } from '../schemas/request.js';
-import { generateSuggestions } from '../services/suggestion.service.js';
+import { createRuntimeProvider } from '../ai/providers/runtime.js';
+import { suggestionRequestSchema } from '../schemas/request.js';
+import { generateSuggestionsWithProvider } from '../services/suggestion.service.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 
 const dataSource = createDataSourceFactory().get('mock');
 
 export const generateSuggestionCards: RequestHandler = async (req, res, next) => {
   try {
-    const body = searchRequestSchema.partial().parse(req.body ?? {});
-    const products = await dataSource.search({
-      ...body,
-      limit: body.limit ?? 50
-    });
+    const body = suggestionRequestSchema.parse(req.body ?? {});
+    const { runtime, products: providedProducts, ...searchParams } = body;
+    const products =
+      providedProducts ??
+      (await dataSource.search({
+        ...searchParams,
+        limit: searchParams.limit ?? 50
+      }));
 
     sendSuccess(res, {
-      suggestions: generateSuggestions(products)
+      suggestions: await generateSuggestionsWithProvider(
+        products,
+        createRuntimeProvider(runtime?.text)
+      )
     });
   } catch (error) {
     next(error);
   }
 };
-

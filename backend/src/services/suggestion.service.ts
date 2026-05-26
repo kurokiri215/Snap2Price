@@ -1,4 +1,5 @@
 import type { Platform, Product, SuggestionCard } from '../schemas/product.js';
+import type { AIProvider } from '../ai/providers/types.js';
 
 interface SuggestionContext {
   products: Product[];
@@ -118,6 +119,27 @@ export function generateSuggestions(products: Product[], limit = 5): SuggestionC
     .filter((card): card is SuggestionCard => card !== null)
     .sort((left, right) => right.priority - left.priority)
     .slice(0, limit);
+}
+
+export async function generateSuggestionsWithProvider(
+  products: Product[],
+  provider?: AIProvider,
+  limit = 5
+): Promise<SuggestionCard[]> {
+  if (provider?.generateSuggestions) {
+    try {
+      const suggestions = await provider.generateSuggestions(products);
+      if (suggestions.length > 0) {
+        return suggestions
+          .sort((left, right) => right.priority - left.priority)
+          .slice(0, limit);
+      }
+    } catch {
+      return generateSuggestions(products, limit);
+    }
+  }
+
+  return generateSuggestions(products, limit);
 }
 
 function buildSuggestionStats(products: Product[]): SuggestionStats {

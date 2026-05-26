@@ -22,6 +22,29 @@ node scripts/generate_mock_data.mjs
 
 后续 P1 阶段将由 `MockDataSource` 读取该文件，并支持关键词、类目、品牌、价格、颜色等筛选。
 
+### 2026-05-26 外部数据集导入
+
+新增 `scripts/import_kaggle_ecommerce.mjs`，用于将 Kaggle 电商数据集转换为当前 `Product` Schema。
+
+处理流程：
+
+1. 原始压缩包放在 `data/external/kaggle_ecommerce/archive.zip`。
+2. 解压到 `data/processed/kaggle_ecommerce_raw/`。
+3. 运行 `node scripts/import_kaggle_ecommerce.mjs`。
+4. 脚本输出 `data/processed/imported_products.json`，并合并写入 `data/mock_products.json`。
+
+当前导入结果：
+
+- 现有 Mock 商品：120 条。
+- Kaggle 导入商品：1000 条。
+- 合并后商品：1120 条。
+- 覆盖类目：鞋服、箱包、家居、美妆、饰品、数码、其他，并保留原有手机、电脑、家电类目。
+
+隐私与仓库策略：
+
+- `data/external/` 和 `data/processed/` 已加入 `.gitignore`，避免提交原始大数据和中间产物。
+- `data/mock_products.json` 作为可运行演示数据保留在仓库中。
+
 ---
 
 ## 一、数据模型定义
@@ -423,6 +446,66 @@ class MockDataSource implements DataSource {
   }
 }
 ```
+
+### 2026-05-26 更新：关键词模糊召回
+
+当前 MockDataSource 已从纯字面包含匹配升级为轻量模糊召回，以适配 LLM 视觉识别返回的自然语言关键词不一定与 Mock 数据完全一致的问题。
+
+实现策略：
+
+- 关键词归一化：去空格、转小写、去常见标点。
+- 同义词扩展：如 `智能手机/电话/iphone` -> `手机`，`笔记本电脑/laptop` -> `电脑`，`苹果` -> `Apple`。
+- 字符 bigram 相似度：当字面包含失败时，使用字符片段相似度做兜底召回。
+- 精确筛选仍保留：`category`、`brand`、`color`、价格、评分、店铺类型仍按结构化字段过滤，避免召回过宽。
+
+该方案用于本地 Mock 演示。后续真实数据源可替换为搜索引擎、数据库全文检索、向量召回或类目词表聚类服务。
+
+### 2026-05-26 规划：召回 + 评分 + 硬过滤检索策略
+
+真实商品数据集通常只有 `title`、`category`、`brand`、`description`、`specifications`、价格和图片，不一定提供 `keywords` 标签。因此后续检索不能依赖数据源自带关键词字段，而应把 LLM 识别结果中的 `keywords` 理解为用户意图和召回线索。
+
+目标架构：
+
+```typescript
+type SearchMatch = {
+  product: Product;
+  score: number;
+  reasons: string[];
+};
+
+// SearchParams
+//   -> buildQueryTerms()
+//   -> recallCandidates()
+//   -> scoreProduct()
+//   -> applyHardFilters()
+//   -> sortByScoreThenBusinessSignals()
+```
+
+可搜索文本应由商品自身字段构建，而不是要求数据集中必须存在 `keywords`：
+
+- `title`：权重 5。
+- `category`：权重 4。
+- `brand`：权重 4。
+- `model`：权重 4。
+- `color`：权重 2。
+- `tags`：权重 2，如果数据源有该字段则使用。
+- `description`：权重 1。
+- `attributes/specifications`：权重 1。
+
+检索分为两类约束：
+
+- 硬过滤：只用于用户明确约束的条件，例如价格区间、最低评分、平台、店铺类型、只看官方店等。
+- 软评分：视觉识别得到的品牌、类目、型号、颜色、关键词默认作为评分信号。只有置信度很高或用户显式确认时，才升级为硬过滤。
+
+当结果过少时，采用逐级放宽策略：
+
+1. `brand + model + category + color`
+2. `brand + category`
+3. `category + keywords`
+4. `keywords`
+5. `category`
+
+接口层仍可保持当前 `SearchParams`，但内部建议新增 `SearchService` 承担召回、评分、原因解释和放宽策略。前端后续可展示 `reasons` 与放宽提示，例如“已放宽颜色约束”或“按类目和相似关键词召回”。
 
 ### 6.3 适配器工厂
 

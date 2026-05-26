@@ -14,3 +14,5 @@ build/
 *.log
 *.tmp
 
+data/external/
+data/processed/

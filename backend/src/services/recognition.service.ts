@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import type { DataSource } from '../data/sources/interface.js';
 import { aiProvider } from '../ai/providers/index.js';
+import { MockAIProvider } from '../ai/providers/mock.provider.js';
 import type { AIProvider } from '../ai/providers/types.js';
 import type { Product, ProductAttributes } from '../schemas/product.js';
 import { buildProductStats } from './productStats.service.js';
@@ -11,6 +12,14 @@ export interface RecognitionResult {
   attributes: ProductAttributes;
   products: Product[];
   stats: ReturnType<typeof buildProductStats>;
+  ai: RecognitionAIInfo;
+}
+
+export interface RecognitionAIInfo {
+  requestedMode: 'mock' | 'llm';
+  activeProvider: AIProvider['name'];
+  usedFallback: boolean;
+  fallbackReason: string | null;
 }
 
 export class RecognitionService {
@@ -19,8 +28,15 @@ export class RecognitionService {
     private readonly provider: AIProvider = aiProvider
   ) {}
 
-  async recognize(image: string, sessionId?: string): Promise<RecognitionResult> {
-    const attributes = await this.provider.recognizeProduct(image);
+  async recognize(
+    image: string,
+    sessionId?: string,
+    provider: AIProvider = this.provider,
+    requestedMode: RecognitionAIInfo['requestedMode'] = provider.name === 'llm' ? 'llm' : 'mock',
+    setupFallbackReason: string | null = null
+  ): Promise<RecognitionResult> {
+    const recognition = await recognizeWithFallback(image, provider, requestedMode, setupFallbackReason);
+    const attributes = recognition.attributes;
     const products = await this.dataSource.search({
       keywords: attributes.keywords,
       category: attributes.category,
@@ -33,7 +49,49 @@ export class RecognitionService {
       sessionId: sessionId ?? randomUUID(),
       attributes,
       products,
-      stats: buildProductStats(products)
+      stats: buildProductStats(products),
+      ai: recognition.ai
+    };
+  }
+}
+
+async function recognizeWithFallback(
+  image: string,
+  provider: AIProvider,
+  requestedMode: RecognitionAIInfo['requestedMode'],
+  setupFallbackReason: string | null
+): Promise<{ attributes: ProductAttributes; ai: RecognitionAIInfo }> {
+  if (setupFallbackReason) {
+    return {
+      attributes: await new MockAIProvider().recognizeProduct(image),
+      ai: {
+        requestedMode,
+        activeProvider: 'mock',
+        usedFallback: true,
+        fallbackReason: setupFallbackReason
+      }
+    };
+  }
+
+  try {
+    return {
+      attributes: await provider.recognizeProduct(image),
+      ai: {
+        requestedMode,
+        activeProvider: provider.name,
+        usedFallback: false,
+        fallbackReason: null
+      }
+    };
+  } catch (error) {
+    return {
+      attributes: await new MockAIProvider().recognizeProduct(image),
+      ai: {
+        requestedMode,
+        activeProvider: 'mock',
+        usedFallback: true,
+        fallbackReason: error instanceof Error ? error.message : 'Vision LLM request failed'
+      }
     };
   }
 }
