@@ -108,9 +108,18 @@
 
 - 后端类型或服务改动：运行 typecheck 和相关测试。
 - API 改动：运行 API smoke test 或手工 curl 验证。
-- Flutter UI 改动：运行 `flutter analyze`，可行时启动 Web 检查关键页面。
+- Flutter UI 改动：Codex 不直接运行 Flutter/Dart 工具链命令；由用户本机运行静态分析、格式化、启动或构建命令，并把结果反馈给 Codex 记录。
 - 数据生成改动：验证 JSON 格式、数量、平台/类目分布。
 - Prompt/AI 改动：至少用固定样例验证 JSON 输出结构。
 
-如果因环境缺失无法验证，必须记录具体原因和下一步验证方式。
+### Flutter/Dart 命令执行边界
 
+在当前 Windows 工作区中，Flutter/Dart 工具链命令容易因 Flutter lock、进程权限、依赖下载或浏览器启动卡住。为避免阻塞开发线程，Codex 必须遵守以下要求：
+
+- 禁止由 Codex 直接执行 `flutter analyze`、`flutter run`、`flutter build`、`flutter pub get`、`flutter test`、`flutter doctor`。
+- 禁止由 Codex 直接执行 `dart format`、`dart analyze`、`dart pub get` 等作用于 `flutter_app/` 的 Dart 工具链命令。
+- 禁止由 Codex 直接执行 `gradlew`、Android 构建、Chrome 启动或任何会间接触发 Flutter 工具链的命令。
+- Flutter 相关验证必须写明需要用户在本机执行的命令，并在用户回传结果后更新任务看板。
+- Codex 只能使用轻量文件检查命令审阅 Flutter 改动，例如 `git diff`、`rg`、`Get-Content`、`Select-String`。
+
+如果因环境缺失无法验证，必须记录具体原因和下一步验证方式。

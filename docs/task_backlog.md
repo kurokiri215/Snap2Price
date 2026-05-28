@@ -8,8 +8,9 @@
 - 追加：MockDataSource 支持关键词归一化、同义词扩展和轻量模糊召回，适配 LLM 返回关键词与 Mock 数据标签不完全一致的情况。
 - 追加：新增 Kaggle 电商数据集导入脚本，已将 1000 条外部商品合并到 `data/mock_products.json`，当前总量 1120 条。
 - 追加：`SearchService` 召回评分引擎已落地，商品搜索、视觉识别、属性修正、自然语言筛选和建议生成均改为走统一检索服务，并返回 `search.strategy/relaxed/relaxedFields` 元信息。
-- 验证：`backend` 已通过 `npm run typecheck`、`npm run build`、Node smoke test；用户本机 `npm test` 已通过。`dart format`/`flutter analyze` 交由用户本机运行。
-- 下一步：在 Flutter 商品列表中展示检索放宽提示；继续用真实视觉 LLM 图片验证识别属性与 SearchService 召回效果。
+- 验证：`backend` 已通过 `npm run typecheck`、`npm run build`、Node smoke test；用户本机 `npm test` 已通过；用户本机 `flutter analyze` 已通过。Flutter/Dart 工具链命令禁止由 Codex 直接执行，必须交由用户本机运行。
+- 追加：Flutter 商品列表已接入 `search.strategy/relaxed/relaxedFields`，可展示完整匹配或检索放宽提示。
+- 下一步：用户本机运行 Flutter 静态分析/本地 Web 演示；继续用真实视觉 LLM 图片验证识别属性与 SearchService 召回效果。
 
 > 本文件是 AI 代理的主要执行入口。每次开发前选择最高优先级的 `Ready` 或 `In Progress` 任务；完成后更新状态、验证结果和下一步。
 
@@ -48,7 +49,7 @@
 | P5-001 | P0 | Done | 建议卡片策略引擎 | `ai_pipeline.md`、`api_design.md` | 后端建议生成改为策略列表，支持低价、官方店、热销、高评分、跨平台比价候选 |
 | P6-001 | P1 | Done | 跨平台比价统计 | `functional_requirements.md` | 后端 stats 返回各平台数量、最低价、均价；Flutter 展示比价面板 |
 | P6-002 | P1 | Done | 属性修正流程 | `functional_requirements.md`、`api_design.md` | 修正属性后重新检索商品并刷新建议与统计 |
-| P6-005 | P1 | Review | SearchService 召回评分检索引擎 | `data_design.md`、`ai_pipeline.md` | 已实现多字段召回、字段权重评分、硬过滤、匹配原因和逐级放宽策略；后端 `npm test` 已通过，待 Flutter 验证 |
+| P6-005 | P1 | Review | SearchService 召回评分检索引擎 | `data_design.md`、`ai_pipeline.md` | 已实现多字段召回、字段权重评分、硬过滤、匹配原因、逐级放宽策略和 Flutter 放宽提示；后端 `npm test` 与用户本机 `flutter analyze` 已通过 |
 | P7-001 | P1 | Done | Web/APK/后端交付文档 | `deployment.md`、`demo_runbook.md` | Web 与 APK release 构建均已通过；线上部署地址待确认 |
 
 ---
@@ -57,7 +58,7 @@
 
 | ID | 阻塞内容 | 影响 | 解除条件 |
 |----|----------|------|----------|
-| B-001 | Codex 沙箱运行 Flutter 命令不稳定 | Codex 不能稳定直接验证 Flutter UI | 用户本机运行 `flutter analyze`、`flutter run -d chrome` |
+| B-001 | Codex 禁止直接运行 Flutter/Dart 工具链命令 | 避免 `flutter analyze`、`flutter run`、`flutter build`、`flutter pub get`、`dart format` 等命令卡住开发线程 | 用户本机运行 Flutter/Dart 验证命令并回传结果；Codex 只做 `git diff`、`rg`、`Get-Content` 等轻量检查 |
 | B-002 | 火山引擎密钥、模型端点未配置 | 不能调用真实 AI | 用户提供火山引擎服务开通状态、模型端点和环境变量 |
 | B-003 | 线上部署地址尚未确认 | 不能提供公网演示链接 | 选择 Web 和后端部署平台，并配置线上 API 地址 |
 

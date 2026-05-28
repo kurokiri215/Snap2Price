@@ -128,5 +128,5 @@ npm run build
 
 - 当前 AI 默认为 Mock Provider，火山引擎真实签名客户端尚未接入。
 - Mock 数据来自 `data/mock_products.json`，不会访问真实电商平台，也不会执行爬虫。
-- Codex 沙箱内 Flutter 命令可能因 Windows 进程权限或 Flutter lock 卡住，建议由用户本机执行 Flutter 验证命令。
+- Codex 禁止直接运行 Flutter/Dart 工具链命令，包括 `flutter analyze`、`flutter run`、`flutter build`、`flutter pub get`、`flutter test`、`flutter doctor`、`dart format`、`dart analyze`、`dart pub get`、`gradlew`、Android 构建和 Chrome/GUI 启动命令。所有 Flutter 验证命令必须由用户本机执行并回传结果。
 - Flutter Web 使用 `http://localhost:3000/api/v1`，部署到线上时需要改为可访问的后端地址。

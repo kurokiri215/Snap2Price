@@ -71,6 +71,7 @@ class _HomePageState extends State<HomePage> {
   String? _error;
   RecognitionData? _recognition;
   ProductStats? _stats;
+  SearchMeta? _searchMeta;
   List<Product> _products = const [];
   List<SuggestionCardData> _suggestions = const [];
   Map<String, dynamic>? _conditions;
@@ -381,6 +382,7 @@ class _HomePageState extends State<HomePage> {
         _recognition = result;
         _products = result.products;
         _stats = result.stats;
+        _searchMeta = result.search;
         _suggestions = suggestions;
         _conditions = null;
       });
@@ -411,6 +413,7 @@ class _HomePageState extends State<HomePage> {
         _hasSearched = true;
         _products = result.products;
         _stats = result.stats;
+        _searchMeta = result.search;
         _suggestions = suggestions;
         _conditions = result.conditions;
       });
@@ -467,6 +470,7 @@ class _HomePageState extends State<HomePage> {
         _recognition = recognition.copyWith(attributes: result.attributes);
         _products = result.products;
         _stats = result.stats;
+        _searchMeta = result.search;
         _suggestions = suggestions;
         _conditions = null;
         _hasSearched = true;
@@ -502,6 +506,7 @@ class _HomePageState extends State<HomePage> {
         setState(() {
           _products = result.products;
           _stats = result.stats;
+          _searchMeta = result.search ?? _searchMeta;
           _hasSearched = true;
         });
       });
@@ -611,6 +616,7 @@ class _HomePageState extends State<HomePage> {
                 products: _products,
                 suggestions: _suggestions,
                 stats: _stats,
+                searchMeta: _searchMeta,
                 hasSearched: _hasSearched,
                 loading: _loading,
                 error: _error,
@@ -1134,6 +1140,7 @@ class _ResultPanel extends StatelessWidget {
     required this.products,
     required this.suggestions,
     required this.stats,
+    required this.searchMeta,
     required this.hasSearched,
     required this.loading,
     required this.error,
@@ -1143,6 +1150,7 @@ class _ResultPanel extends StatelessWidget {
   final List<Product> products;
   final List<SuggestionCardData> suggestions;
   final ProductStats? stats;
+  final SearchMeta? searchMeta;
   final bool hasSearched;
   final bool loading;
   final String? error;
@@ -1195,6 +1203,8 @@ class _ResultPanel extends StatelessWidget {
         if (stats != null && stats!.totalCount > 0)
           _PriceStatsPanel(stats: stats!),
         if (stats != null && stats!.totalCount > 0) const SizedBox(height: 12),
+        if (searchMeta != null) _SearchMetaNotice(meta: searchMeta!),
+        if (searchMeta != null) const SizedBox(height: 12),
         _Panel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1214,6 +1224,50 @@ class _ResultPanel extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _SearchMetaNotice extends StatelessWidget {
+  const _SearchMetaNotice({required this.meta});
+
+  final SearchMeta meta;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final icon = meta.relaxed
+        ? Icons.travel_explore_outlined
+        : Icons.check_circle_outline;
+    final title = meta.relaxed ? '已放宽部分检索条件' : '按完整条件匹配';
+    final detail = meta.relaxed
+        ? '放宽：${meta.localizedRelaxedFields.join('、')} · ${meta.strategyLabel}'
+        : meta.strategyLabel;
+
+    return _Panel(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            icon,
+            color: meta.relaxed ? Colors.orange.shade700 : scheme.primary,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 4),
+                Text(detail, style: TextStyle(color: Colors.grey.shade700)),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -1703,12 +1757,62 @@ class AiRuntimeData {
   }
 }
 
+class SearchMeta {
+  const SearchMeta({
+    required this.strategy,
+    required this.relaxed,
+    required this.relaxedFields,
+  });
+
+  final String strategy;
+  final bool relaxed;
+  final List<String> relaxedFields;
+
+  List<String> get localizedRelaxedFields {
+    if (relaxedFields.isEmpty) return const ['无'];
+    return relaxedFields.map(_localizedField).toList();
+  }
+
+  String get strategyLabel {
+    return switch (strategy) {
+      'full-query' => '完整条件',
+      'brand-category' => '品牌与类目',
+      'category-keywords' => '类目与关键词',
+      'keywords-only' => '关键词召回',
+      'category-only' => '类目召回',
+      _ => strategy,
+    };
+  }
+
+  factory SearchMeta.fromJson(Map<String, dynamic> json) {
+    return SearchMeta(
+      strategy: json['strategy'] as String? ?? 'full-query',
+      relaxed: json['relaxed'] as bool? ?? false,
+      relaxedFields: (json['relaxedFields'] as List<dynamic>? ?? const [])
+          .map((item) => item.toString())
+          .toList(),
+    );
+  }
+
+  static String _localizedField(String field) {
+    return switch (field) {
+      'category' => '类目',
+      'brand' => '品牌',
+      'model' => '型号',
+      'color' => '颜色',
+      'keywords' => '关键词',
+      _ => field,
+    };
+  }
+}
+
 class RecognitionData {
   const RecognitionData({
     required this.sessionId,
     required this.attributes,
     required this.products,
     required this.stats,
+    required this.search,
     required this.ai,
   });
 
@@ -1716,6 +1820,7 @@ class RecognitionData {
   final ProductAttributes attributes;
   final List<Product> products;
   final ProductStats stats;
+  final SearchMeta search;
   final RecognitionAIInfo ai;
 
   factory RecognitionData.fromJson(Map<String, dynamic> json) {
@@ -1729,6 +1834,9 @@ class RecognitionData {
           .map((item) => Product.fromJson(item as Map<String, dynamic>))
           .toList(),
       stats: ProductStats.fromJson(json['stats'] as Map<String, dynamic>),
+      search: SearchMeta.fromJson(
+        (json['search'] as Map?)?.cast<String, dynamic>() ?? const {},
+      ),
       ai: RecognitionAIInfo.fromJson(
         (json['ai'] as Map?)?.cast<String, dynamic>() ?? const {},
       ),
@@ -1741,6 +1849,7 @@ class RecognitionData {
       attributes: attributes ?? this.attributes,
       products: products,
       stats: stats,
+      search: search,
       ai: ai,
     );
   }
@@ -1774,11 +1883,13 @@ class FilterResult {
     required this.conditions,
     required this.products,
     required this.stats,
+    required this.search,
   });
 
   final Map<String, dynamic> conditions;
   final List<Product> products;
   final ProductStats stats;
+  final SearchMeta search;
 
   factory FilterResult.fromJson(Map<String, dynamic> json) {
     final products = json['products'] as List<dynamic>;
@@ -1788,15 +1899,23 @@ class FilterResult {
           .map((item) => Product.fromJson(item as Map<String, dynamic>))
           .toList(),
       stats: ProductStats.fromJson(json['stats'] as Map<String, dynamic>),
+      search: SearchMeta.fromJson(
+        (json['search'] as Map?)?.cast<String, dynamic>() ?? const {},
+      ),
     );
   }
 }
 
 class ProductListResult {
-  const ProductListResult({required this.products, required this.stats});
+  const ProductListResult({
+    required this.products,
+    required this.stats,
+    required this.search,
+  });
 
   final List<Product> products;
   final ProductStats stats;
+  final SearchMeta? search;
 
   factory ProductListResult.fromJson(Map<String, dynamic> json) {
     final products = json['products'] as List<dynamic>;
@@ -1805,6 +1924,11 @@ class ProductListResult {
           .map((item) => Product.fromJson(item as Map<String, dynamic>))
           .toList(),
       stats: ProductStats.fromJson(json['stats'] as Map<String, dynamic>),
+      search: (json['search'] as Map?) == null
+          ? null
+          : SearchMeta.fromJson(
+              (json['search'] as Map).cast<String, dynamic>(),
+            ),
     );
   }
 }
@@ -1814,11 +1938,13 @@ class CorrectionResult {
     required this.attributes,
     required this.products,
     required this.stats,
+    required this.search,
   });
 
   final ProductAttributes attributes;
   final List<Product> products;
   final ProductStats stats;
+  final SearchMeta search;
 
   factory CorrectionResult.fromJson(Map<String, dynamic> json) {
     final products = json['products'] as List<dynamic>;
@@ -1830,6 +1956,9 @@ class CorrectionResult {
           .map((item) => Product.fromJson(item as Map<String, dynamic>))
           .toList(),
       stats: ProductStats.fromJson(json['stats'] as Map<String, dynamic>),
+      search: SearchMeta.fromJson(
+        (json['search'] as Map?)?.cast<String, dynamic>() ?? const {},
+      ),
     );
   }
 }

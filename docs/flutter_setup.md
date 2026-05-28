@@ -239,3 +239,25 @@ flutter analyze
 flutter run -d chrome
 ```
 
+---
+
+## Codex Flutter/Dart 命令禁令
+
+当前项目明确要求：Flutter/Dart 工具链命令必须由用户在本机终端执行，Codex 不得直接运行。
+
+禁止 Codex 直接执行的命令包括：
+
+- `flutter analyze`
+- `flutter run`
+- `flutter build`
+- `flutter pub get`
+- `flutter test`
+- `flutter doctor`
+- `dart format`
+- `dart analyze`
+- `dart pub get`
+- `gradlew`
+- Android 构建命令
+- Chrome 或其他 GUI 启动命令
+
+原因：这些命令在当前 Windows/Codex 环境中可能因为 Flutter lock、进程权限、依赖下载、浏览器启动或 Android 工具链等待而长时间卡住。Codex 只能写出需要用户执行的命令，并根据用户回传结果继续开发。
