@@ -1,5 +1,23 @@
 # 决策记录
 
+## 2026-05-28：SearchService 落地为商品检索统一入口
+
+**状态**：Accepted
+
+**背景**：商品库扩充后，直接依赖 `MockDataSource.search()` 做字段过滤会让视觉识别属性过于刚性。例如 LLM 识别到的品牌、颜色或型号稍有偏差时，商品检索可能为空；而真实数据源也不一定提供可直接匹配的关键词标签。
+
+**决策**：
+- 新增 `backend/src/services/search.service.ts`，在服务层统一执行候选召回、字段权重评分、业务信号排序和逐级放宽。
+- `MockDataSource` 保持为数据读取与基础筛选适配器，控制器不再直接把它作为主要检索策略入口。
+- `product/search`、`product/recognize`、`product/correct`、`filter/parse` 和 `suggestion/generate` 均接入 `SearchService`。
+- 视觉识别与属性修正链路使用 `softAttributes`，将类目、品牌、型号、颜色作为评分信号；自然语言筛选中的价格、评分、店铺类型等用户明确条件仍作为硬过滤。
+- API 响应新增 `search.strategy`、`search.relaxed`、`search.relaxedFields`，用于解释是否放宽了检索条件。
+
+**影响**：
+- 本地演示对 LLM 视觉结果更鲁棒，识别属性略有偏差时仍能返回相似商品。
+- 后续可把 `matches[].score` 和 `matches[].reasons` 暴露给前端，用于展示“为什么推荐这些商品”。
+- 真实数据源接入时，只需提供商品候选集合，检索策略仍可复用。
+
 ## 2026-05-26：商品检索规划为召回、评分与硬过滤架构
 
 **状态**：Accepted

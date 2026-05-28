@@ -460,11 +460,11 @@ class MockDataSource implements DataSource {
 
 该方案用于本地 Mock 演示。后续真实数据源可替换为搜索引擎、数据库全文检索、向量召回或类目词表聚类服务。
 
-### 2026-05-26 规划：召回 + 评分 + 硬过滤检索策略
+### 2026-05-28 更新：SearchService 召回 + 评分 + 硬过滤检索策略
 
 真实商品数据集通常只有 `title`、`category`、`brand`、`description`、`specifications`、价格和图片，不一定提供 `keywords` 标签。因此后续检索不能依赖数据源自带关键词字段，而应把 LLM 识别结果中的 `keywords` 理解为用户意图和召回线索。
 
-目标架构：
+已新增 `backend/src/services/search.service.ts`，目标架构：
 
 ```typescript
 type SearchMatch = {
@@ -505,7 +505,14 @@ type SearchMatch = {
 4. `keywords`
 5. `category`
 
-接口层仍可保持当前 `SearchParams`，但内部建议新增 `SearchService` 承担召回、评分、原因解释和放宽策略。前端后续可展示 `reasons` 与放宽提示，例如“已放宽颜色约束”或“按类目和相似关键词召回”。
+接口层仍保持当前 `SearchParams`，内部由 `SearchService` 承担召回、评分、原因解释和放宽策略。当前 API 响应已返回 `search.strategy`、`search.relaxed` 和 `search.relaxedFields`；服务内部保留 `matches[].reasons`，后续前端需要更细解释时可以继续暴露。
+
+接入范围：
+
+- `POST /api/v1/product/search`：使用完整查询做硬过滤和评分，结果过少时逐级放宽。
+- `POST /api/v1/product/recognize`：视觉识别属性默认作为软评分信号，价格、评分、店铺类型等仍作为硬过滤。
+- `POST /api/v1/product/correct`：修正后的视觉属性走同一套软评分检索。
+- `POST /api/v1/filter/parse`：自然语言筛选中的价格、评分、店铺类型等用户明确条件走硬过滤。
 
 ### 6.3 适配器工厂
 

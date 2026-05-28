@@ -7,9 +7,9 @@
 - 追加：Flutter 客户端使用 `shared_preferences` 本地持久化 LLM/dataSource 设置，主界面只展示模式摘要，敏感配置通过弹窗填写并在 Apply 后关闭；LLM 设置新增 `apiFormat`，当前支持 OpenAI-compatible、Volcengine Ark、Ollama native。
 - 追加：MockDataSource 支持关键词归一化、同义词扩展和轻量模糊召回，适配 LLM 返回关键词与 Mock 数据标签不完全一致的情况。
 - 追加：新增 Kaggle 电商数据集导入脚本，已将 1000 条外部商品合并到 `data/mock_products.json`，当前总量 1120 条。
-- 规划：下一步将商品检索从关键词匹配升级为 `SearchService` 召回评分引擎，支持从标题、类目、品牌、描述、规格等字段构建可搜索文本，并区分软评分信号与用户明确硬过滤条件。
-- 验证：`backend` 已通过 `npm run typecheck`；`npm test` 在当前 Windows 沙箱因 Vitest worker `spawn EPERM` 未能执行；`dart format`/`flutter analyze` 交由用户本机运行。
-- 下一步：实现 `SearchService` 的召回、评分、匹配原因和逐级放宽策略；用户本机继续验证 Flutter 格式化与分析；接入真实本地 LLM 时填写视觉与文本两套 Base URL、Model、API key。
+- 追加：`SearchService` 召回评分引擎已落地，商品搜索、视觉识别、属性修正、自然语言筛选和建议生成均改为走统一检索服务，并返回 `search.strategy/relaxed/relaxedFields` 元信息。
+- 验证：`backend` 已通过 `npm run typecheck`、`npm run build`、Node smoke test；用户本机 `npm test` 已通过。`dart format`/`flutter analyze` 交由用户本机运行。
+- 下一步：在 Flutter 商品列表中展示检索放宽提示；继续用真实视觉 LLM 图片验证识别属性与 SearchService 召回效果。
 
 > 本文件是 AI 代理的主要执行入口。每次开发前选择最高优先级的 `Ready` 或 `In Progress` 任务；完成后更新状态、验证结果和下一步。
 
@@ -48,7 +48,7 @@
 | P5-001 | P0 | Done | 建议卡片策略引擎 | `ai_pipeline.md`、`api_design.md` | 后端建议生成改为策略列表，支持低价、官方店、热销、高评分、跨平台比价候选 |
 | P6-001 | P1 | Done | 跨平台比价统计 | `functional_requirements.md` | 后端 stats 返回各平台数量、最低价、均价；Flutter 展示比价面板 |
 | P6-002 | P1 | Done | 属性修正流程 | `functional_requirements.md`、`api_design.md` | 修正属性后重新检索商品并刷新建议与统计 |
-| P6-005 | P1 | Planned | SearchService 召回评分检索引擎 | `data_design.md`、`ai_pipeline.md` | 不依赖数据集 `keywords` 字段；支持多字段召回、字段权重评分、硬过滤、匹配原因和逐级放宽策略 |
+| P6-005 | P1 | Review | SearchService 召回评分检索引擎 | `data_design.md`、`ai_pipeline.md` | 已实现多字段召回、字段权重评分、硬过滤、匹配原因和逐级放宽策略；后端 `npm test` 已通过，待 Flutter 验证 |
 | P7-001 | P1 | Done | Web/APK/后端交付文档 | `deployment.md`、`demo_runbook.md` | Web 与 APK release 构建均已通过；线上部署地址待确认 |
 
 ---

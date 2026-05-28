@@ -83,6 +83,22 @@
 }
 ```
 
+商品识别、商品搜索、属性修正和自然语言筛选响应会包含 `search` 字段，用于解释检索策略：
+
+```json
+{
+  "search": {
+    "strategy": "category-keywords",
+    "relaxed": true,
+    "relaxedFields": ["brand", "model", "color"]
+  }
+}
+```
+
+- `strategy`：实际使用的检索策略，`full-query` 表示未放宽。
+- `relaxed`：是否因为结果过少而放宽部分条件。
+- `relaxedFields`：被放宽的属性或关键词字段。
+
 新增配置发现接口：
 
 ### GET /api/v1/config/options
@@ -183,6 +199,11 @@
       },
       "lowestPrice": 4800,
       "averagePrice": 6200
+    },
+    "search": {
+      "strategy": "full-query",
+      "relaxed": false,
+      "relaxedFields": []
     }
   }
 }
@@ -313,11 +334,18 @@
   "success": true,
   "data": {
     "products": [ /* 商品列表 */ ],
-    "totalCount": 100,
-    "platformStats": {
-      "taobao": { "count": 40, "lowestPrice": 5000 },
-      "jd": { "count": 30, "lowestPrice": 5200 },
-      "pdd": { "count": 30, "lowestPrice": 4800 }
+    "stats": {
+      "totalCount": 100,
+      "platformStats": {
+        "taobao": { "count": 40, "lowestPrice": 5000 },
+        "jd": { "count": 30, "lowestPrice": 5200 },
+        "pdd": { "count": 30, "lowestPrice": 4800 }
+      }
+    },
+    "search": {
+      "strategy": "full-query",
+      "relaxed": false,
+      "relaxedFields": []
     }
   }
 }

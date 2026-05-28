@@ -1,7 +1,7 @@
 import type { RequestHandler } from 'express';
 
 import { createDataSourceFactory } from '../data/sources/factory.js';
-import { createRuntimeProvider, createRuntimeProviderSelection } from '../ai/providers/runtime.js';
+import { createRuntimeProviderSelection } from '../ai/providers/runtime.js';
 import { productSchema } from '../schemas/product.js';
 import {
   correctProductRequestSchema,
@@ -12,6 +12,7 @@ import {
 import { correctProductAttributes } from '../services/correction.service.js';
 import { RecognitionService } from '../services/recognition.service.js';
 import { buildProductStats } from '../services/productStats.service.js';
+import { searchProductsWithScoring } from '../services/search.service.js';
 import { sortProducts as sortProductList } from '../services/sort.service.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 
@@ -39,10 +40,11 @@ export const searchProducts: RequestHandler = async (req, res, next) => {
   try {
     const body = searchRequestSchema.parse(req.body);
     const { runtime: _runtime, ...searchParams } = body;
-    const products = await dataSource.search(searchParams);
+    const searchResult = await searchProductsWithScoring(dataSource, searchParams);
     sendSuccess(res, {
-      products,
-      stats: buildProductStats(products)
+      products: searchResult.products,
+      stats: buildProductStats(searchResult.products),
+      search: searchResult.meta
     });
   } catch (error) {
     next(error);
@@ -54,12 +56,14 @@ export const sortProducts: RequestHandler = async (req, res, next) => {
     const body = sortProductsRequestSchema.parse(req.body);
     const products = body.products
       ? body.products.map((product) => productSchema.parse(product))
-      : await dataSource.search({
-          category: body.category,
-          brand: body.brand,
-          color: body.color,
-          limit: body.limit
-        });
+      : (
+          await searchProductsWithScoring(dataSource, {
+            category: body.category,
+            brand: body.brand,
+            color: body.color,
+            limit: body.limit
+          })
+        ).products;
     const sortedProducts = sortProductList(products, body.sortBy, body.order);
 
     sendSuccess(res, {
@@ -75,19 +79,23 @@ export const correctProduct: RequestHandler = async (req, res, next) => {
   try {
     const body = correctProductRequestSchema.parse(req.body);
     const attributes = correctProductAttributes(body);
-    const products = await dataSource.search({
-      keywords: attributes.keywords,
-      category: attributes.category,
-      brand: attributes.brand ?? undefined,
-      model: attributes.model ?? undefined,
-      color: attributes.color ?? undefined,
-      limit: body.limit
-    });
+    const searchResult = await searchProductsWithScoring(
+      dataSource,
+      {
+        keywords: attributes.keywords,
+        category: attributes.category,
+        brand: attributes.brand ?? undefined,
+        model: attributes.model ?? undefined,
+        color: attributes.color ?? undefined,
+        limit: body.limit
+      }
+    );
 
     sendSuccess(res, {
       attributes,
-      products,
-      stats: buildProductStats(products)
+      products: searchResult.products,
+      stats: buildProductStats(searchResult.products),
+      search: searchResult.meta
     });
   } catch (error) {
     next(error);

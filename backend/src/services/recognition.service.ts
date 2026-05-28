@@ -6,12 +6,14 @@ import { MockAIProvider } from '../ai/providers/mock.provider.js';
 import type { AIProvider } from '../ai/providers/types.js';
 import type { Product, ProductAttributes } from '../schemas/product.js';
 import { buildProductStats } from './productStats.service.js';
+import { searchProductsWithScoring, type ProductSearchResult } from './search.service.js';
 
 export interface RecognitionResult {
   sessionId: string;
   attributes: ProductAttributes;
   products: Product[];
   stats: ReturnType<typeof buildProductStats>;
+  search: ProductSearchResult['meta'];
   ai: RecognitionAIInfo;
 }
 
@@ -37,19 +39,24 @@ export class RecognitionService {
   ): Promise<RecognitionResult> {
     const recognition = await recognizeWithFallback(image, provider, requestedMode, setupFallbackReason);
     const attributes = recognition.attributes;
-    const products = await this.dataSource.search({
-      keywords: attributes.keywords,
-      category: attributes.category,
-      brand: attributes.brand ?? undefined,
-      color: attributes.color ?? undefined,
-      limit: 50
-    });
+    const searchResult = await searchProductsWithScoring(
+      this.dataSource,
+      {
+        keywords: attributes.keywords,
+        category: attributes.category,
+        brand: attributes.brand ?? undefined,
+        color: attributes.color ?? undefined,
+        limit: 50
+      },
+      { softAttributes: true }
+    );
 
     return {
       sessionId: sessionId ?? randomUUID(),
       attributes,
-      products,
-      stats: buildProductStats(products),
+      products: searchResult.products,
+      stats: buildProductStats(searchResult.products),
+      search: searchResult.meta,
       ai: recognition.ai
     };
   }
