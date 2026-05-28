@@ -47,6 +47,8 @@
 
 `openai-compatible` 和 `volcengine-ark` 使用 Bearer Token 鉴权。`ollama` 原生格式默认不需要 API key，但如果代理服务要求鉴权，也会透传 Bearer Token。
 
+兼容策略：早期本地客户端可能保存过 `doubao`、`ark`、`volcengine`、`豆包`、`方舟` 等旧文本值。前端启动时会把这些值归一化为 `volcengine-ark`，后端请求 Schema 也会做同样归一化，避免旧本地配置触发 `Invalid request parameters`。
+
 ## 客户端本地持久化
 
 Flutter 客户端使用 `shared_preferences` 保存运行时配置，避免每次启动重新填写。

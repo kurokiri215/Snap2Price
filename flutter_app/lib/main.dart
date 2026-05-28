@@ -102,12 +102,12 @@ class _HomePageState extends State<HomePage> {
       _dataSource = prefs.getString('${_settingsPrefix}dataSource') ?? 'mock';
       _visionMode = prefs.getString('${_settingsPrefix}visionMode') ?? 'mock';
       _textMode = prefs.getString('${_settingsPrefix}textMode') ?? 'mock';
-      _visionApiFormat =
-          prefs.getString('${_settingsPrefix}visionApiFormat') ??
-          'openai-compatible';
-      _textApiFormat =
-          prefs.getString('${_settingsPrefix}textApiFormat') ??
-          'openai-compatible';
+      _visionApiFormat = _normalizeApiFormat(
+        prefs.getString('${_settingsPrefix}visionApiFormat'),
+      );
+      _textApiFormat = _normalizeApiFormat(
+        prefs.getString('${_settingsPrefix}textApiFormat'),
+      );
       _visionBaseUrlController.text =
           prefs.getString('${_settingsPrefix}visionBaseUrl') ??
           _defaultLlmBaseUrl;
@@ -323,20 +323,36 @@ class _HomePageState extends State<HomePage> {
     return RuntimeConfigData(
       dataSource: _dataSource,
       vision: AiRuntimeData(
-        mode: _visionMode,
-        apiFormat: _visionApiFormat,
+        mode: _normalizeMode(_visionMode),
+        apiFormat: _normalizeApiFormat(_visionApiFormat),
         baseUrl: _visionBaseUrlController.text.trim(),
         apiKey: _visionApiKeyController.text.trim(),
         model: _visionModelController.text.trim(),
       ),
       text: AiRuntimeData(
-        mode: _textMode,
-        apiFormat: _textApiFormat,
+        mode: _normalizeMode(_textMode),
+        apiFormat: _normalizeApiFormat(_textApiFormat),
         baseUrl: _textBaseUrlController.text.trim(),
         apiKey: _textApiKeyController.text.trim(),
         model: _textModelController.text.trim(),
       ),
     );
+  }
+
+  String _normalizeMode(String? value) {
+    return value == 'llm' ? 'llm' : 'mock';
+  }
+
+  String _normalizeApiFormat(String? value) {
+    return switch (value) {
+      'volcengine-ark' => 'volcengine-ark',
+      'ollama' => 'ollama',
+      'openai-compatible' => 'openai-compatible',
+      // Compatibility for early local settings saved before API format became a dropdown.
+      'volcengine' || 'ark' || 'doubao' || '豆包' || '方舟' => 'volcengine-ark',
+      'openai' || 'openai compatible' => 'openai-compatible',
+      _ => 'openai-compatible',
+    };
   }
 
   Future<void> _pickImage(ImageSource source) async {

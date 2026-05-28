@@ -12,11 +12,14 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   }
 
   if (error instanceof ZodError) {
+    const details = error.issues
+      .map((issue) => `${issue.path.join('.') || 'body'}: ${issue.message}`)
+      .join('; ');
     sendError(
       res,
       {
         code: 'VALIDATION_ERROR',
-        message: 'Invalid request parameters'
+        message: details ? `Invalid request parameters: ${details}` : 'Invalid request parameters'
       },
       400
     );
@@ -33,4 +36,3 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
     500
   );
 };
-

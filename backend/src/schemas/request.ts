@@ -2,9 +2,24 @@ import { z } from 'zod';
 
 import { productAttributesSchema, productSchema, storeTypeSchema } from './product.js';
 
+const apiFormatSchema = z.preprocess(
+  (value) => {
+    if (typeof value !== 'string') return value;
+    const normalized = value.trim().toLowerCase();
+    if (['volcengine', 'ark', 'doubao', '豆包', '方舟'].includes(normalized)) {
+      return 'volcengine-ark';
+    }
+    if (['openai', 'openai compatible'].includes(normalized)) {
+      return 'openai-compatible';
+    }
+    return value;
+  },
+  z.enum(['openai-compatible', 'volcengine-ark', 'ollama'])
+);
+
 export const aiRuntimeSchema = z.object({
   mode: z.enum(['mock', 'llm']).default('mock'),
-  apiFormat: z.enum(['openai-compatible', 'volcengine-ark', 'ollama']).default('openai-compatible'),
+  apiFormat: apiFormatSchema.default('openai-compatible'),
   baseUrl: z.string().url().optional().or(z.literal('')),
   apiKey: z.string().optional().default(''),
   model: z.string().optional().default('')

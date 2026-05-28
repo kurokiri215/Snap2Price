@@ -1,5 +1,24 @@
 # 决策记录
 
+## 2026-05-28：以 Amazon Electronics 扩充本地电子商品演示库
+
+**状态**：Accepted
+
+**背景**：本地演示需要更多手机、电脑等电子商品，以便真实视觉 LLM 识别出常见电子产品后，SearchService 能在 mock 商品库中召回相近结果。用户新增了 `data/external/amazon_electronics/archive.zip`，其中包含商品标题、图片、链接、评分、评论数和价格，但没有可直接用于业务检索的中文类目或关键词。
+
+**决策**：
+- 新增 `scripts/import_amazon_electronics.mjs`，将解压后的 `electronics_product.csv` 转换为当前 `Product` Schema。
+- 价格按 INR 解析并用 `INR_TO_CNY`（默认 0.087）换算为本地演示人民币价格。
+- 标题、图片 URL、评分、评论数直接来自数据集；Amazon 链接、原始价格、来源 key 等保存在 `attributes` 中。
+- 因数据集类目只有粗粒度 electronics，脚本基于标题规则推断 `手机`、`电脑`、`数码`、`家电`，并补齐可检索 tags。
+- 平台、店铺类型和销量继续使用稳定哈希生成，保证重复导入结果可复现。
+- 原始数据与中间文件继续通过 `.gitignore` 排除，只提交转换脚本和演示用 `data/mock_products.json`。
+
+**影响**：
+- `data/mock_products.json` 从 1120 条扩充到 3620 条，其中 Amazon Electronics 新增 2500 条。
+- 手机和电脑品类明显增强：新增手机 508 条、电脑 365 条，适合后续真实视觉 LLM 本地验收。
+- 该数据仍属于本地 mock 演示数据，不代表真实跨平台库存；线上部署前需要替换为合法数据源适配器或获得数据授权。
+
 ## 2026-05-28：SearchService 落地为商品检索统一入口
 
 **状态**：Accepted

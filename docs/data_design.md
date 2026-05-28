@@ -47,6 +47,34 @@ node scripts/generate_mock_data.mjs
 
 ---
 
+### 2026-05-28 Amazon Electronics 数据集导入
+
+新增 `scripts/import_amazon_electronics.mjs`，用于将 `amazon_electronics` 数据集转换为当前 `Product` Schema，重点补充手机、电脑、耳机、智能手表、充电器、电视音响等电子商品。
+
+处理流程：
+
+1. 原始压缩包放在 `data/external/amazon_electronics/archive.zip`。
+2. 解压到 `data/processed/amazon_electronics_raw/electronics_product.csv`。
+3. 运行 `node scripts/import_amazon_electronics.mjs`。
+4. 脚本输出 `data/processed/amazon_electronics_imported.json`，并合并写入 `data/mock_products.json`。
+
+转换策略：
+
+- `discount_price` / `actual_price` 以 INR 解析，并按 `INR_TO_CNY`（默认 0.087）换算为本地演示人民币价格。
+- `name` 作为标题主来源，`image` 保留为商品图片 URL，`link`、原始评分、评论数和原始价格保存在 `attributes` 中。
+- 数据集没有可直接使用的业务类目，脚本基于标题规则推断 `手机`、`电脑`、`数码`、`家电`。
+- 平台、店铺类型、销量使用稳定哈希补齐，保证重复导入结果稳定。
+- 默认导入 2500 条，可用 `IMPORT_LIMIT` 调整。
+
+当前导入结果：
+
+- Amazon Electronics 导入商品：2500 条。
+- 合并后 `data/mock_products.json` 商品总数：3620 条。
+- Amazon Electronics 类目分布：手机 508、电脑 365、数码 1416、家电 211。
+- 原始数据目录 `data/external/` 和中间结果 `data/processed/` 继续被 `.gitignore` 排除；仓库只保留转换脚本与演示用 `data/mock_products.json`。
+
+---
+
 ## 一、数据模型定义
 
 ### 1.1 商品数据模型

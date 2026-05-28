@@ -1,5 +1,15 @@
 # 任务看板
 
+## 2026-05-28 更新：Amazon Electronics 数据集转换
+
+- 状态：Review
+- 范围：新增 `scripts/import_amazon_electronics.mjs`，将 `data/external/amazon_electronics/archive.zip` 解压后的 `electronics_product.csv` 转换为当前 `Product` Schema。
+- 追加：默认导入 2500 条电子商品，补充手机 508 条、电脑 365 条、数码 1416 条、家电 211 条；`data/mock_products.json` 合并后总量为 3620 条。
+- 追加：转换脚本将 INR 价格换算为本地演示人民币价格，保留商品图片、Amazon 链接、原始评分、评论数、原始价格等来源信息到 `attributes`，并用稳定哈希补齐平台、店铺类型和销量。
+- 隐私与仓库：`data/external/` 和 `data/processed/` 继续被 `.gitignore` 排除；仅提交转换脚本与演示用 `data/mock_products.json`，不提交原始压缩包或中间结果。
+- 验证：`node scripts/import_amazon_electronics.mjs` 通过；`npm run typecheck` 通过；`npm run build` 通过；`npm test` 在沙箱内因 Vitest 子进程 `spawn EPERM` 失败，已在授权的非沙箱执行中通过 6 个测试文件、15 个测试；`Product` Schema 校验 3620 条通过；`git diff --check` 仅有 CRLF 提示。
+- 下一步：选择几张手机/电脑样例图片做本地演示验收，并验证真实视觉 LLM 输出能通过 SearchService 召回新电子商品。
+
 ## 2026-05-26 更新：本地运行时配置与 LLM 双模式
 
 - 状态：Review
@@ -10,6 +20,7 @@
 - 追加：`SearchService` 召回评分引擎已落地，商品搜索、视觉识别、属性修正、自然语言筛选和建议生成均改为走统一检索服务，并返回 `search.strategy/relaxed/relaxedFields` 元信息。
 - 验证：`backend` 已通过 `npm run typecheck`、`npm run build`、Node smoke test；用户本机 `npm test` 已通过；用户本机 `flutter analyze` 已通过。Flutter/Dart 工具链命令禁止由 Codex 直接执行，必须交由用户本机运行。
 - 追加：Flutter 商品列表已接入 `search.strategy/relaxed/relaxedFields`，可展示完整匹配或检索放宽提示。
+- 追加：修复旧本地 `apiFormat` 配置值导致识别请求返回 `Invalid request parameters` 的问题；前端和后端均兼容 `doubao`、`ark`、`volcengine`、`豆包`、`方舟` 等旧值并归一化为 `volcengine-ark`。
 - 下一步：用户本机运行 Flutter 静态分析/本地 Web 演示；继续用真实视觉 LLM 图片验证识别属性与 SearchService 召回效果。
 
 > 本文件是 AI 代理的主要执行入口。每次开发前选择最高优先级的 `Ready` 或 `In Progress` 任务；完成后更新状态、验证结果和下一步。
