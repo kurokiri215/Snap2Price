@@ -1,6 +1,6 @@
 # 项目环境配置总览
 
-> 本文汇总整个项目从本地开发、AI 接入、移动端打包到线上部署所需的环境。优先按“当前阶段必须”配置，其他项可以等进入对应阶段再补。
+> 本文汇总整个项目从本地开发、AI 接入、移动端打包到本地演示所需的环境。当前不再准备线上部署，历史部署选项仅作为后续扩展参考。
 
 ---
 
@@ -283,40 +283,28 @@ git push
 
 ---
 
-## 八、部署环境
+## 八、本地交付环境
 
-上线前需要至少准备：
+最终交付按本地 Demo 准备，需要至少确认：
 
-### 1. Flutter Web 部署账号
+### 1. Flutter Web 本地构建
 
-推荐选项：
-
-- Vercel
-- Cloudflare Pages
-- GitHub Pages
-
-构建命令：
+构建命令由用户本机执行：
 
 ```powershell
 cd flutter_app
 flutter build web --release
 ```
 
-部署目录：
+构建产物目录：
 
 ```text
 flutter_app/build/web
 ```
 
-### 2. 后端部署平台
+### 2. 后端本地运行
 
-推荐选项：
-
-- Railway
-- Render
-- 云服务器 + Docker
-
-部署前必须配置平台环境变量：
+后端默认以本机 Node.js 运行，必要环境变量示例：
 
 ```env
 NODE_ENV=production
@@ -329,13 +317,13 @@ DATABASE_URL=
 REDIS_URL=
 ```
 
-### 3. 域名与 HTTPS
+### 3. 地址与 CORS
 
-如果前后端分开部署，需要：
+当前默认地址：
 
-- 后端 HTTPS URL
-- Flutter App 中配置 `apiBaseUrl`
-- 后端 CORS 允许 Flutter Web 域名
+- 后端：`http://localhost:3000/api/v1`
+- Flutter Web：`flutter run -d chrome`
+- 如端口变化，通过 Flutter `API_BASE_URL` 编译参数覆盖。
 
 ---
 
@@ -400,4 +388,3 @@ node scripts\generate_mock_data.mjs
 - `AI_PROVIDER=mock` 时使用 `MockAIProvider`，不需要密钥。
 - `AI_PROVIDER=volcengine` 但密钥缺失时会降级为 Mock，并在 `GET /api/v1/health` 的 `activeAIProvider` 与 `aiProviderFallbackReason` 中体现。
 - 火山引擎真实签名请求客户端尚未接入；配置真实密钥前不应把生产环境切到 `volcengine`。
-

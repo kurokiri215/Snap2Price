@@ -508,6 +508,98 @@ class _HomePageState extends State<HomePage> {
     };
   }
 
+  Map<String, dynamic> _suggestionSearchParams(SuggestionCardData suggestion) {
+    final params = suggestion.params;
+    final attributes = _recognition?.attributes;
+    final body = <String, dynamic>{'limit': 50};
+
+    void addString(String key) {
+      final value = params[key]?.toString().trim();
+      if (value != null && value.isNotEmpty) {
+        body[key] = value;
+      }
+    }
+
+    addString('category');
+    addString('brand');
+    addString('model');
+    addString('color');
+
+    final keywords = _stringListParam(params, 'keywords');
+    if (keywords.isNotEmpty) {
+      body['keywords'] = keywords;
+    }
+
+    if (body.length == 1 && attributes != null) {
+      body['category'] = attributes.category;
+      if (attributes.keywords.isNotEmpty) {
+        body['keywords'] = attributes.keywords;
+      }
+    }
+
+    if (params['strategy'] == 'similar_style' && attributes != null) {
+      body.putIfAbsent('category', () => attributes.category);
+      body.putIfAbsent(
+        'keywords',
+        () => [
+          attributes.category,
+          if (attributes.color != null) attributes.color!,
+        ],
+      );
+    }
+
+    return body;
+  }
+
+  List<String> _stringListParam(Map<String, dynamic> params, String key) {
+    final value = params[key];
+    if (value is List) {
+      return value
+          .map((item) => item.toString().trim())
+          .where((item) => item.isNotEmpty)
+          .toList();
+    }
+    if (value is String && value.trim().isNotEmpty) {
+      return [value.trim()];
+    }
+    return const [];
+  }
+
+  List<_SuggestionAttributeFilter> _attributeFilters(
+    Map<String, dynamic> params,
+  ) {
+    final rawFilters = params['filters'];
+    if (rawFilters is! List) return const [];
+
+    return rawFilters
+        .whereType<Map>()
+        .map((item) {
+          final field = item['field']?.toString().trim();
+          final value = item['value']?.toString().trim();
+          if (field == null || field.isEmpty || value == null || value.isEmpty) {
+            return null;
+          }
+          return _SuggestionAttributeFilter(field: field, value: value);
+        })
+        .whereType<_SuggestionAttributeFilter>()
+        .toList();
+  }
+
+  bool _matchesSuggestionFilters(
+    Product product, {
+    required List<String> storeTypes,
+    required double? ratingMin,
+    required List<_SuggestionAttributeFilter> filters,
+  }) {
+    final matchesStore =
+        storeTypes.isEmpty || storeTypes.contains(product.storeType);
+    final matchesRating = ratingMin == null || product.rating >= ratingMin;
+    final matchesAttributes = filters.every(
+      (filter) => product.attributeValue(filter.field) == filter.value,
+    );
+    return matchesStore && matchesRating && matchesAttributes;
+  }
+
   Future<void> _applySuggestion(SuggestionCardData suggestion) async {
     if (suggestion.action == 'sort') {
       final sortBy = suggestion.params['sortBy']?.toString() ?? 'comprehensive';
@@ -530,26 +622,39 @@ class _HomePageState extends State<HomePage> {
     }
 
     if (suggestion.action == 'filter') {
+      final storeTypes = [
+        ..._stringListParam(suggestion.params, 'store_types'),
+        ..._stringListParam(suggestion.params, 'storeTypes'),
+      ];
       final storeType =
           suggestion.params['store_type']?.toString() ??
           suggestion.params['storeType']?.toString();
+      if (storeType != null && storeType.isNotEmpty) {
+        storeTypes.add(storeType);
+      }
       final ratingMin = (suggestion.params['ratingMin'] as num?)?.toDouble();
-      if (storeType == null && ratingMin == null) return;
+      final filters = _attributeFilters(suggestion.params);
+      if (storeTypes.isEmpty && ratingMin == null && filters.isEmpty) return;
       setState(() {
         final nextConditions = {...?_conditions};
         _products = _products.where((product) {
-          final matchesStore =
-              storeType == null || product.storeType == storeType;
-          final matchesRating =
-              ratingMin == null || product.rating >= ratingMin;
-          return matchesStore && matchesRating;
+          return _matchesSuggestionFilters(
+            product,
+            storeTypes: storeTypes,
+            ratingMin: ratingMin,
+            filters: filters,
+          );
         }).toList();
         _stats = ProductStats.fromProducts(_products);
-        if (storeType != null) {
-          nextConditions['store_type'] = storeType;
+        if (storeTypes.isNotEmpty) {
+          nextConditions['store_type'] =
+              storeTypes.length == 1 ? storeTypes.first : storeTypes;
         }
         if (ratingMin != null) {
           nextConditions['rating'] = {'min': ratingMin};
+        }
+        for (final filter in filters) {
+          nextConditions[filter.field] = filter.value;
         }
         _conditions = nextConditions;
         _hasSearched = true;
@@ -563,6 +668,29 @@ class _HomePageState extends State<HomePage> {
             ),
           ];
         }
+      });
+      return;
+    }
+
+    if (suggestion.action == 'search') {
+      await _run(() async {
+        final runtime = _runtimeConfig();
+        final result = await _api.searchProducts(
+          _suggestionSearchParams(suggestion),
+          runtime: runtime,
+        );
+        final suggestions = await _api.generateSuggestions(
+          products: result.products,
+          runtime: runtime,
+        );
+        setState(() {
+          _products = result.products;
+          _stats = result.stats;
+          _searchMeta = result.search;
+          _suggestions = suggestions;
+          _conditions = null;
+          _hasSearched = true;
+        });
       });
     }
   }
@@ -1627,7 +1755,10 @@ class _NoResultsState extends StatelessWidget {
 }
 
 class ApiClient {
-  static const String baseUrl = 'http://localhost:3000/api/v1';
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://localhost:3000/api/v1',
+  );
 
   Future<RecognitionData> recognize(
     String image,
@@ -1651,6 +1782,15 @@ class ApiClient {
     }
     final json = await _post('/filter/parse', body);
     return FilterResult.fromJson(json['data'] as Map<String, dynamic>);
+  }
+
+  Future<ProductListResult> searchProducts(
+    Map<String, dynamic> params, {
+    required RuntimeConfigData runtime,
+  }) async {
+    final body = <String, dynamic>{...params, 'runtime': runtime.toJson()};
+    final json = await _post('/product/search', body);
+    return ProductListResult.fromJson(json['data'] as Map<String, dynamic>);
   }
 
   Future<List<SuggestionCardData>> generateSuggestions({
@@ -2150,6 +2290,26 @@ class Product {
   }
 
   Map<String, dynamic> toJson() => raw;
+
+  String? attributeValue(String field) {
+    final value = switch (field) {
+      'category' => raw['category'],
+      'brand' => raw['brand'],
+      'model' => raw['model'],
+      'color' => raw['color'],
+      'size' => raw['size'],
+      _ => null,
+    };
+    final normalized = value?.toString().trim();
+    return normalized == null || normalized.isEmpty ? null : normalized;
+  }
+}
+
+class _SuggestionAttributeFilter {
+  const _SuggestionAttributeFilter({required this.field, required this.value});
+
+  final String field;
+  final String value;
 }
 
 class SuggestionCardData {

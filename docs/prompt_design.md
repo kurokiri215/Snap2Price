@@ -16,6 +16,11 @@
 - 视觉识别 Prompt 不再要求模型估算 `price_range`；价格和比价只来自商品数据源。
 - 后端为了兼容历史 Schema，会在视觉模型未返回价格时补 `price_range: null`。
 
+2026-05-30 追加：
+
+- LLM 建议结果会与后端数据驱动策略去重合并，确保“查看同款低价”“只看官方/旗舰店”“相似风格推荐”“筛选：颜色/品牌/尺码”等 PDF 示例卡片在真实 LLM 模式下仍有可执行兜底。
+- “查看历史价格走势”不进入 Prompt 和策略输出，因为当前商品数据没有历史价格时间序列。
+
 > AI 拍照识物与智能比价购物助手 - Prompt模板设计详解
 
 ---
@@ -306,10 +311,11 @@
 # 卡片类型
 可选的卡片类型：
 - price_compare: 价格对比，查看同款低价
-- official_store: 官方店铺筛选
+- official_store: 官方或旗舰店筛选
 - similar_style: 相似风格推荐
+- attribute_filter: 颜色、品牌或尺码筛选
 - hot_pick: 热销爆款推荐
-- value_pack: 性价比之选
+- high_rating: 高评分筛选
 
 # 输出格式
 ```json
@@ -348,11 +354,11 @@
       "priority": 5
     },
     {
-      "type": "value_pack",
-      "title": "性价比之选",
-      "description": "同价位配置最优选择",
-      "action": "sort",
-      "params": { "sortBy": "综合" },
+      "type": "attribute_filter",
+      "title": "筛选：颜色/品牌/尺码",
+      "description": "推荐先按颜色黑色收窄当前结果",
+      "action": "filter",
+      "params": { "filters": [{ "field": "color", "value": "黑色" }] },
       "priority": 3
     },
     {
@@ -378,10 +384,10 @@
   "cards": [
     {
       "type": "official_store",
-      "title": "只看官方旗舰店",
-      "description": "确保正品保障和售后服务",
+      "title": "只看官方/旗舰店",
+      "description": "优先查看官方或旗舰店商品",
       "action": "filter",
-      "params": { "storeType": "official" },
+      "params": { "store_types": ["official", "flagship"] },
       "priority": 5
     },
     {
@@ -389,7 +395,7 @@
       "title": "相似风格推荐",
       "description": "发现更多类似款式",
       "action": "search",
-      "params": { "style": "休闲" },
+      "params": { "strategy": "similar_style", "category": "鞋服", "keywords": ["鞋服", "休闲"] },
       "priority": 3
     }
   ]
@@ -426,7 +432,7 @@
         "properties": {
           "type": {
             "type": "string",
-            "enum": ["price_compare", "official_store", "similar_style", "hot_pick", "value_pack"]
+            "enum": ["price_compare", "official_store", "similar_style", "attribute_filter", "hot_pick", "high_rating", "platform_compare"]
           },
           "title": { "type": "string", "minLength": 5, "maxLength": 15 },
           "description": { "type": "string", "minLength": 10, "maxLength": 30 },

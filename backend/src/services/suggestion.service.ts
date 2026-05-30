@@ -13,6 +13,10 @@ interface SuggestionStats {
   highRatingCount: number;
   platformCounts: Partial<Record<Platform, number>>;
   hotPick: Product | null;
+  primaryCategory: string | null;
+  primaryBrand: string | null;
+  primaryColor: string | null;
+  primarySize: string | null;
 }
 
 interface SuggestionStrategy {
@@ -52,14 +56,63 @@ const strategies: SuggestionStrategy[] = [
   {
     type: 'official_store',
     create: ({ stats }) => {
-      if (stats.officialCount === 0) return null;
+      const trustedStoreCount = stats.officialCount + stats.flagshipCount;
+      if (trustedStoreCount === 0) return null;
       return {
         type: 'official_store',
-        title: '只看官方店',
-        description: `当前结果中有 ${stats.officialCount} 个官方店商品`,
+        title: '只看官方/旗舰店',
+        description: `当前结果中有 ${trustedStoreCount} 个官方或旗舰店商品`,
         action: 'filter',
-        params: { store_type: 'official' },
+        params: { store_types: ['official', 'flagship'] },
         priority: 4
+      };
+    }
+  },
+  {
+    type: 'attribute_filter',
+    create: ({ products, stats }) => {
+      if (products.length < 4) return null;
+      const filters = [
+        stats.primaryColor ? { field: 'color', value: stats.primaryColor } : null,
+        stats.primaryBrand ? { field: 'brand', value: stats.primaryBrand } : null,
+        stats.primarySize ? { field: 'size', value: stats.primarySize } : null
+      ].filter((filter): filter is { field: string; value: string } => filter !== null);
+      if (filters.length === 0) return null;
+
+      const selectedFilter = filters[0];
+
+      return {
+        type: 'attribute_filter',
+        title: '筛选：颜色/品牌/尺码',
+        description: `推荐先按${localizedFilterLabel(selectedFilter.field, selectedFilter.value)}收窄当前结果`,
+        action: 'filter',
+        params: { filters: [selectedFilter] },
+        priority: 4
+      };
+    }
+  },
+  {
+    type: 'similar_style',
+    create: ({ products, stats }) => {
+      if (products.length < 2 || !stats.primaryCategory) return null;
+      const keywords = [stats.primaryCategory, stats.primaryColor].filter(
+        (value): value is string => Boolean(value)
+      );
+
+      return {
+        type: 'similar_style',
+        title: '相似风格推荐',
+        description: stats.primaryColor
+          ? `查看更多 ${stats.primaryColor}${stats.primaryCategory} 相关商品`
+          : `查看更多 ${stats.primaryCategory} 类相似商品`,
+        action: 'search',
+        params: {
+          strategy: 'similar_style',
+          category: stats.primaryCategory,
+          keywords,
+          limit: 50
+        },
+        priority: 3
       };
     }
   },
@@ -126,20 +179,32 @@ export async function generateSuggestionsWithProvider(
   provider?: AIProvider,
   limit = 5
 ): Promise<SuggestionCard[]> {
+  const strategySuggestions = generateSuggestions(products, limit);
+
   if (provider?.generateSuggestions) {
     try {
       const suggestions = await provider.generateSuggestions(products);
       if (suggestions.length > 0) {
-        return suggestions
+        return dedupeSuggestions([...suggestions, ...strategySuggestions])
           .sort((left, right) => right.priority - left.priority)
           .slice(0, limit);
       }
     } catch {
-      return generateSuggestions(products, limit);
+      return strategySuggestions;
     }
   }
 
-  return generateSuggestions(products, limit);
+  return strategySuggestions;
+}
+
+function dedupeSuggestions(suggestions: SuggestionCard[]): SuggestionCard[] {
+  const seen = new Set<string>();
+  return suggestions.filter((suggestion) => {
+    const key = suggestion.type;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 function buildSuggestionStats(products: Product[]): SuggestionStats {
@@ -152,6 +217,36 @@ function buildSuggestionStats(products: Product[]): SuggestionStats {
       counts[product.platform] = (counts[product.platform] ?? 0) + 1;
       return counts;
     }, {}),
-    hotPick: [...products].sort((left, right) => right.sales - left.sales)[0] ?? null
+    hotPick: [...products].sort((left, right) => right.sales - left.sales)[0] ?? null,
+    primaryCategory: mostCommon(products.map((product) => product.category)),
+    primaryBrand: mostCommon(products.map((product) => product.brand)),
+    primaryColor: mostCommon(products.map((product) => product.color)),
+    primarySize: mostCommon(products.map((product) => product.size))
   };
+}
+
+function mostCommon(values: Array<string | null>): string | null {
+  const counts = values.reduce<Record<string, number>>((result, value) => {
+    const normalized = value?.trim();
+    if (!normalized) return result;
+    result[normalized] = (result[normalized] ?? 0) + 1;
+    return result;
+  }, {});
+
+  return (
+    Object.entries(counts).sort(
+      ([leftValue, leftCount], [rightValue, rightCount]) =>
+        rightCount - leftCount || leftValue.localeCompare(rightValue)
+    )[0]?.[0] ?? null
+  );
+}
+
+function localizedFilterLabel(field: string, value: string): string {
+  const labels: Record<string, string> = {
+    color: '颜色',
+    brand: '品牌',
+    size: '尺码'
+  };
+
+  return `${labels[field] ?? field}${value}`;
 }

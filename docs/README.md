@@ -44,6 +44,14 @@
 | [flutter_setup.md](flutter_setup.md) | Flutter 环境配置 | 环境依赖变化时更新 |
 | [demo_runbook.md](demo_runbook.md) | 本地 Mock 演示启动、验证和构建步骤 | 演示流程或构建方式变化时更新 |
 | [runtime_config.md](runtime_config.md) | 本地运行时配置、Mock/LLM 双模式、结构化输出与回退策略 | AI Provider、前端设置面板、数据源配置变化时更新 |
+| [review_optimization_plan.md](review_optimization_plan.md) | 比赛评审标准映射、交付物清单、答辩准备和 Phase 8 执行顺序 | 面向评审收口、演示材料或提交要求变化时更新 |
+| [demo_cases.md](demo_cases.md) | 最小功能验证用例集、样例图片、演示脚本和失败兜底 | 固定评审演示样例或调整演示路径时更新 |
+| [review_architecture.md](review_architecture.md) | 评审讲解用系统总览图、主链路数据流、筛选链路和扩展点 | 答辩架构讲解或模块边界变化时更新 |
+| [api_examples.md](api_examples.md) | 评审快速理解用 API 请求/响应示例 | 接口字段或演示请求变化时更新 |
+| [openapi.yaml](openapi.yaml) | OpenAPI 3.0 API 规范，便于评审或工具导入 | API 路径、请求或响应结构变化时更新 |
+| [project_roles.md](project_roles.md) | 个人项目分工说明与评审口径 | 团队成员或模块职责变化时更新 |
+| [ai_coding_summary.md](ai_coding_summary.md) | AI Coding 使用方式、上下文管理、约束边界和幻觉纠偏实践 | 总结 AI 辅助开发经验或答辩材料时更新 |
+| [user_action_checklist.md](user_action_checklist.md) | 需要用户本机参与的验证、演示视频和最终提交事项 | 本地演示流程或最终提交要求变化时更新 |
 
 ---
 

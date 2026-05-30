@@ -1,274 +1,148 @@
-# 部署方案
+# 本地交付方案
 
-> AI 拍照识物与智能比价购物助手 - 部署策略
+> 最新决策：不再准备线上 Demo，最终以清晰的本地环境搭建与启动指南、可运行源码、演示视频和验证用例集完成评审交付。
 
 ---
 
-## 一、部署目标
+## 一、交付目标
 
 | 目标 | 说明 |
-|-----|------|
-| Flutter Web | 线上演示，评委可直接访问 |
-| Android APK | 提供安装包下载 |
-| Node.js后端 | API服务运行 |
+|------|------|
+| 本地 Demo | 评委可按文档在本地启动后端和 Flutter Web |
+| 演示视频 | 录制 3-5 分钟产品亮点视频 |
+| 源码与文档 | 提供完整源码、README、架构、API、AI Pipeline 和评审材料 |
+| Android APK | 可选提供已构建 APK，方便移动端体验 |
 
 ---
 
-## 本地演示入口
+## 二、本地运行架构
 
-本地 Mock 演示优先参考 [demo_runbook.md](demo_runbook.md)。
+```text
+Flutter Web / Android
+  -> http://localhost:3000/api/v1
+  -> Node.js Express backend
+  -> data/mock_products.json
+  -> Mock AI 或用户本地填写的 LLM API 配置
+```
 
-当前可演示能力：
+当前默认 API 地址：
 
-- Flutter 图片选择/拍照输入。
-- Mock AI 识别和商品检索。
-- 智能建议卡片点击执行排序或筛选。
-- 自然语言筛选。
-- 跨平台比价统计。
-- 属性修正后重新检索。
+```text
+http://localhost:3000/api/v1
+```
 
-当前限制：
-
-- 火山引擎真实 Provider 尚未完成签名请求客户端。
-- 线上 Web/API 地址尚未配置。
-- Web release 构建已在 2026-05-25 通过，产物路径为 `flutter_app/build/web`。
-- Android APK release 构建已在 2026-05-25 通过，产物路径为 `flutter_app/build/app/outputs/flutter-apk/app-release.apk`。
-- Android 构建已配置国内 Gradle/Maven 镜像，并禁用 Kotlin incremental 以规避 Windows 跨盘缓存问题。
+Flutter Web 已支持 `API_BASE_URL` 编译参数，但本地演示默认不需要设置。
 
 ---
 
-## 二、Flutter Web部署
+## 三、后端启动
 
-### 2.1 构建命令
+```powershell
+cd D:\AI_byte_class\backend
+npm install
+npm run dev
+```
 
-```bash
-cd flutter_app
+健康检查：
+
+```powershell
+Invoke-RestMethod http://localhost:3000/api/v1/health
+```
+
+生产模式本地验证：
+
+```powershell
+cd D:\AI_byte_class\backend
+npm run build
+npm start
+```
+
+`npm start` 启动入口为：
+
+```text
+backend/dist/src/index.js
+```
+
+---
+
+## 四、Flutter Web 本地演示
+
+由用户本机执行：
+
+```powershell
+cd D:\AI_byte_class\flutter_app
+flutter pub get
+flutter run -d chrome
+```
+
+如果需要构建本地 Web 产物：
+
+```powershell
 flutter build web --release
 ```
 
-### 2.2 输出目录
+已验证 Web 产物路径：
 
-```
-flutter_app/build/web/
-├── index.html
-├── main.dart.js
-├── assets/
-└── favicon.png
-```
-
-### 2.3 部署平台
-
-| 平台 | 方案 | 成本 |
-|-----|------|------|
-| **Vercel** | 推荐，一键部署 | 免费 |
-| **Cloudflare Pages** | 备选 | 免费 |
-| **GitHub Pages** | 备选 | 免费 |
-
-### 2.4 Vercel部署步骤
-
-```bash
-# 1. 安装Vercel CLI
-npm i -g vercel
-
-# 2. 登录
-vercel login
-
-# 3. 部署
-cd flutter_app/build/web
-vercel --prod
+```text
+D:\AI_byte_class\flutter_app\build\web
 ```
 
 ---
 
-## 三、Node.js后端部署
+## 五、Android APK
 
-### 3.1 Dockerfile
+由用户本机执行：
 
-```dockerfile
-FROM node:20-alpine
-
-WORKDIR /app
-
-COPY package*.json ./
-RUN npm ci --only=production
-
-COPY prisma ./prisma
-RUN npx prisma generate
-
-COPY dist ./dist
-
-EXPOSE 3000
-
-CMD ["node", "dist/index.js"]
-```
-
-### 3.2 docker-compose.yml
-
-```yaml
-version: '3.8'
-
-services:
-  backend:
-    build: ./backend
-    ports:
-      - "3000:3000"
-    environment:
-      - DATABASE_URL=postgresql://user:pass@postgres:5432/product_ai
-      - REDIS_URL=redis://redis:6379
-      - VOLCENGINE_ACCESS_KEY=${VOLCENGINE_ACCESS_KEY}
-      - VOLCENGINE_SECRET_KEY=${VOLCENGINE_SECRET_KEY}
-    depends_on:
-      - postgres
-      - redis
-
-  postgres:
-    image: postgres:15-alpine
-    environment:
-      POSTGRES_DB: product_ai
-      POSTGRES_USER: user
-      POSTGRES_PASSWORD: pass
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-
-  redis:
-    image: redis:7-alpine
-    volumes:
-      - redis_data:/data
-
-volumes:
-  postgres_data:
-  redis_data:
-```
-
-### 3.3 部署平台
-
-| 平台 | 方案 | 成本 |
-|-----|------|------|
-| **Railway** | 推荐，Docker部署 | 免费额度 |
-| **Render** | 备选 | 免费 |
-| **云服务器** | 生产方案 | 付费 |
-
-### 3.4 Railway部署步骤
-
-```bash
-# 1. 安装Railway CLI
-npm i -g railway
-
-# 2. 登录
-railway login
-
-# 3. 初始化项目
-railway init
-
-# 4. 部署
-railway up
-```
-
----
-
-## 四、Android APK构建
-
-### 4.1 构建命令
-
-```bash
-cd flutter_app
-
-# Debug版本（快速）
-flutter build apk --debug
-
-# Release版本（正式）
+```powershell
+cd D:\AI_byte_class\flutter_app
 flutter build apk --release
 ```
 
-### 4.2 输出位置
+已验证 APK 产物路径：
 
-```
-flutter_app/build/app/outputs/flutter-apk/
-└── app-release.apk
-```
-
-### 4.3 发布方式
-
-| 方式 | 说明 |
-|-----|------|
-| GitHub Release | 提供下载链接 |
-| 云盘分享 | 百度盘/阿里云盘 |
-| 项目文档 | README中提供链接 |
-
----
-
-## 五、环境变量配置
-
-### 5.1 后端 .env
-
-```env
-# 火山引擎
-VOLCENGINE_ACCESS_KEY=your_access_key
-VOLCENGINE_SECRET_KEY=your_secret_key
-
-# 数据库
-DATABASE_URL=postgresql://user:pass@host:5432/product_ai
-
-# Redis
-REDIS_URL=redis://host:6379
-
-# 服务
-PORT=3000
-NODE_ENV=production
-```
-
-### 5.2 Flutter配置
-
-```dart
-// lib/config/env_config.dart
-class EnvConfig {
-  static const String apiBaseUrl = 'https://your-backend-url';
-  static const bool isProduction = true;
-}
+```text
+D:\AI_byte_class\flutter_app\build\app\outputs\flutter-apk\app-release.apk
 ```
 
 ---
 
-## 六、部署检查清单
+## 六、演示材料
 
-### 部署前
+评审提交建议包含：
 
-- [ ] 火山引擎API密钥已配置
-- [ ] 数据库已初始化
-- [ ] 模拟数据已填充
-- [ ] 环境变量已设置
-
-### 部署后
-
-- [ ] Flutter Web可访问
-- [ ] API端点可调用
-- [ ] 摄像头功能可工作
-- [ ] 核心功能可演示
+- 根目录 `README.md`
+- 本地演示手册：`docs/demo_runbook.md`
+- 最小功能验证用例集：`docs/demo_cases.md`
+- 评审优化计划：`docs/review_optimization_plan.md`
+- 架构讲解：`docs/review_architecture.md`
+- API 示例：`docs/api_examples.md`
+- OpenAPI 规范：`docs/openapi.yaml`
+- 项目分工说明：`docs/project_roles.md`
+- AI Coding 总结：`docs/ai_coding_summary.md`
+- 3-5 分钟演示视频
 
 ---
 
-## 七、演示准备
+## 七、本地交付检查清单
 
-### 线上演示
+提交前：
 
-| 演示项 | 链接示例 |
-|-------|---------|
-| Flutter Web | https://your-app.vercel.app |
-| API文档 | https://your-backend.railway.app/api-docs |
+- [ ] 后端 `npm run typecheck` 通过。
+- [ ] 后端 `npm test` 通过。
+- [ ] 后端 `npm run build` 通过。
+- [ ] 用户本机 `flutter analyze` 通过。
+- [ ] 用户本机 `flutter build web --release` 通过。
+- [ ] 如提供 APK，用户本机 `flutter build apk --release` 通过。
+- [ ] 按 `docs/demo_cases.md` 完成一轮端到端手工演示。
+- [ ] 录制 3-5 分钟演示视频。
+- [ ] `.env`、API key、本地客户端配置未提交。
+- [ ] `data/external/`、`data/processed/` 未提交。
 
-### 本地演示
+---
 
-```bash
-# 启动后端
-cd backend && docker-compose up
+## 八、已知限制说明
 
-# 启动前端
-cd flutter_app && flutter run -d chrome
-```
-
-### 演示视频
-
-- 时长：3-5分钟
-- 内容：完整功能演示
-- 格式：MP4
-- 存放：项目docs目录或云盘
+- 当前商品数据为 Mock/公开样例数据集转换结果，不代表真实电商实时价格。
+- 不进行电商爬虫或绕过平台规则的数据采集。
+- 真实 LLM 调用需要用户在客户端本地配置 API key、Base URL 和模型名/EP。
+- 若评委无法配置真实 LLM，可使用 Mock 模式完整验证主链路。

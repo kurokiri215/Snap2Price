@@ -310,10 +310,11 @@ LLM分析
 | type | title示例 | action | params |
 |------|----------|--------|--------|
 | price_compare | "查看同款低价" | sort | { sortBy: "price", order: "asc" } |
-| official_store | "只看官方旗舰店" | filter | { storeType: "official" } |
-| similar_style | "相似风格推荐" | search | { style: "minimalist" } |
+| official_store | "只看官方/旗舰店" | filter | { store_types: ["official", "flagship"] } |
+| similar_style | "相似风格推荐" | search | { strategy: "similar_style", category: "手机", keywords: ["手机"] } |
+| attribute_filter | "筛选：颜色/品牌/尺码" | filter | { filters: [{ field: "color", value: "黑色" }] } |
 | hot_pick | "热销爆款" | sort | { sortBy: "sales", order: "desc" } |
-| value_pack | "性价比之选" | sort | { sortBy: "综合" } |
+| high_rating | "优先看高评分" | filter | { ratingMin: 4.7 } |
 
 ### 4.3 上下文分析逻辑
 
@@ -352,12 +353,16 @@ interface SuggestionStrategy {
 |---|---|---|---|
 | `broaden_search` | 当前商品为空 | `search` | `{}` |
 | `price_compare` | 至少 2 个商品 | `sort` | `{ sortBy: "price", order: "asc" }` |
-| `official_store` | 存在官方店商品 | `filter` | `{ store_type: "official" }` |
+| `official_store` | 存在官方或旗舰店商品 | `filter` | `{ store_types: ["official", "flagship"] }` |
+| `attribute_filter` | 当前结果存在可筛选的颜色、品牌或尺码 | `filter` | `{ filters: [{ field: "color", value: "黑色" }] }` |
+| `similar_style` | 当前结果存在稳定类目 | `search` | `{ strategy: "similar_style", category: "手机", keywords: ["手机", "黑色"] }` |
 | `hot_pick` | 存在销量数据 | `sort` | `{ sortBy: "sales", order: "desc" }` |
 | `high_rating` | 存在 4.7 分以上商品 | `filter` | `{ ratingMin: 4.7 }` |
 | `platform_compare` | 覆盖至少 2 个平台 | `sort` | `{ sortBy: "price", order: "asc", groupBy: "platform" }` |
 
-策略输出统一按 `priority` 降序排序，并限制返回数量。后续接入 LLM 时，推荐采用“规则策略先生成候选，LLM 负责补充表达和少量个性化排序”的方式，避免把可验证业务逻辑完全交给模型。
+策略输出统一按 `priority` 降序排序，并限制返回数量。LLM 模式下会把模型生成结果与规则策略去重合并，确保低价、官方/旗舰店、相似风格和属性筛选等可执行建议不会因为模型少返回字段而丢失。
+
+PDF 示例中的“查看历史价格走势”当前不实现，因为本地 mock 数据没有历史价格时间序列；系统只使用当前价格和原价字段做静态比价，不编造历史走势。
 
 ---
 

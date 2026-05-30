@@ -382,10 +382,33 @@
       },
       {
         "type": "official_store",
-        "title": "只看官方旗舰店",
-        "description": "确保正品保障",
+        "title": "只看官方/旗舰店",
+        "description": "当前结果中有 12 个官方或旗舰店商品",
         "action": "filter",
-        "params": { "storeType": "official" },
+        "params": { "store_types": ["official", "flagship"] },
+        "priority": 4
+      },
+      {
+        "type": "similar_style",
+        "title": "相似风格推荐",
+        "description": "查看更多 黑色手机 相关商品",
+        "action": "search",
+        "params": {
+          "strategy": "similar_style",
+          "category": "手机",
+          "keywords": ["手机", "黑色"],
+          "limit": 50
+        },
+        "priority": 3
+      },
+      {
+        "type": "attribute_filter",
+        "title": "筛选：颜色/品牌/尺码",
+        "description": "推荐先按颜色黑色收窄当前结果",
+        "action": "filter",
+        "params": {
+          "filters": [{ "field": "color", "value": "黑色" }]
+        },
         "priority": 4
       }
     ]

@@ -1,0 +1,647 @@
+openapi: 3.0.3
+info:
+  title: AI Shopping Assistant API
+  version: 0.1.0
+  description: >
+    API for the AI photo recognition and intelligent price comparison shopping assistant.
+    The current demo uses a mock product data source and supports both Mock and LLM runtime modes.
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Local backend
+tags:
+  - name: Health
+  - name: Config
+  - name: Product
+  - name: Filter
+  - name: Suggestion
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Health check
+      responses:
+        "200":
+          description: Backend status and runtime capabilities
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /config/options:
+    get:
+      tags: [Config]
+      summary: Runtime configuration options
+      responses:
+        "200":
+          description: Available data sources and AI modes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfigOptionsResponse"
+  /product/recognize:
+    post:
+      tags: [Product]
+      summary: Recognize product attributes from an image and return matched products
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecognizeRequest"
+      responses:
+        "200":
+          description: Recognition result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductListResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /product/search:
+    post:
+      tags: [Product]
+      summary: Search products by keywords and structured conditions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SearchRequest"
+      responses:
+        "200":
+          description: Product search result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductListResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /product/sort:
+    post:
+      tags: [Product]
+      summary: Sort a product list or search result
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SortProductsRequest"
+      responses:
+        "200":
+          description: Sorted products
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductListResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /product/correct:
+    post:
+      tags: [Product]
+      summary: Correct a recognized attribute and refresh matched products
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CorrectProductRequest"
+      responses:
+        "200":
+          description: Corrected attributes and refreshed products
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductListResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /filter/parse:
+    post:
+      tags: [Filter]
+      summary: Parse natural language filter conditions and return filtered products
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParseFilterRequest"
+      responses:
+        "200":
+          description: Parsed filter result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FilterResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /suggestion/generate:
+    post:
+      tags: [Suggestion]
+      summary: Generate actionable suggestion cards from current products
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuggestionRequest"
+      responses:
+        "200":
+          description: Suggestion cards
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuggestionResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+components:
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+  schemas:
+    ApiSuccess:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+        data:
+          type: object
+    ErrorResponse:
+      type: object
+      required: [success, error]
+      properties:
+        success:
+          type: boolean
+          enum: [false]
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+    RuntimeConfig:
+      type: object
+      properties:
+        dataSource:
+          type: string
+          enum: [mock]
+          default: mock
+        vision:
+          $ref: "#/components/schemas/AIRuntimeConfig"
+        text:
+          $ref: "#/components/schemas/AIRuntimeConfig"
+    AIRuntimeConfig:
+      type: object
+      properties:
+        mode:
+          type: string
+          enum: [mock, llm]
+          default: mock
+        apiFormat:
+          type: string
+          enum: [openai-compatible, volcengine-ark, ollama]
+          default: openai-compatible
+        baseUrl:
+          type: string
+          example: https://ark.cn-beijing.volces.com/api/v3
+        apiKey:
+          type: string
+          writeOnly: true
+        model:
+          type: string
+          description: Model name or Volcengine Ark endpoint id
+    ProductAttributes:
+      type: object
+      required: [category, brand, model, color, size, price_range, keywords, confidence]
+      properties:
+        category:
+          type: string
+          example: 手机
+        brand:
+          type: string
+          nullable: true
+          example: Apple
+        model:
+          type: string
+          nullable: true
+          example: iPhone 15
+        color:
+          type: string
+          nullable: true
+          example: 黑色
+        size:
+          type: string
+          nullable: true
+        price_range:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/PriceRange"
+        keywords:
+          type: array
+          items:
+            type: string
+          example: [智能手机, iPhone]
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+    PriceRange:
+      type: object
+      required: [min, max]
+      properties:
+        min:
+          type: number
+          minimum: 0
+        max:
+          type: number
+          minimum: 0
+    Product:
+      type: object
+      required:
+        - id
+        - platform
+        - title
+        - category
+        - brand
+        - model
+        - price
+        - original_price
+        - color
+        - size
+        - image_url
+        - sales
+        - rating
+        - review_count
+        - store
+        - tags
+        - attributes
+      properties:
+        id:
+          type: string
+          format: uuid
+        platform:
+          type: string
+          enum: [taobao, jd, pdd]
+        title:
+          type: string
+        category:
+          type: string
+        brand:
+          type: string
+          nullable: true
+        model:
+          type: string
+          nullable: true
+        price:
+          type: number
+          minimum: 0
+        original_price:
+          type: number
+          nullable: true
+          minimum: 0
+        color:
+          type: string
+          nullable: true
+        size:
+          type: string
+          nullable: true
+        image_url:
+          type: string
+        sales:
+          type: integer
+          minimum: 0
+        rating:
+          type: number
+          minimum: 0
+          maximum: 5
+        review_count:
+          type: integer
+          minimum: 0
+        store:
+          $ref: "#/components/schemas/Store"
+        tags:
+          type: array
+          items:
+            type: string
+        attributes:
+          type: object
+          additionalProperties:
+            type: string
+    Store:
+      type: object
+      required: [name, type, rating]
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [official, flagship, regular]
+        rating:
+          type: number
+          minimum: 0
+          maximum: 5
+    ProductStats:
+      type: object
+      properties:
+        totalCount:
+          type: integer
+        lowestPrice:
+          type: number
+        averagePrice:
+          type: number
+        platformCount:
+          type: object
+          additionalProperties:
+            type: integer
+        platformStats:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              count:
+                type: integer
+              lowestPrice:
+                type: number
+              averagePrice:
+                type: number
+    SearchMeta:
+      type: object
+      properties:
+        strategy:
+          type: string
+          example: full-query
+        relaxed:
+          type: boolean
+        relaxedFields:
+          type: array
+          items:
+            type: string
+    AIMeta:
+      type: object
+      properties:
+        requestedMode:
+          type: string
+          enum: [mock, llm]
+        activeProvider:
+          type: string
+        usedFallback:
+          type: boolean
+        fallbackReason:
+          type: string
+          nullable: true
+    RecognizeRequest:
+      type: object
+      required: [image]
+      properties:
+        image:
+          type: string
+          description: Base64 image string or data URL
+        sessionId:
+          type: string
+          format: uuid
+        runtime:
+          $ref: "#/components/schemas/RuntimeConfig"
+    SearchRequest:
+      type: object
+      properties:
+        keywords:
+          type: array
+          items:
+            type: string
+        category:
+          type: string
+        brand:
+          type: string
+        model:
+          type: string
+        color:
+          type: string
+        priceMin:
+          type: number
+          minimum: 0
+        priceMax:
+          type: number
+          minimum: 0
+        ratingMin:
+          type: number
+          minimum: 0
+          maximum: 5
+        salesMin:
+          type: integer
+          minimum: 0
+        storeType:
+          type: string
+          enum: [official, flagship, regular]
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+        runtime:
+          $ref: "#/components/schemas/RuntimeConfig"
+    SortProductsRequest:
+      type: object
+      properties:
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        category:
+          type: string
+        brand:
+          type: string
+        color:
+          type: string
+        sortBy:
+          type: string
+          enum: [comprehensive, price, sales, rating]
+          default: comprehensive
+        order:
+          type: string
+          enum: [asc, desc]
+          default: desc
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+        runtime:
+          $ref: "#/components/schemas/RuntimeConfig"
+    CorrectProductRequest:
+      type: object
+      required: [attributes, attribute, value]
+      properties:
+        sessionId:
+          type: string
+          format: uuid
+        attributes:
+          $ref: "#/components/schemas/ProductAttributes"
+        attribute:
+          type: string
+          enum: [category, brand, model, color, size]
+        value:
+          type: string
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+        runtime:
+          $ref: "#/components/schemas/RuntimeConfig"
+    ParseFilterRequest:
+      type: object
+      required: [query]
+      properties:
+        sessionId:
+          type: string
+          format: uuid
+        query:
+          type: string
+          example: 3000 元以内，评分 4.5 以上，只看官方店
+        base:
+          $ref: "#/components/schemas/SearchRequest"
+        runtime:
+          $ref: "#/components/schemas/RuntimeConfig"
+    SuggestionRequest:
+      allOf:
+        - $ref: "#/components/schemas/SearchRequest"
+        - type: object
+          properties:
+            products:
+              type: array
+              items:
+                $ref: "#/components/schemas/Product"
+            limit:
+              type: integer
+              minimum: 1
+              maximum: 100
+    ProductListData:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        attributes:
+          $ref: "#/components/schemas/ProductAttributes"
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        stats:
+          $ref: "#/components/schemas/ProductStats"
+        ai:
+          $ref: "#/components/schemas/AIMeta"
+        search:
+          $ref: "#/components/schemas/SearchMeta"
+    ProductListResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+        data:
+          $ref: "#/components/schemas/ProductListData"
+    FilterResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+        data:
+          type: object
+          properties:
+            conditions:
+              type: object
+            products:
+              type: array
+              items:
+                $ref: "#/components/schemas/Product"
+            stats:
+              $ref: "#/components/schemas/ProductStats"
+            ai:
+              $ref: "#/components/schemas/AIMeta"
+            search:
+              $ref: "#/components/schemas/SearchMeta"
+    SuggestionCard:
+      type: object
+      required: [type, title, description, action, params, priority]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        action:
+          type: string
+          enum: [sort, filter, search]
+        params:
+          type: object
+        priority:
+          type: integer
+          minimum: 1
+          maximum: 5
+    SuggestionResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+        data:
+          type: object
+          properties:
+            suggestions:
+              type: array
+              items:
+                $ref: "#/components/schemas/SuggestionCard"
+            ai:
+              $ref: "#/components/schemas/AIMeta"
+    HealthResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+        data:
+          type: object
+          properties:
+            status:
+              type: string
+            service:
+              type: string
+            environment:
+              type: string
+            aiProvider:
+              type: string
+            activeAIProvider:
+              type: string
+            aiProviderFallbackReason:
+              type: string
+              nullable: true
+            runtimeConfig:
+              type: object
+    ConfigOptionsResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+        data:
+          type: object
+          properties:
+            dataSources:
+              type: array
+              items:
+                type: object
+            aiModes:
+              type: array
+              items:
+                type: object
+            capabilities:
+              type: object

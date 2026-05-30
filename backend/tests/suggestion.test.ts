@@ -18,8 +18,25 @@ describe('POST /api/v1/suggestion/generate', () => {
       priority: 5
     });
     expect(response.body.data.suggestions.map((item: { type: string }) => item.type)).toEqual(
-      expect.arrayContaining(['price_compare', 'official_store', 'hot_pick'])
+      expect.arrayContaining([
+        'price_compare',
+        'official_store',
+        'attribute_filter',
+        'similar_style',
+        'hot_pick'
+      ])
     );
+
+    const officialStore = response.body.data.suggestions.find(
+      (item: { type: string }) => item.type === 'official_store'
+    );
+    expect(officialStore.params.store_types).toEqual(['official', 'flagship']);
+
+    const similarStyle = response.body.data.suggestions.find(
+      (item: { type: string }) => item.type === 'similar_style'
+    );
+    expect(similarStyle.action).toBe('search');
+    expect(similarStyle.params.category).toBe('手机');
   });
 
   it('uses provided products when generating suggestion cards', async () => {

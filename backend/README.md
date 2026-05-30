@@ -10,7 +10,10 @@ npm run dev
 npm run typecheck
 npm test
 npm run build
+npm start
 ```
+
+`npm start` runs the compiled production entry at `dist/src/index.js`.
 
 ## Health Check
 
@@ -29,3 +32,22 @@ Expected response:
 }
 ```
 
+## Deployment
+
+The backend can run without PostgreSQL or Redis for the current demo because it reads `../data/mock_products.json`.
+
+Minimal production environment:
+
+```env
+NODE_ENV=production
+PORT=3000
+API_PREFIX=/api/v1
+AI_PROVIDER=mock
+```
+
+Docker builds from the repository root:
+
+```bash
+docker build -f backend/Dockerfile -t ai-shopping-backend .
+docker run -p 3000:3000 ai-shopping-backend
+```
