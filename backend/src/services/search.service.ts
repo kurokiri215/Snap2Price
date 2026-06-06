@@ -77,7 +77,7 @@ export async function searchProductsWithScoring(
   options: ProductSearchOptions = {}
 ): Promise<ProductSearchResult> {
   const limit = params.limit ?? 50;
-  const candidates = await dataSource.search({ limit: 5000 });
+  const candidates = await dataSource.search(buildCandidateParams(params));
   const hardParams = options.softAttributes ? stripAttributeFilters(params) : params;
   const hardFiltered = applyHardFilters(candidates, hardParams);
   const scored = scoreProducts(hardFiltered, params);
@@ -99,6 +99,18 @@ export async function searchProductsWithScoring(
   }
 
   return buildResult(scored, limit, 'full-query', false, []);
+}
+
+function buildCandidateParams(params: SearchParams): SearchParams {
+  return {
+    keywords: params.keywords,
+    priceMin: params.priceMin,
+    priceMax: params.priceMax,
+    ratingMin: params.ratingMin,
+    salesMin: params.salesMin,
+    storeType: params.storeType,
+    limit: 5000
+  };
 }
 
 function buildResult(

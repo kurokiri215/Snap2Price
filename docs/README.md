@@ -45,6 +45,7 @@
 | [demo_runbook.md](demo_runbook.md) | 本地 Mock 演示启动、验证和构建步骤 | 演示流程或构建方式变化时更新 |
 | [runtime_config.md](runtime_config.md) | 本地运行时配置、Mock/LLM 双模式、结构化输出与回退策略 | AI Provider、前端设置面板、数据源配置变化时更新 |
 | [review_optimization_plan.md](review_optimization_plan.md) | 比赛评审标准映射、交付物清单、答辩准备和 Phase 8 执行顺序 | 面向评审收口、演示材料或提交要求变化时更新 |
+| [project_review_guide.md](project_review_guide.md) | 项目快速上手、核心与拓展边界、模块划分、架构、AI 编排、Prompt 和评审问答 | 首次接手项目、答辩准备或整体设计变化时更新 |
 | [demo_cases.md](demo_cases.md) | 最小功能验证用例集、样例图片、演示脚本和失败兜底 | 固定评审演示样例或调整演示路径时更新 |
 | [review_architecture.md](review_architecture.md) | 评审讲解用系统总览图、主链路数据流、筛选链路和扩展点 | 答辩架构讲解或模块边界变化时更新 |
 | [api_examples.md](api_examples.md) | 评审快速理解用 API 请求/响应示例 | 接口字段或演示请求变化时更新 |
@@ -57,19 +58,26 @@
 
 ## 当前开发目标
 
-先完成可演示的 P0 闭环：
+当前项目同时保留两种演示路径：
+
+| 路径 | 配置 | 说明 |
+|------|------|------|
+| 快速本地 Demo | `DATA_SOURCE=mock`、`REQUEST_GUARD_STORE=memory` | 无需 Redis/PostgreSQL，适合评委快速试用 |
+| 生产级本机演示 | `DATA_SOURCE=postgres`、`REQUEST_GUARD_STORE=redis` | 展示 PostgreSQL 商品数据源和 Redis 分布式请求保护 |
+
+核心 P0/P1 闭环：
 
 ```text
 Flutter 拍照/上传图片
   -> Node.js 接收图片
   -> 云端 AI 或 Mock AI 识别商品属性
-  -> Mock 商品数据检索
+  -> Mock 或 PostgreSQL 商品数据检索
   -> 商品列表展示
   -> 智能建议卡片
   -> 自然语言筛选
 ```
 
-首个可交付版本允许使用 Mock AI 和 Mock 数据，但代码必须保留火山引擎云端 AI 接口，不得实现端侧 AI，不得编写电商爬虫，不得硬编码密钥。
+可交付版本允许使用 Mock AI 和 Mock 数据快速演示；生产级演示可开启 Redis 和 PostgreSQL。代码必须保留火山引擎云端 AI 接口，不得实现端侧 AI，不得编写电商爬虫，不得硬编码密钥。
 
 ---
 

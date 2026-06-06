@@ -11,11 +11,43 @@
 | 当前阶段 | Phase 8：面向评审优化与本地 Demo 交付 |
 | 当前目标 | 围绕评审标准完成演示用例、本地交付说明、AI 可解释性、隐私合规和答辩材料 |
 | P0/P1 闭环 | 图片输入 -> 后端识别 -> 商品检索 -> 商品列表 -> 建议卡片 -> 自然语言筛选 -> 比价统计 -> 属性修正 |
-| 最新更新 | 2026-05-30 |
+| 最新更新 | 2026-06-06 |
 
 ---
 
 ## 近期更新
+
+### 2026-06-06：PostgreSQL 商品数据源接入
+
+- 状态：Review
+- 范围：新增 `pg` 驱动、`PostgresDataSource`、`DATA_SOURCE=mock|postgres` 配置、请求级 `runtime.dataSource=mock|postgres` 切换，以及 Mock 商品导入 PostgreSQL 脚本。
+- 追加：`npm run db:import:mock` 已将 `data/mock_products.json` 中 3620 条商品导入 PostgreSQL。
+- 追加：默认仍为 `DATA_SOURCE=mock`，评委无需 Redis/PostgreSQL 也能快速试用；配置 PostgreSQL 后可切换到 `postgres` 数据源展示生产级能力。
+- 验证：后端 `npm run typecheck` 通过；`npm run build` 通过；`npm test` 在授权非沙箱环境通过 8 个测试文件、22 个测试；API 级 `runtime.dataSource=postgres` 查询返回 200。
+
+### 2026-06-05：生产级数据管理与分布式高并发能力专项
+
+- 状态：Done
+- 范围：在 `codex/prod-data-concurrency` 分支中开发，新增 Redis 分布式请求保护、索引化商品目录和 PostgreSQL 建表索引脚本。
+- 追加：`REQUEST_GUARD_STORE=redis` 时，多个 Node.js 实例通过 Redis 共享限流和并发计数；默认 `memory` 模式继续支持本地 Demo。
+- 追加：`ProductCatalog` 为 Mock 商品建立类目、品牌、颜色、店铺类型和 id 索引，减少结构化筛选的全量扫描。
+- 追加：新增 `backend/sql/001_product_schema.sql`，包含商品表、识别会话表、组合索引、JSONB 索引和 `pg_trgm` 模糊搜索索引。
+- 验证：后端 `npm run typecheck` 通过；`npm run build` 通过；`npm test` 在授权非沙箱环境通过 8 个测试文件、22 个测试。
+
+### 2026-06-05：补齐数据管理与高并发请求保护
+
+- 状态：Done
+- 范围：新增 Express 进程内速率限制和并发闸门，识别接口与普通业务接口使用不同限额；补充 `.env.example` 配置项。
+- 追加：更新 `architecture.md`、`data_design.md`、`api_design.md`、`deployment.md` 和 `acceptance_checklist.md`，明确本地 Demo 与生产演进两级策略。
+- 验证：后端 `npm run typecheck` 通过；`npm test` 在授权非沙箱环境通过 7 个测试文件、19 个测试；`npm run build` 通过。
+- 下一步：如后续恢复线上部署，将进程内限流替换为 Redis/API Gateway 级共享限流，并把商品数据迁移到 PostgreSQL 或搜索服务。
+
+### 2026-06-02：新增项目快速上手与评审技术指南
+
+- 状态：Done
+- 范围：新增 `docs/project_review_guide.md`，用于快速理解项目真实实现、模块划分、工程架构、AI 调度编排、Prompt 设计、隐私边界、当前限制和评审回答口径。
+- 说明：明确将属性修正归入课题核心要求；真正的体验延伸包括检索放宽与解释、视觉/文本模型分离配置、AI 自动回退、本地配置持久化和可复现数据导入。
+- 下一步：用户按指南准备答辩口径，并完成本机 Flutter 回归与演示视频录制。
 
 ### 2026-05-30：最终交付改为本地 Demo
 
@@ -82,6 +114,9 @@
 | P6-002 | P1 | Done | 属性修正流程 | `functional_requirements.md`, `api_design.md` | 修正属性后重新检索商品并刷新建议与统计 |
 | P6-005 | P1 | Review | SearchService 召回评分检索引擎 | `data_design.md`, `ai_pipeline.md` | 多字段召回、字段权重评分、硬过滤、匹配原因和逐级放宽策略已实现 |
 | P7-001 | P1 | Done | Web/APK/后端交付文档 | `deployment.md`, `demo_runbook.md` | 最终改为本地演示交付；线上部署地址不再需要 |
+| P7-002 | P1 | Done | 数据管理与并发保护专项 | `architecture.md`, `data_design.md`, `api_design.md`, `deployment.md` | 已实现进程内速率限制、并发闸门、请求体限制配置说明，并记录数据库/Redis/搜索服务演进方案 |
+| P9-001 | P1 | Done | 生产级数据管理与分布式高并发能力 | `architecture.md`, `data_design.md`, `api_design.md`, `deployment.md` | Redis 分布式限流/并发保护、索引化商品目录和 PostgreSQL schema 已接入；后端 typecheck/build/test 通过 |
+| P9-002 | P1 | Review | PostgreSQL 商品数据源接入 | `data_design.md`, `api_design.md`, `deployment.md` | 已实现 `PostgresDataSource`、Mock 数据导入脚本、环境默认和请求级数据源切换；已验证 PostgreSQL API 查询 |
 | P8-001 | P1 | In Progress | 面向评审标准的最终优化 | `review_optimization_plan.md`, `development_plan.md`, `acceptance_checklist.md`, `demo_runbook.md` | 已建立评审映射、演示样例、个人分工、AI Coding 总结、架构/数据流图、API 示例和 OpenAPI；待本地 Demo 最终回归与演示视频记录 |
 
 ---
@@ -100,6 +135,8 @@
 
 | 日期 | 任务 | 验证 | 说明 |
 |------|------|------|------|
+| 2026-06-06 | PostgreSQL 商品数据源接入 | 后端 typecheck/test/build 通过；PostgreSQL API 查询通过 | 新增 `pg`、`PostgresDataSource`、`db:import:mock` 和数据源切换 |
+| 2026-06-05 | 数据管理与并发保护专项 | 后端 typecheck/test/build 通过 | 新增速率限制、并发闸门、配置项和生产演进文档 |
 | 2026-05-30 | 最终交付改为本地 Demo | 文档检查 | 清理线上部署路线，更新待办清单、交付方案、演示手册和评审口径 |
 | 2026-05-29 | Phase 8 评审材料收口 | 后端 typecheck/build/test 通过；production health smoke test 通过 | 新增 README、演示用例、OpenAPI、架构讲解、项目分工和 AI Coding 总结 |
 | 2026-05-28 | Amazon Electronics 数据集导入 | 后端 typecheck/build/test 通过；Product Schema 校验 3620 条通过 | 扩充手机、电脑、数码、家电演示商品 |

@@ -146,3 +146,32 @@ D:\AI_byte_class\flutter_app\build\app\outputs\flutter-apk\app-release.apk
 - 不进行电商爬虫或绕过平台规则的数据采集。
 - 真实 LLM 调用需要用户在客户端本地配置 API key、Base URL 和模型名/EP。
 - 若评委无法配置真实 LLM，可使用 Mock 模式完整验证主链路。
+
+---
+
+## 九、性能与并发说明
+
+本地 Demo 默认运行单进程 Node.js 后端，已提供基础请求保护：
+
+- 图片识别接口默认 10 次/分钟/IP。
+- 普通业务接口默认 30 次/分钟/IP/路径。
+- 最大并发请求默认 64。
+- 请求体限制为 8MB，避免超大图片 base64 直接压垮服务。
+
+默认 `REQUEST_GUARD_STORE=memory`，适合本地评审演示和轻量压测。若未来恢复线上部署或接入真实用户，可以配置：
+
+```env
+REQUEST_GUARD_STORE=redis
+REDIS_URL=redis://localhost:6379
+REQUEST_GUARD_REDIS_PREFIX=ai-byte-class
+```
+
+此时多个后端实例会通过 Redis 共享速率限制和并发计数，避免每个进程各自计数导致总流量超过预期。
+
+商品生产库建表脚本位于：
+
+```text
+backend/sql/001_product_schema.sql
+```
+
+该脚本包含 `products`、`recognition_sessions`、组合索引、JSONB 索引和 `pg_trgm` 模糊搜索索引。当前后端默认仍读取 `data/mock_products.json`；如需切换 PostgreSQL，先运行 `npm run db:import:mock` 导入演示商品，再设置 `DATA_SOURCE=postgres` 或在请求体中传入 `runtime.dataSource=postgres`。

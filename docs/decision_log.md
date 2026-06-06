@@ -1,5 +1,59 @@
 # 决策记录
 
+## 2026-06-06：PostgreSQL DataSource 作为可选生产数据源接入
+
+**状态**：Accepted
+
+**背景**：Redis 分布式请求保护和 PostgreSQL schema 已经完成，但商品查询仍默认走索引化 Mock 数据源。用户已完成 Redis/PostgreSQL 本地环境配置，并要求继续下一步开发，因此需要让后端真正具备 PostgreSQL 商品查询能力，同时不影响评委快速本地试用。
+
+**决策**：
+- 引入 `pg` 作为 PostgreSQL 驱动，并新增 `PostgresDataSource` 实现既有 `DataSource` 接口。
+- 新增 `DATA_SOURCE=mock|postgres` 环境变量；默认仍为 `mock`。
+- 请求体 `runtime.dataSource` 扩展为 `mock|postgres`，允许单次请求切换数据源。
+- 新增 `backend/scripts/import_mock_products_to_postgres.mjs` 和 `npm run db:import:mock`，将 `data/mock_products.json` upsert 到 PostgreSQL `products` 表，并生成 `searchable_text`。
+- `GET /api/v1/config/options` 和 `/health` 会在配置 `DATABASE_URL` 时暴露 PostgreSQL 可用性。
+
+**影响**：
+- 评委设备无需 Redis/PostgreSQL，默认 Mock 路径仍完整可用。
+- 开发/答辩机器可切换到 PostgreSQL 展示生产级数据管理能力。
+- 当前 PostgreSQL DataSource 已支持结构化筛选、价格/评分/销量过滤和 trigram 关键词召回；后续可继续把更多 SearchService 召回策略下推到 SQL 层。
+
+## 2026-06-05：生产级能力先落地 Redis 分布式保护与索引化数据目录
+
+**状态**：Accepted
+
+**背景**：用户明确要求生产级数据管理和分布式高并发能力，并希望在专门分支中开发。上一轮只完成了单进程本地保护和生产路线说明，还不足以支撑多实例共享限流，也没有把本地数据查询从全量线性过滤推进到更高效的数据结构。
+
+**决策**：
+- 新建 `codex/prod-data-concurrency` 分支承载生产级专项开发。
+- 请求保护中间件拆分为 `RateLimitStore` 与 `ConcurrencyStore`，默认使用内存实现；配置 `REQUEST_GUARD_STORE=redis` 后使用 Redis 共享速率限制和并发计数。
+- 为避免新增网络依赖，Redis 访问先使用 Node.js 内置 TCP 实现最小 RESP 客户端；当前支持 `redis://`、AUTH、SELECT、INCR、PEXPIRE、PTTL、DECR 和 DEL。
+- `MockDataSource` 改为启动时构建 `ProductCatalog`，对 id、类目、品牌、颜色和店铺类型建立索引，再进行价格、评分、销量、型号和关键词过滤。
+- 新增 `backend/sql/001_product_schema.sql`，提供 PostgreSQL 商品表、识别会话表、组合索引、JSONB 索引和 `pg_trgm` 模糊搜索索引。
+
+**影响**：
+- 多个 Node.js 后端实例可以通过同一个 Redis 共享限流和并发闸门，避免单实例计数失真。
+- 当前 Mock 数据查询更接近生产数据访问模式，结构化条件先索引收窄候选集合。
+- PostgreSQL 实际查询 DataSource 尚未接入，因为当前仓库未安装 `pg` 或 Prisma Client 运行时依赖；下一步需要引入数据库驱动后将 `DataSource` 适配到 SQL 查询。
+
+## 2026-06-05：为本地 Demo 补齐数据管理和并发保护边界
+
+**状态**：Accepted
+
+**背景**：当前商品数据量和请求量都不高，但真实业务链路包含图片识别、商品检索、LLM 调用、比价统计和建议生成。即使数据量较小，也需要体现后端对高成本请求、热点访问和突发并发的处理能力，避免架构只适合单人演示。
+
+**决策**：
+- 在 Express 层新增进程内请求保护中间件，默认对 `/product/recognize` 使用 10 次/分钟/IP 的更严格限流，对其他业务 API 使用 30 次/分钟/IP/路径限流。
+- 新增进程内最大并发请求闸门，默认 `MAX_CONCURRENT_REQUESTS=64`，超限返回 `SERVICE_BUSY`。
+- `/health` 与 `/config/options` 不参与限流，保证本地健康检查和配置发现稳定。
+- 所有限流和并发阈值通过环境变量配置，并在 `.env.example` 与 API 文档中记录。
+- 明确当前方案适用于单进程本地 Demo；生产多实例时应迁移到 Redis/API Gateway 共享限流，并将商品数据迁移到 PostgreSQL、全文检索或搜索服务。
+
+**影响**：
+- 后端新增 `backend/src/middleware/requestGuards.ts` 与对应测试，API 超限返回统一错误格式。
+- 数据管理文档补充本地内存数据源、SearchService 统一检索、请求 `limit` 限制、数据库索引、缓存和搜索服务演进方案。
+- 评审答辩可说明：当前项目在小数据量下仍保留了流量治理入口和生产化扩展路线。
+
 ## 2026-05-30：PDF 示例建议卡片补齐与历史价格走势暂不实现
 
 **状态**：Accepted

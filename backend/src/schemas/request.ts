@@ -27,7 +27,7 @@ export const aiRuntimeSchema = z.object({
 
 export const runtimeConfigSchema = z
   .object({
-    dataSource: z.enum(['mock']).default('mock'),
+    dataSource: z.enum(['mock', 'postgres']).default('mock'),
     vision: aiRuntimeSchema.optional(),
     text: aiRuntimeSchema.optional()
   })

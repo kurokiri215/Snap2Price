@@ -605,3 +605,50 @@ async function cacheRecognition(imageHash: string, attributes: ProductAttributes
   await redis.set(`recognition:${imageHash}`, JSON.stringify(attributes), 3600);
 }
 ```
+
+---
+
+## 八、高效数据管理策略
+
+### 8.1 当前本地 Demo 策略
+
+- Mock 商品数据在服务启动后由 `MockDataSource` 读取，并交给 `ProductCatalog` 建立索引化目录，避免每次请求重复解析 JSON 或从全量数据做纯线性过滤。
+- `ProductCatalog` 维护 `id`、类目、品牌、颜色和店铺类型索引；结构化条件先通过索引收窄候选集，再执行价格、评分、销量、型号和关键词匹配。
+- `SearchService` 是检索统一入口，负责把视觉识别和自然语言筛选转换为召回、评分、硬过滤和排序，不让控制器直接遍历商品数据。
+- 请求参数中的 `limit` 经 Zod 校验并限制最大 100，默认 50，避免单次请求返回过大列表。
+- 商品识别、属性修正、自然语言筛选和建议生成共用同一套检索服务，避免多处维护过滤逻辑。
+
+### 8.2 生产化演进策略
+
+| 能力 | 方案 |
+|-----|------|
+| 商品主数据 | 已提供 `backend/sql/001_product_schema.sql`，包含 `products` 和 `recognition_sessions` 表 |
+| 常用查询 | SQL 脚本已建立 `category + brand`、`price`、`rating`、`sales`、`platform`、`store_type` 等索引，匹配当前筛选条件 |
+| 模糊搜索 | SQL 脚本启用 `pg_trgm`，并为 `searchable_text` 建立 GIN trigram 索引，承接标题、品牌、型号、标签和属性召回 |
+| 相似推荐 | 可在后续引入 embedding 向量，作为 SearchService 的候选召回方式之一 |
+| 热点缓存 | Redis 已先用于分布式请求保护；后续可继续复用同一 Redis 部署缓存热门类目、识别结果、筛选结果摘要和会话上下文 |
+| 数据导入 | 保持 `data/external/` 与 `data/processed/` 不提交，只提交合法转换脚本和演示数据 |
+
+该策略保证“小数据 Demo”不牺牲未来扩展路径：本地使用内存数据源快速验证，生产接入数据库或搜索服务时仍复用 `DataSource` 与 `SearchService` 边界。
+
+### 8.3 当前实现边界
+
+- 已实现：索引化内存商品目录、统一检索服务、请求 `limit` 约束、PostgreSQL 建表与索引 SQL、`PostgresDataSource`、Mock 数据导入 PostgreSQL 脚本。
+- 默认仍使用 `DATA_SOURCE=mock`，保证评委无需安装 PostgreSQL 也能快速试用。
+- 设置 `DATA_SOURCE=postgres` 或请求体 `runtime.dataSource=postgres` 后，后端通过 PostgreSQL 查询商品。
+
+导入 Mock 商品到 PostgreSQL：
+
+```bash
+cd backend
+npm run db:import:mock
+```
+
+运行时切换：
+
+```env
+DATA_SOURCE=mock
+# 或
+DATA_SOURCE=postgres
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/product_ai
+```

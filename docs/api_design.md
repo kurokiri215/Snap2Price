@@ -109,7 +109,10 @@
 {
   "success": true,
   "data": {
-    "dataSources": [{ "id": "mock", "label": "Mock" }],
+    "dataSources": [
+      { "id": "mock", "label": "Mock" },
+      { "id": "postgres", "label": "PostgreSQL" }
+    ],
     "aiModes": [
       { "id": "mock", "label": "Mock response" },
       { "id": "llm", "label": "OpenAI-compatible LLM" }
@@ -130,7 +133,7 @@
 - `POST /api/v1/filter/parse`
 - `POST /api/v1/suggestion/generate`
 
-以上接口基于 `data/mock_products.json` 工作，后续可替换为真实 AI Provider 和数据库实现。
+以上接口默认基于 `data/mock_products.json` 工作。若配置 `DATABASE_URL` 并导入数据，也可通过 `DATA_SOURCE=postgres` 或请求体 `runtime.dataSource=postgres` 切换到 PostgreSQL 商品数据源。
 
 ---
 
@@ -506,6 +509,7 @@
 | `PARSER_FAILED` | 筛选解析失败 |
 | `SESSION_NOT_FOUND` | 会话不存在 |
 | `RATE_LIMIT_EXCEEDED` | 请求频率超限 |
+| `SERVICE_BUSY` | 服务当前并发请求过高，请稍后重试 |
 | `INTERNAL_ERROR` | 内部服务错误 |
 
 ---
@@ -516,6 +520,36 @@
 |---------|------|
 | 识别API | 10次/分钟 |
 | 其他API | 30次/分钟 |
+
+当前后端已在 Express 层实现轻量请求保护：
+
+- `POST /api/v1/product/recognize` 默认每 IP 每分钟 10 次。
+- 其他业务 API 默认每 IP 每路径每分钟 30 次。
+- `/health` 和 `/config/options` 不参与限流，便于本地健康检查和配置发现。
+- 超过速率限制返回 HTTP 429，错误码 `RATE_LIMIT_EXCEEDED`。
+- 超过最大并发请求数返回 HTTP 503，错误码 `SERVICE_BUSY`。
+- 响应头包含 `X-RateLimit-Limit`、`X-RateLimit-Remaining`、`X-RateLimit-Reset`，超限时包含 `Retry-After`。
+
+可通过环境变量调整：
+
+```text
+REQUEST_GUARD_STORE=memory
+REQUEST_GUARD_REDIS_PREFIX=ai-byte-class
+RATE_LIMIT_WINDOW_MS=60000
+RATE_LIMIT_RECOGNITION_PER_WINDOW=10
+RATE_LIMIT_DEFAULT_PER_WINDOW=30
+MAX_CONCURRENT_REQUESTS=64
+CONCURRENCY_LOCK_TTL_MS=30000
+```
+
+`REQUEST_GUARD_STORE` 支持：
+
+| 值 | 说明 |
+|----|------|
+| `memory` | 单进程内存计数，适合本地 Demo 与测试 |
+| `redis` | 通过 `REDIS_URL` 使用 Redis 共享速率限制和并发计数，适合多实例部署 |
+
+`GET /api/v1/health` 会返回 `requestProtection` 字段，便于确认当前限流存储、窗口、阈值和并发上限。
 
 ---
 

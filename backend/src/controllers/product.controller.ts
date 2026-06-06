@@ -1,6 +1,6 @@
 import type { RequestHandler } from 'express';
 
-import { createDataSourceFactory } from '../data/sources/factory.js';
+import { getDataSource } from '../data/sources/factory.js';
 import { createRuntimeProviderSelection } from '../ai/providers/runtime.js';
 import { productSchema } from '../schemas/product.js';
 import {
@@ -16,12 +16,11 @@ import { searchProductsWithScoring } from '../services/search.service.js';
 import { sortProducts as sortProductList } from '../services/sort.service.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 
-const dataSource = createDataSourceFactory().get('mock');
-const recognitionService = new RecognitionService(dataSource);
-
 export const recognizeProduct: RequestHandler = async (req, res, next) => {
   try {
     const body = recognizeRequestSchema.parse(req.body);
+    const dataSource = getDataSource(body.runtime?.dataSource);
+    const recognitionService = new RecognitionService(dataSource);
     const visionProvider = createRuntimeProviderSelection(body.runtime?.vision);
     const result = await recognitionService.recognize(
       body.image,
@@ -40,6 +39,7 @@ export const searchProducts: RequestHandler = async (req, res, next) => {
   try {
     const body = searchRequestSchema.parse(req.body);
     const { runtime: _runtime, ...searchParams } = body;
+    const dataSource = getDataSource(body.runtime?.dataSource);
     const searchResult = await searchProductsWithScoring(dataSource, searchParams);
     sendSuccess(res, {
       products: searchResult.products,
@@ -54,6 +54,7 @@ export const searchProducts: RequestHandler = async (req, res, next) => {
 export const sortProducts: RequestHandler = async (req, res, next) => {
   try {
     const body = sortProductsRequestSchema.parse(req.body);
+    const dataSource = getDataSource(body.runtime?.dataSource);
     const products = body.products
       ? body.products.map((product) => productSchema.parse(product))
       : (
@@ -78,6 +79,7 @@ export const sortProducts: RequestHandler = async (req, res, next) => {
 export const correctProduct: RequestHandler = async (req, res, next) => {
   try {
     const body = correctProductRequestSchema.parse(req.body);
+    const dataSource = getDataSource(body.runtime?.dataSource);
     const attributes = correctProductAttributes(body);
     const searchResult = await searchProductsWithScoring(
       dataSource,

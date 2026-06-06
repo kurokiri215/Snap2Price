@@ -8,8 +8,10 @@ describe('GET /api/v1/config/options', () => {
     const response = await request(createApp()).get('/api/v1/config/options').expect(200);
 
     expect(response.body.success).toBe(true);
+    expect(response.body.data.dataSources).toEqual(
+      expect.arrayContaining([{ id: 'mock', label: 'Mock' }])
+    );
     expect(response.body.data).toMatchObject({
-      dataSources: [{ id: 'mock', label: 'Mock' }],
       capabilities: {
         vision: ['mock', 'llm'],
         text: ['mock', 'llm']

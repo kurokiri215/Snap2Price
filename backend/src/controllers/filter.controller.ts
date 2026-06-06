@@ -1,14 +1,12 @@
 import type { RequestHandler } from 'express';
 
 import { createRuntimeProvider } from '../ai/providers/runtime.js';
-import { createDataSourceFactory } from '../data/sources/factory.js';
+import { getDataSource } from '../data/sources/factory.js';
 import { parseFilterRequestSchema } from '../schemas/request.js';
 import { parseFilterQueryWithProvider } from '../services/filter.service.js';
 import { buildProductStats } from '../services/productStats.service.js';
 import { searchProductsWithScoring } from '../services/search.service.js';
 import { sendSuccess } from '../utils/apiResponse.js';
-
-const dataSource = createDataSourceFactory().get('mock');
 
 export const parseFilter: RequestHandler = async (req, res, next) => {
   try {
@@ -18,6 +16,7 @@ export const parseFilter: RequestHandler = async (req, res, next) => {
       createRuntimeProvider(body.runtime?.text)
     );
     const { runtime: _baseRuntime, ...baseSearchParams } = body.base ?? {};
+    const dataSource = getDataSource(body.runtime?.dataSource);
     const searchResult = await searchProductsWithScoring(dataSource, {
       ...baseSearchParams,
       ...parsed.searchParams,

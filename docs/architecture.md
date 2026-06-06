@@ -147,6 +147,20 @@
 | Redis | 缓存、会话存储 |
 | 云存储 | 图片存储（可选） |
 
+### 2.7 数据与高并发处理
+
+当前数据量虽然以本地 Demo 为主，但业务场景包含图片识别、商品检索、LLM 调用和跨平台比价，单次请求成本不只取决于商品条数。因此后端需要从一开始保留可扩展的数据管理和流量保护边界。
+
+| 场景 | 当前实现 | 生产演进 |
+|-----|---------|---------|
+| 商品检索 | `SearchService` 统一召回、评分、硬过滤和逐级放宽；接口 `limit` 最大 100，避免一次请求拉取过多结果 | PostgreSQL 组合索引、全文检索或向量召回；按类目/品牌/平台分区或分表 |
+| Mock 数据读取 | `MockDataSource` 启动时加载 JSON，并由 `ProductCatalog` 建立类目、品牌、颜色和店铺类型索引，避免每次请求从全量数组做纯线性过滤 | 数据导入 PostgreSQL，热点结果走 Redis 缓存 |
+| 图片识别 | Express JSON body 限制 8MB，避免超大 base64 压垮服务 | 图片上传到对象存储，后端只接收文件 key 或临时 URL |
+| 高成本 AI 请求 | `/product/recognize` 独立更严格限流，可通过 `REQUEST_GUARD_STORE=redis` 切换为 Redis 分布式限流 | AI 调用队列、超时、重试、熔断、降级 Mock/规则策略 |
+| 普通 API 请求 | 内存级或 Redis 级速率限制与并发闸门，超限返回 `RATE_LIMIT_EXCEEDED` 或 `SERVICE_BUSY` | 网关级限流、Redis 分布式计数、水平扩容和负载均衡 |
+
+本地交付默认是单进程 Node.js，`REQUEST_GUARD_STORE=memory` 即可运行；生产多实例时配置 `REQUEST_GUARD_STORE=redis` 与 `REDIS_URL`，多个后端进程会共享速率限制和并发计数。PostgreSQL 建表与索引脚本位于 `backend/sql/001_product_schema.sql`，用于后续把商品主数据从 JSON 迁移到数据库。
+
 ---
 
 ## 三、核心设计模式

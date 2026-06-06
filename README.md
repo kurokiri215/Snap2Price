@@ -6,20 +6,32 @@
 
 - 图片输入：Flutter Web / Android 支持选择图片或拍照。
 - 商品识别：支持 Mock 识别和可配置 LLM 识别模式。
-- 商品检索：基于 `data/mock_products.json` 的多字段召回、评分排序和逐级放宽策略。
+- 商品检索：默认基于 `data/mock_products.json` 的索引化本地数据源；也可切换 PostgreSQL 商品数据源。
 - 智能建议：根据当前商品集合生成低价、官方/旗舰店、相似风格、属性筛选、高评分、热销和跨平台比价建议。
 - 自然语言筛选：支持价格、品牌、颜色、评分、店铺类型等条件解析。
 - 跨平台比价：展示平台最低价、均价和商品数。
 - 属性修正：用户可修正识别类目、品牌、型号等属性并刷新结果。
+- 高并发保护：默认单进程内存限流；可切换 Redis 做多实例共享限流和并发控制。
 
 ## 技术栈
 
 - 客户端：Flutter
 - 后端：Node.js 20 + TypeScript + Express
 - AI 接入：Mock / OpenAI-compatible / Volcengine Ark / Ollama native
-- 数据：本地 Mock 商品库，包含生成数据与公开样例数据集转换结果
+- 数据：本地 Mock 商品库 / PostgreSQL 可选生产数据源
+- 并发：Memory 请求保护 / Redis 分布式请求保护
 
 ## 本地启动
+
+### 推荐运行档位
+
+| 档位 | 配置 | 适合场景 |
+|------|------|----------|
+| 快速试用 | `DATA_SOURCE=mock` + `REQUEST_GUARD_STORE=memory` | 评委或首次体验，不需要 Redis/PostgreSQL |
+| 分布式并发演示 | `DATA_SOURCE=mock` + `REQUEST_GUARD_STORE=redis` | 展示多实例共享限流和并发控制 |
+| 生产级数据演示 | `DATA_SOURCE=postgres` + `REQUEST_GUARD_STORE=redis` | 展示 PostgreSQL 商品查询和 Redis 分布式保护 |
+
+默认配置仍是快速试用模式。
 
 ### 后端
 
@@ -33,6 +45,20 @@ npm run dev
 
 ```powershell
 Invoke-RestMethod http://localhost:3000/api/v1/health
+```
+
+如果需要使用 PostgreSQL 数据源：
+
+```powershell
+cd D:\AI_byte_class\backend
+npm run db:import:mock
+```
+
+然后在 `backend\.env` 中设置：
+
+```env
+DATA_SOURCE=postgres
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/product_ai
 ```
 
 ### Flutter Web
@@ -78,6 +104,16 @@ npm test
 npm run build
 ```
 
+PostgreSQL 数据源 API 验证示例：
+
+```powershell
+Invoke-RestMethod `
+  -Method Post `
+  -Uri http://localhost:3000/api/v1/product/search `
+  -ContentType "application/json" `
+  -Body '{"category":"手机","brand":"Apple","limit":3,"runtime":{"dataSource":"postgres"}}'
+```
+
 Flutter/Dart/Gradle/Chrome 命令禁止由 Codex 直接运行，需由用户本机执行并回传结果。
 
 ## 本地 Demo
@@ -93,6 +129,7 @@ Flutter/Dart/Gradle/Chrome 命令禁止由 Codex 直接运行，需由用户本�
 
 ## 评审材料
 
+- 项目快速上手与评审技术指南：[docs/project_review_guide.md](docs/project_review_guide.md)
 - 文档索引：[docs/README.md](docs/README.md)
 - 评审优化计划：[docs/review_optimization_plan.md](docs/review_optimization_plan.md)
 - 演示用例：[docs/demo_cases.md](docs/demo_cases.md)

@@ -15,7 +15,7 @@ describe('GET /api/v1/health', () => {
         aiProvider: 'mock',
         activeAIProvider: 'mock',
         runtimeConfig: {
-          dataSources: ['mock'],
+          dataSources: expect.arrayContaining(['mock']),
           aiModes: ['mock', 'llm'],
           visionAndTextConfiguredSeparately: true
         }

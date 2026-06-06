@@ -28,6 +28,7 @@
 | Phase 6 | P1 完善 | 跨平台比价、属性修正、排序、体验优化 | Planned |
 | Phase 7 | 交付 | Web 构建、Android APK、部署说明、演示脚本 | Planned |
 | Phase 8 | 面向评审优化 | 评审标准映射、可复现演示、AI 可解释性、隐私安全说明、答辩材料 | Planned |
+| Phase 9 | 性能与并发保护 | 数据管理、高成本请求限流、并发闸门、生产化缓存/索引方案 | In Progress |
 
 ---
 
@@ -210,6 +211,33 @@
 - 演示稳定性：本地环境能否按脚本稳定复现，异常时是否有可理解反馈。
 - 隐私安全：密钥、用户图片、原始数据集和本地配置是否有清晰边界。
 - 工程质量：测试、类型检查、文档、任务状态和已知限制是否完整。
+
+---
+
+## Phase 9：性能与并发保护
+
+### 目标
+
+即使当前本地 Demo 数据量和请求量较小，也要为真实业务中的高成本 AI 请求、热点商品检索和突发并发保留工程边界。
+
+### 已完成
+
+| ID | 任务 | 验收 |
+|----|------|------|
+| P9-001 | 后端请求速率限制 | 识别接口默认 10 次/分钟/IP，普通业务接口默认 30 次/分钟/IP/路径，超限返回 `RATE_LIMIT_EXCEEDED` |
+| P9-002 | 后端并发闸门 | 进程内最大并发默认 64，超限返回 `SERVICE_BUSY` |
+| P9-003 | 配置与文档同步 | `.env.example`、`api_design.md`、`architecture.md`、`data_design.md`、`deployment.md` 已记录阈值和生产演进 |
+| P9-004 | 验证 | 后端 `typecheck`、`test`、`build` 通过 |
+| P9-005 | Redis 分布式请求保护 | `REQUEST_GUARD_STORE=redis` 时使用 Redis 共享速率限制和并发计数 |
+| P9-006 | 索引化商品目录 | `ProductCatalog` 对 Mock 商品建立 id、类目、品牌、颜色和店铺类型索引 |
+| P9-007 | PostgreSQL Schema | `backend/sql/001_product_schema.sql` 提供商品表、会话表、组合索引、JSONB 索引和 trigram 搜索索引 |
+| P9-008 | PostgreSQL DataSource | `DATA_SOURCE=postgres` 或 `runtime.dataSource=postgres` 可通过 PostgreSQL 查询商品 |
+| P9-009 | Mock 数据导入 PostgreSQL | `npm run db:import:mock` 将演示商品 upsert 到 `products` 表 |
+
+### 后续演进
+
+- 在 PostgreSQL DataSource 中继续下推更多 SearchService 召回策略，减少大数据量下的候选集大小。
+- 检索能力可继续升级为 PostgreSQL 全文检索、独立搜索服务或 embedding 向量召回。
 
 ---
 
