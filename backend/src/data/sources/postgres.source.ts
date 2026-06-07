@@ -1,6 +1,7 @@
 import pg from 'pg';
 
 import { productSchema, type Product } from '../../schemas/product.js';
+import { expandSearchKeywords } from '../../services/searchKeyword.service.js';
 import type { DataSource, SearchParams } from './interface.js';
 
 const { Pool } = pg;
@@ -41,9 +42,16 @@ export class PostgresDataSource implements DataSource {
   }
 
   async search(params: SearchParams): Promise<Product[]> {
-    const { where, values } = buildWhereClause(params);
+    const { where, values, keywordParamIndex } = buildWhereClause(params);
     const limit = Math.min(params.limit ?? 50, 5000);
     values.push(limit);
+    const rankExpression =
+      keywordParamIndex === null
+        ? '0::double precision'
+        : `GREATEST(
+            ts_rank_cd(search_vector, plainto_tsquery('simple', $${keywordParamIndex})),
+            similarity(searchable_text, lower($${keywordParamIndex}))
+          )`;
 
     const result = await this.pool.query<ProductRow>(
       `
@@ -69,7 +77,7 @@ export class PostgresDataSource implements DataSource {
         attributes
       FROM products
       ${where}
-      ORDER BY rating DESC, sales DESC, price ASC
+      ORDER BY ${rankExpression} DESC, rating DESC, sales DESC, price ASC
       LIMIT $${values.length}
       `,
       values
@@ -112,9 +120,14 @@ export class PostgresDataSource implements DataSource {
   }
 }
 
-function buildWhereClause(params: SearchParams): { where: string; values: Array<string | number> } {
+function buildWhereClause(params: SearchParams): {
+  where: string;
+  values: Array<string | number>;
+  keywordParamIndex: number | null;
+} {
   const clauses: string[] = [];
   const values: Array<string | number> = [];
+  let keywordParamIndex: number | null = null;
 
   addTextFilter(clauses, values, 'category', params.category);
   addTextFilter(clauses, values, 'brand', params.brand);
@@ -146,14 +159,27 @@ function buildWhereClause(params: SearchParams): { where: string; values: Array<
     clauses.push(`sales >= $${values.length}`);
   }
 
-  if (params.keywords?.length) {
-    values.push(params.keywords.map(normalizeSearchTerm).join(' '));
-    clauses.push(`searchable_text % lower($${values.length})`);
+  const keywordTerms = buildKeywordTerms(params.keywords ?? []);
+  const keywordText = keywordTerms.join(' ');
+  if (keywordTerms.length > 0 && keywordText) {
+    values.push(keywordText);
+    keywordParamIndex = values.length;
+    const termClauses = keywordTerms.slice(0, 32).map((term) => {
+      values.push(`%${normalizeLike(term)}%`);
+      return `searchable_text LIKE lower($${values.length})`;
+    });
+
+    clauses.push(`(
+      search_vector @@ plainto_tsquery('simple', $${keywordParamIndex})
+      OR searchable_text % lower($${keywordParamIndex})
+      OR ${termClauses.join(' OR ')}
+    )`);
   }
 
   return {
     where: clauses.length > 0 ? `WHERE ${clauses.join(' AND ')}` : '',
-    values
+    values,
+    keywordParamIndex
   };
 }
 
@@ -201,4 +227,14 @@ function normalizeLike(value: string): string {
 
 function normalizeSearchTerm(value: string): string {
   return value.trim().toLowerCase();
+}
+
+function buildKeywordTerms(values: string[]): string[] {
+  const rawTerms = values.flatMap((value) => [
+    normalizeSearchTerm(value),
+    ...value.split(/\s+/).map(normalizeSearchTerm)
+  ]);
+  const expandedTerms = expandSearchKeywords(values);
+
+  return [...new Set([...rawTerms, ...expandedTerms].filter(Boolean))];
 }

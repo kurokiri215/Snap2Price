@@ -5,7 +5,7 @@ import { getDataSource } from '../data/sources/factory.js';
 import { parseFilterRequestSchema } from '../schemas/request.js';
 import { parseFilterQueryWithProvider } from '../services/filter.service.js';
 import { buildProductStats } from '../services/productStats.service.js';
-import { searchProductsWithScoring } from '../services/search.service.js';
+import { productsWithMatchDetails, searchProductsWithScoring } from '../services/search.service.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 
 export const parseFilter: RequestHandler = async (req, res, next) => {
@@ -25,7 +25,7 @@ export const parseFilter: RequestHandler = async (req, res, next) => {
 
     sendSuccess(res, {
       conditions: parsed.conditions,
-      products: searchResult.products,
+      products: productsWithMatchDetails(searchResult),
       stats: buildProductStats(searchResult.products),
       search: searchResult.meta,
       message: `为您筛选出 ${searchResult.products.length} 个商品`,

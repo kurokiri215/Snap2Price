@@ -73,7 +73,12 @@ class _HomePageState extends State<HomePage> {
   ProductStats? _stats;
   SearchMeta? _searchMeta;
   List<Product> _products = const [];
+  List<Product> _suggestionBaseProducts = const [];
+  List<Product> _naturalFilterProducts = const [];
   List<SuggestionCardData> _suggestions = const [];
+  String? _activeSuggestionId;
+  Map<String, dynamic>? _naturalFilterConditions;
+  Map<String, dynamic>? _activeSuggestionConditions;
   Map<String, dynamic>? _conditions;
 
   @override
@@ -294,12 +299,14 @@ class _HomePageState extends State<HomePage> {
       },
     );
 
-    visionBaseUrlController.dispose();
-    visionModelController.dispose();
-    visionApiKeyController.dispose();
-    textBaseUrlController.dispose();
-    textModelController.dispose();
-    textApiKeyController.dispose();
+    Future<void>.delayed(const Duration(milliseconds: 300), () {
+      visionBaseUrlController.dispose();
+      visionModelController.dispose();
+      visionApiKeyController.dispose();
+      textBaseUrlController.dispose();
+      textModelController.dispose();
+      textApiKeyController.dispose();
+    });
 
     if (result == null || !mounted) return;
 
@@ -397,9 +404,14 @@ class _HomePageState extends State<HomePage> {
         _hasSearched = true;
         _recognition = result;
         _products = result.products;
+        _suggestionBaseProducts = result.products;
+        _naturalFilterProducts = const [];
         _stats = result.stats;
         _searchMeta = result.search;
         _suggestions = suggestions;
+        _activeSuggestionId = null;
+        _naturalFilterConditions = null;
+        _activeSuggestionConditions = null;
         _conditions = null;
       });
     });
@@ -412,26 +424,16 @@ class _HomePageState extends State<HomePage> {
         base: _filterBase(),
         runtime: _runtimeConfig(),
       );
-      final suggestions = result.products.isEmpty
-          ? [
-              const SuggestionCardData(
-                title: '放宽筛选条件',
-                description: '当前没有匹配商品，建议减少品牌、颜色或价格限制',
-                action: 'search',
-                params: {},
-              ),
-            ]
-          : await _api.generateSuggestions(
-              products: result.products,
-              runtime: _runtimeConfig(),
-            );
       setState(() {
         _hasSearched = true;
         _products = result.products;
+        _naturalFilterProducts = result.products;
         _stats = result.stats;
         _searchMeta = result.search;
-        _suggestions = suggestions;
-        _conditions = result.conditions;
+        _activeSuggestionId = null;
+        _naturalFilterConditions = result.conditions;
+        _activeSuggestionConditions = null;
+        _conditions = _combinedConditions();
       });
     });
   }
@@ -472,22 +474,28 @@ class _HomePageState extends State<HomePage> {
     if (normalized == null || normalized.isEmpty) return;
 
     await _run(() async {
+      final runtime = _runtimeConfig();
       final result = await _api.correctProduct(
         recognition.attributes,
         attribute: attribute,
         value: normalized,
-        runtime: _runtimeConfig(),
+        runtime: runtime,
       );
       final suggestions = await _api.generateSuggestions(
         products: result.products,
-        runtime: _runtimeConfig(),
+        runtime: runtime,
       );
       setState(() {
         _recognition = recognition.copyWith(attributes: result.attributes);
         _products = result.products;
+        _suggestionBaseProducts = result.products;
+        _naturalFilterProducts = const [];
         _stats = result.stats;
         _searchMeta = result.search;
         _suggestions = suggestions;
+        _activeSuggestionId = null;
+        _naturalFilterConditions = null;
+        _activeSuggestionConditions = null;
         _conditions = null;
         _hasSearched = true;
       });
@@ -506,49 +514,6 @@ class _HomePageState extends State<HomePage> {
       if (attributes.model != null) 'model': attributes.model,
       'limit': 50,
     };
-  }
-
-  Map<String, dynamic> _suggestionSearchParams(SuggestionCardData suggestion) {
-    final params = suggestion.params;
-    final attributes = _recognition?.attributes;
-    final body = <String, dynamic>{'limit': 50};
-
-    void addString(String key) {
-      final value = params[key]?.toString().trim();
-      if (value != null && value.isNotEmpty) {
-        body[key] = value;
-      }
-    }
-
-    addString('category');
-    addString('brand');
-    addString('model');
-    addString('color');
-
-    final keywords = _stringListParam(params, 'keywords');
-    if (keywords.isNotEmpty) {
-      body['keywords'] = keywords;
-    }
-
-    if (body.length == 1 && attributes != null) {
-      body['category'] = attributes.category;
-      if (attributes.keywords.isNotEmpty) {
-        body['keywords'] = attributes.keywords;
-      }
-    }
-
-    if (params['strategy'] == 'similar_style' && attributes != null) {
-      body.putIfAbsent('category', () => attributes.category);
-      body.putIfAbsent(
-        'keywords',
-        () => [
-          attributes.category,
-          if (attributes.color != null) attributes.color!,
-        ],
-      );
-    }
-
-    return body;
   }
 
   List<String> _stringListParam(Map<String, dynamic> params, String key) {
@@ -600,21 +565,88 @@ class _HomePageState extends State<HomePage> {
     return matchesStore && matchesRating && matchesAttributes;
   }
 
+  List<Product> _suggestionActionBaseProducts() {
+    return _naturalFilterConditions == null
+        ? _suggestionBaseProducts
+        : _naturalFilterProducts;
+  }
+
+  Map<String, dynamic>? _combinedConditions([
+    Map<String, dynamic>? suggestionConditions,
+  ]) {
+    final naturalConditions = _naturalFilterConditions;
+    final activeConditions =
+        suggestionConditions ?? _activeSuggestionConditions;
+    if (naturalConditions == null && activeConditions == null) {
+      return null;
+    }
+    if (naturalConditions == null) {
+      return activeConditions;
+    }
+    if (activeConditions == null) {
+      return naturalConditions;
+    }
+    return {
+      'natural_language': naturalConditions,
+      'suggestion_card': activeConditions,
+    };
+  }
+
   Future<void> _applySuggestion(SuggestionCardData suggestion) async {
+    final suggestionId = _suggestionIdentity(suggestion);
+    final actionBaseProducts = _suggestionActionBaseProducts();
+    if (_activeSuggestionId == suggestionId) {
+      setState(() {
+        _products = actionBaseProducts;
+        _stats = ProductStats.fromProducts(_products);
+        _activeSuggestionId = null;
+        _activeSuggestionConditions = null;
+        _conditions = _combinedConditions();
+        _hasSearched = true;
+      });
+      return;
+    }
+
+    final storeTypes = [
+      ..._stringListParam(suggestion.params, 'store_types'),
+      ..._stringListParam(suggestion.params, 'storeTypes'),
+    ];
+    final storeType =
+        suggestion.params['store_type']?.toString() ??
+        suggestion.params['storeType']?.toString();
+    if (storeType != null && storeType.isNotEmpty) {
+      storeTypes.add(storeType);
+    }
+    final normalizedStoreTypes = storeTypes
+        .map((value) => value.trim())
+        .where((value) => value == 'official' || value == 'flagship' || value == 'regular')
+        .toSet()
+        .toList();
+    final ratingMin = (suggestion.params['ratingMin'] as num?)?.toDouble();
+    final filters = _attributeFilters(suggestion.params);
+    final hasLocalFilters =
+        normalizedStoreTypes.isNotEmpty || ratingMin != null || filters.isNotEmpty;
+
     if (suggestion.action == 'sort') {
       final sortBy = suggestion.params['sortBy']?.toString() ?? 'comprehensive';
       final order = suggestion.params['order']?.toString() ?? 'desc';
       await _run(() async {
         final result = await _api.sortProducts(
-          _products,
+          actionBaseProducts,
           sortBy: sortBy,
           order: order,
           runtime: _runtimeConfig(),
         );
         setState(() {
+          final suggestionConditions = {
+            'sort': {'sortBy': sortBy, 'order': order},
+          };
           _products = result.products;
           _stats = result.stats;
           _searchMeta = result.search ?? _searchMeta;
+          _activeSuggestionConditions = suggestionConditions;
+          _conditions = _combinedConditions(suggestionConditions);
+          _activeSuggestionId = suggestionId;
           _hasSearched = true;
         });
       });
@@ -622,33 +654,23 @@ class _HomePageState extends State<HomePage> {
     }
 
     if (suggestion.action == 'filter') {
-      final storeTypes = [
-        ..._stringListParam(suggestion.params, 'store_types'),
-        ..._stringListParam(suggestion.params, 'storeTypes'),
-      ];
-      final storeType =
-          suggestion.params['store_type']?.toString() ??
-          suggestion.params['storeType']?.toString();
-      if (storeType != null && storeType.isNotEmpty) {
-        storeTypes.add(storeType);
-      }
-      final ratingMin = (suggestion.params['ratingMin'] as num?)?.toDouble();
-      final filters = _attributeFilters(suggestion.params);
-      if (storeTypes.isEmpty && ratingMin == null && filters.isEmpty) return;
+      if (!hasLocalFilters) return;
       setState(() {
-        final nextConditions = {...?_conditions};
-        _products = _products.where((product) {
+        final nextConditions = <String, dynamic>{};
+        _products = actionBaseProducts.where((product) {
           return _matchesSuggestionFilters(
             product,
-            storeTypes: storeTypes,
+            storeTypes: normalizedStoreTypes,
             ratingMin: ratingMin,
             filters: filters,
           );
         }).toList();
         _stats = ProductStats.fromProducts(_products);
-        if (storeTypes.isNotEmpty) {
+        if (normalizedStoreTypes.isNotEmpty) {
           nextConditions['store_type'] =
-              storeTypes.length == 1 ? storeTypes.first : storeTypes;
+              normalizedStoreTypes.length == 1
+                  ? normalizedStoreTypes.first
+                  : normalizedStoreTypes;
         }
         if (ratingMin != null) {
           nextConditions['rating'] = {'min': ratingMin};
@@ -656,43 +678,46 @@ class _HomePageState extends State<HomePage> {
         for (final filter in filters) {
           nextConditions[filter.field] = filter.value;
         }
-        _conditions = nextConditions;
+        _activeSuggestionConditions = nextConditions;
+        _conditions = _combinedConditions(nextConditions);
+        _activeSuggestionId = suggestionId;
         _hasSearched = true;
-        if (_products.isEmpty) {
-          _suggestions = const [
-            SuggestionCardData(
-              title: '放宽筛选条件',
-              description: '当前没有匹配商品，建议减少品牌、颜色或价格限制',
-              action: 'search',
-              params: {},
-            ),
-          ];
-        }
       });
       return;
     }
 
     if (suggestion.action == 'search') {
-      await _run(() async {
-        final runtime = _runtimeConfig();
-        final result = await _api.searchProducts(
-          _suggestionSearchParams(suggestion),
-          runtime: runtime,
-        );
-        final suggestions = await _api.generateSuggestions(
-          products: result.products,
-          runtime: runtime,
-        );
-        setState(() {
-          _products = result.products;
-          _stats = result.stats;
-          _searchMeta = result.search;
-          _suggestions = suggestions;
-          _conditions = null;
-          _hasSearched = true;
-        });
+      final params = suggestion.params;
+      final category = params['category']?.toString().trim();
+      final color = params['color']?.toString().trim();
+      setState(() {
+        var nextProducts = actionBaseProducts;
+        final suggestionConditions = <String, dynamic>{};
+        if (category != null && category.isNotEmpty) {
+          nextProducts = nextProducts
+              .where((product) => product.attributeValue('category') == category)
+              .toList();
+          suggestionConditions['category'] = category;
+        }
+        if (color != null && color.isNotEmpty) {
+          nextProducts = nextProducts
+              .where((product) => product.attributeValue('color') == color)
+              .toList();
+          suggestionConditions['color'] = color;
+        }
+        _products = nextProducts;
+        _stats = ProductStats.fromProducts(_products);
+        _activeSuggestionConditions =
+            suggestionConditions.isEmpty ? null : suggestionConditions;
+        _conditions = _combinedConditions(_activeSuggestionConditions);
+        _activeSuggestionId = suggestionId;
+        _hasSearched = true;
       });
     }
+  }
+
+  String _suggestionIdentity(SuggestionCardData suggestion) {
+    return '${suggestion.action}|${suggestion.title}|${jsonEncode(suggestion.params)}';
   }
 
   Future<void> _run(Future<void> Function() task) async {
@@ -758,7 +783,9 @@ class _HomePageState extends State<HomePage> {
               ),
               _ResultPanel(
                 products: _products,
+                suggestionBaseProducts: _suggestionActionBaseProducts(),
                 suggestions: _suggestions,
+                activeSuggestionId: _activeSuggestionId,
                 stats: _stats,
                 searchMeta: _searchMeta,
                 hasSearched: _hasSearched,
@@ -1282,7 +1309,9 @@ class _ImageInputPreview extends StatelessWidget {
 class _ResultPanel extends StatelessWidget {
   const _ResultPanel({
     required this.products,
+    required this.suggestionBaseProducts,
     required this.suggestions,
+    required this.activeSuggestionId,
     required this.stats,
     required this.searchMeta,
     required this.hasSearched,
@@ -1292,7 +1321,9 @@ class _ResultPanel extends StatelessWidget {
   });
 
   final List<Product> products;
+  final List<Product> suggestionBaseProducts;
   final List<SuggestionCardData> suggestions;
+  final String? activeSuggestionId;
   final ProductStats? stats;
   final SearchMeta? searchMeta;
   final bool hasSearched;
@@ -1318,6 +1349,10 @@ class _ResultPanel extends StatelessWidget {
       return const _Panel(child: _InitialEmptyState());
     }
 
+    if (loading) {
+      return const _Panel(child: _RecognitionLoadingState());
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1333,10 +1368,15 @@ class _ResultPanel extends StatelessWidget {
                   runSpacing: 10,
                   children: suggestions
                       .map(
-                        (item) => _SuggestionCard(
-                          item: item,
-                          onTap: () => onSuggestionTap(item),
-                        ),
+                        (item) {
+                          final displayItem = _suggestionWithCurrentCounts(item);
+                          return _SuggestionCard(
+                            item: displayItem,
+                            applied:
+                                _suggestionIdentity(item) == activeSuggestionId,
+                            onTap: () => onSuggestionTap(item),
+                          );
+                        },
                       )
                       .toList(),
                 ),
@@ -1362,13 +1402,88 @@ class _ResultPanel extends StatelessWidget {
                 const _NoResultsState()
               else
                 ...products
-                    .take(24)
-                    .map((product) => _ProductTile(product: product)),
+                    .map(
+                      (product) => _ProductTileSpacing(
+                        child: _ProductTile(product: product),
+                      ),
+                    ),
             ],
           ),
         ),
       ],
     );
+  }
+
+  SuggestionCardData _suggestionWithCurrentCounts(SuggestionCardData item) {
+    final storeTypes = [
+      ..._stringListParam(item.params, 'store_types'),
+      ..._stringListParam(item.params, 'storeTypes'),
+    ];
+    final storeType =
+        item.params['store_type']?.toString() ??
+        item.params['storeType']?.toString();
+    if (storeType != null && storeType.isNotEmpty) {
+      storeTypes.add(storeType);
+    }
+    final normalizedStoreTypes = storeTypes
+        .map((value) => value.trim())
+        .where(
+          (value) =>
+              value == 'official' || value == 'flagship' || value == 'regular',
+        )
+        .toSet()
+        .toList();
+
+    if (normalizedStoreTypes.isNotEmpty) {
+      final countSource = suggestionBaseProducts.isEmpty
+          ? products
+          : suggestionBaseProducts;
+      final count = countSource
+          .where((product) => normalizedStoreTypes.contains(product.storeType))
+          .length;
+      return SuggestionCardData(
+        title: item.title,
+        description: '当前结果中有 $count 个符合店铺类型的商品',
+        action: item.action,
+        params: item.params,
+      );
+    }
+
+    final ratingMin = (item.params['ratingMin'] as num?)?.toDouble();
+    if (ratingMin != null) {
+      final countSource = suggestionBaseProducts.isEmpty
+          ? products
+          : suggestionBaseProducts;
+      final count = countSource
+          .where((product) => product.rating >= ratingMin)
+          .length;
+      return SuggestionCardData(
+        title: item.title,
+        description: '当前结果中有 $count 个评分不低于 $ratingMin 的商品',
+        action: item.action,
+        params: item.params,
+      );
+    }
+
+    return item;
+  }
+
+  List<String> _stringListParam(Map<String, dynamic> params, String key) {
+    final value = params[key];
+    if (value is List) {
+      return value
+          .map((item) => item.toString().trim())
+          .where((item) => item.isNotEmpty)
+          .toList();
+    }
+    if (value is String && value.trim().isNotEmpty) {
+      return [value.trim()];
+    }
+    return const [];
+  }
+
+  String _suggestionIdentity(SuggestionCardData suggestion) {
+    return '${suggestion.action}|${suggestion.title}|${jsonEncode(suggestion.params)}';
   }
 }
 
@@ -1414,6 +1529,7 @@ class _SearchMetaNotice extends StatelessWidget {
       ),
     );
   }
+
 }
 
 class _PriceStatsPanel extends StatelessWidget {
@@ -1521,78 +1637,305 @@ class _PlatformStatTile extends StatelessWidget {
   }
 }
 
-class _ProductTile extends StatelessWidget {
+class _ProductTile extends StatefulWidget {
   const _ProductTile({required this.product});
 
   final Product product;
 
   @override
+  State<_ProductTile> createState() => _ProductTileState();
+}
+
+class _ProductTileState extends State<_ProductTile> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final product = widget.product;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => setState(() => _expanded = !_expanded),
+        borderRadius: BorderRadius.circular(8),
+        child: Ink(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF9FBFB),
+            border: Border.all(color: const Color(0xFFE1E7E7)),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _ProductThumb(product: product),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          product.title,
+                          maxLines: _expanded ? 4 : 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          children: [
+                            _Meta(label: product.categoryLabel),
+                            _Meta(label: product.platform),
+                            _Meta(label: product.storeName),
+                            _Meta(label: product.storeTypeLabel),
+                            _Meta(label: '销量 ${product.sales}'),
+                            _Meta(label: '评分 ${product.rating}'),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        '¥${product.price}',
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              color: const Color(0xFFB42318),
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                      const SizedBox(height: 10),
+                      Icon(
+                        _expanded
+                            ? Icons.keyboard_arrow_up
+                            : Icons.keyboard_arrow_down,
+                        color: const Color(0xFF5F6F6D),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              if (_expanded) ...[
+                const SizedBox(height: 12),
+                const Divider(height: 1),
+                const SizedBox(height: 12),
+                _ProductDetails(product: product),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProductThumb extends StatelessWidget {
+  const _ProductThumb({required this.product});
+
+  final Product product;
+
+  @override
+  Widget build(BuildContext context) {
+    final imageUrl = product.imageUrl;
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        width: 56,
+        height: 56,
+        color: const Color(0xFFE4F2F0),
+        child: imageUrl == null
+            ? const Icon(Icons.inventory_2_outlined)
+            : Image.network(
+                imageUrl,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) =>
+                    const Icon(Icons.broken_image_outlined),
+              ),
+      ),
+    );
+  }
+}
+
+class _ProductDetails extends StatelessWidget {
+  const _ProductDetails({required this.product});
+
+  final Product product;
+
+  @override
+  Widget build(BuildContext context) {
+    final details = [
+      _DetailItem(label: '类目', value: product.attributeValue('category')),
+      _DetailItem(label: '品牌', value: product.attributeValue('brand')),
+      _DetailItem(label: '型号', value: product.attributeValue('model')),
+      _DetailItem(label: '颜色', value: product.attributeValue('color')),
+      _DetailItem(label: '尺寸', value: product.attributeValue('size')),
+      _DetailItem(label: '平台', value: product.platform),
+      _DetailItem(label: '店铺', value: product.storeName),
+      _DetailItem(label: '店铺类型', value: product.storeTypeLabel),
+      _DetailItem(label: '原价', value: product.originalPriceLabel),
+      _DetailItem(label: '评论数', value: product.reviewCountLabel),
+    ].where((item) => item.value != null && item.value!.isNotEmpty).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (details.isNotEmpty)
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: details
+                .map(
+                  (item) => _DetailChip(
+                    label: item.label,
+                    value: item.value!,
+                  ),
+                )
+                .toList(),
+          ),
+        if (product.description != null) ...[
+          const SizedBox(height: 12),
+          Text(
+            product.description!,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: const Color(0xFF425351)),
+          ),
+        ],
+        if (product.match != null) ...[
+          const SizedBox(height: 12),
+          _MatchExplanation(match: product.match!),
+        ],
+      ],
+    );
+  }
+}
+
+class _MatchExplanation extends StatelessWidget {
+  const _MatchExplanation({required this.match});
+
+  final ProductMatchDetails match;
+
+  @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
+      width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF9FBFB),
-        border: Border.all(color: const Color(0xFFE1E7E7)),
+        color: const Color(0xFFF3F8F7),
+        border: Border.all(color: const Color(0xFFD5E5E2)),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: const Color(0xFFE4F2F0),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Icon(Icons.inventory_2_outlined),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  product.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+          Row(
+            children: [
+              const Icon(Icons.rule_folder_outlined, size: 18),
+              const SizedBox(width: 8),
+              Text(
+                '匹配说明',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              const Spacer(),
+              Text(
+                '相关度 ${match.scoreLabel}',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: const Color(0xFF0F766E),
+                  fontWeight: FontWeight.w700,
                 ),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
+              ),
+            ],
+          ),
+          if (match.reasons.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            ...match.reasons.map(
+              (reason) => Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _Meta(label: product.platform),
-                    _Meta(label: product.storeType),
-                    _Meta(label: '销量 ${product.sales}'),
-                    _Meta(label: '评分 ${product.rating}'),
+                    const Text('• '),
+                    Expanded(child: Text(reason)),
                   ],
                 ),
-              ],
+              ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Text(
-            '¥${product.price}',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: const Color(0xFFB42318),
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          ],
         ],
       ),
     );
   }
 }
 
+class _DetailItem {
+  const _DetailItem({required this.label, required this.value});
+
+  final String label;
+  final String? value;
+}
+
+class _DetailChip extends StatelessWidget {
+  const _DetailChip({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        border: Border.all(color: const Color(0xFFD5E5E2)),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        '$label：$value',
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+    );
+  }
+}
+
+class _ProductTileSpacing extends StatelessWidget {
+  const _ProductTileSpacing({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: child,
+    );
+  }
+}
+
 class _SuggestionCard extends StatelessWidget {
-  const _SuggestionCard({required this.item, required this.onTap});
+  const _SuggestionCard({
+    required this.item,
+    required this.applied,
+    required this.onTap,
+  });
 
   final SuggestionCardData item;
+  final bool applied;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final borderColor = applied ? const Color(0xFF0F766E) : const Color(0xFFD5E5E2);
+    final backgroundColor = applied ? const Color(0xFFEFF8F6) : Colors.white;
+    final actionLabel = _actionLabel(item.action, applied: applied);
+
     return SizedBox(
       width: 240,
       child: Material(
@@ -1602,7 +1945,8 @@ class _SuggestionCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           child: Ink(
             decoration: BoxDecoration(
-              border: Border.all(color: const Color(0xFFD5E5E2)),
+              color: backgroundColor,
+              border: Border.all(color: borderColor, width: applied ? 1.6 : 1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Padding(
@@ -1627,10 +1971,52 @@ class _SuggestionCard extends StatelessWidget {
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                   ),
+                  const SizedBox(height: 10),
+                  _SuggestionStateBadge(
+                    label: actionLabel,
+                    applied: applied,
+                  ),
                 ],
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  String _actionLabel(String action, {required bool applied}) {
+    return switch (action) {
+      'sort' => applied ? '已应用排序' : '点击排序',
+      'filter' => applied ? '已应用筛选' : '点击筛选',
+      'search' => applied ? '已应用收窄' : '点击收窄',
+      _ => applied ? '已应用' : '点击应用',
+    };
+  }
+}
+
+class _SuggestionStateBadge extends StatelessWidget {
+  const _SuggestionStateBadge({required this.label, required this.applied});
+
+  final String label;
+  final bool applied;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: applied ? const Color(0xFF0F766E) : const Color(0xFFF3F8F7),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: applied ? const Color(0xFF0F766E) : const Color(0xFFD5E5E2),
+        ),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: applied ? Colors.white : const Color(0xFF425351),
+          fontWeight: applied ? FontWeight.w700 : FontWeight.w500,
         ),
       ),
     );
@@ -1731,6 +2117,46 @@ class _InitialEmptyState extends StatelessWidget {
   }
 }
 
+class _RecognitionLoadingState extends StatelessWidget {
+  const _RecognitionLoadingState();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return SizedBox(
+      height: 260,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: 42,
+              height: 42,
+              child: CircularProgressIndicator(
+                strokeWidth: 3,
+                color: scheme.primary,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              '正在识别商品',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '正在分析图片并检索相似商品',
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: const Color(0xFF5F6F6D)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _NoResultsState extends StatelessWidget {
   const _NoResultsState();
 
@@ -1782,15 +2208,6 @@ class ApiClient {
     }
     final json = await _post('/filter/parse', body);
     return FilterResult.fromJson(json['data'] as Map<String, dynamic>);
-  }
-
-  Future<ProductListResult> searchProducts(
-    Map<String, dynamic> params, {
-    required RuntimeConfigData runtime,
-  }) async {
-    final body = <String, dynamic>{...params, 'runtime': runtime.toJson()};
-    final json = await _post('/product/search', body);
-    return ProductListResult.fromJson(json['data'] as Map<String, dynamic>);
   }
 
   Future<List<SuggestionCardData>> generateSuggestions({
@@ -2291,6 +2708,49 @@ class Product {
 
   Map<String, dynamic> toJson() => raw;
 
+  String get categoryLabel => attributeValue('category') ?? '未分类';
+
+  String get storeName {
+    final store = raw['store'];
+    if (store is Map) {
+      final name = store['name']?.toString().trim();
+      if (name != null && name.isNotEmpty) return name;
+    }
+    return '未知店铺';
+  }
+
+  String get storeTypeLabel {
+    return switch (storeType) {
+      'flagship' => '旗舰店',
+      'official' => '官方店',
+      'regular' => '普通店铺',
+      _ => storeType,
+    };
+  }
+
+  String? get imageUrl => _stringField(['imageUrl', 'image_url', 'image']);
+
+  String? get description => _stringField(['description', 'summary']);
+
+  String? get originalPriceLabel {
+    final value = raw['original_price'];
+    if (value is num && value > 0) return '¥${value.round()}';
+    return null;
+  }
+
+  String? get reviewCountLabel {
+    final value = raw['review_count'] ?? raw['reviews'];
+    if (value is num) return value.round().toString();
+    final text = value?.toString().trim();
+    return text == null || text.isEmpty ? null : text;
+  }
+
+  ProductMatchDetails? get match {
+    final value = raw['match'];
+    if (value is! Map) return null;
+    return ProductMatchDetails.fromJson(value.cast<String, dynamic>());
+  }
+
   String? attributeValue(String field) {
     final value = switch (field) {
       'category' => raw['category'],
@@ -2302,6 +2762,46 @@ class Product {
     };
     final normalized = value?.toString().trim();
     return normalized == null || normalized.isEmpty ? null : normalized;
+  }
+
+  String? _stringField(List<String> fields) {
+    for (final field in fields) {
+      final value = raw[field]?.toString().trim();
+      if (value != null && value.isNotEmpty) return value;
+    }
+
+    final attributes = raw['attributes'];
+    if (attributes is Map) {
+      for (final field in fields) {
+        final value = attributes[field]?.toString().trim();
+        if (value != null && value.isNotEmpty) return value;
+      }
+    }
+
+    return null;
+  }
+}
+
+class ProductMatchDetails {
+  const ProductMatchDetails({required this.score, required this.reasons});
+
+  final double score;
+  final List<String> reasons;
+
+  String get scoreLabel {
+    if (score >= 10) return '高';
+    if (score >= 5) return '中';
+    return '参考';
+  }
+
+  factory ProductMatchDetails.fromJson(Map<String, dynamic> json) {
+    return ProductMatchDetails(
+      score: (json['score'] as num? ?? 0).toDouble(),
+      reasons: (json['reasons'] as List<dynamic>? ?? const [])
+          .map((item) => item.toString())
+          .where((item) => item.isNotEmpty)
+          .toList(),
+    );
   }
 }
 

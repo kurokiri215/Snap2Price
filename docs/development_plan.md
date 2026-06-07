@@ -233,6 +233,7 @@
 | P9-007 | PostgreSQL Schema | `backend/sql/001_product_schema.sql` 提供商品表、会话表、组合索引、JSONB 索引和 trigram 搜索索引 |
 | P9-008 | PostgreSQL DataSource | `DATA_SOURCE=postgres` 或 `runtime.dataSource=postgres` 可通过 PostgreSQL 查询商品 |
 | P9-009 | Mock 数据导入 PostgreSQL | `npm run db:import:mock` 将演示商品 upsert 到 `products` 表 |
+| P9-010 | 全文检索与类目词表护栏 | PostgreSQL 使用 `tsvector` 全文检索 + `pg_trgm` 模糊搜索；SearchService 使用类目词表排除明显不合理主品/配件结果 |
 
 ### 后续演进
 

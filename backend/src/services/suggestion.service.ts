@@ -185,7 +185,7 @@ export async function generateSuggestionsWithProvider(
     try {
       const suggestions = await provider.generateSuggestions(products);
       if (suggestions.length > 0) {
-        return dedupeSuggestions([...suggestions, ...strategySuggestions])
+        return dedupeSuggestions([...strategySuggestions, ...suggestions])
           .sort((left, right) => right.priority - left.priority)
           .slice(0, limit);
       }

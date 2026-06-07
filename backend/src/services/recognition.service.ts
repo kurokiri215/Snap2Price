@@ -4,14 +4,19 @@ import type { DataSource } from '../data/sources/interface.js';
 import { aiProvider } from '../ai/providers/index.js';
 import { MockAIProvider } from '../ai/providers/mock.provider.js';
 import type { AIProvider } from '../ai/providers/types.js';
-import type { Product, ProductAttributes } from '../schemas/product.js';
+import type { ProductAttributes } from '../schemas/product.js';
 import { buildProductStats } from './productStats.service.js';
-import { searchProductsWithScoring, type ProductSearchResult } from './search.service.js';
+import {
+  productsWithMatchDetails,
+  searchProductsWithScoring,
+  type ProductSearchResult,
+  type ProductWithMatchDetails
+} from './search.service.js';
 
 export interface RecognitionResult {
   sessionId: string;
   attributes: ProductAttributes;
-  products: Product[];
+  products: ProductWithMatchDetails[];
   stats: ReturnType<typeof buildProductStats>;
   search: ProductSearchResult['meta'];
   ai: RecognitionAIInfo;
@@ -54,7 +59,7 @@ export class RecognitionService {
     return {
       sessionId: sessionId ?? randomUUID(),
       attributes,
-      products: searchResult.products,
+      products: productsWithMatchDetails(searchResult),
       stats: buildProductStats(searchResult.products),
       search: searchResult.meta,
       ai: recognition.ai

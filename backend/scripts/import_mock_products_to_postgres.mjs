@@ -42,11 +42,13 @@ try {
         tags,
         attributes,
         searchable_text,
+        search_vector,
         updated_at
       )
       VALUES (
         $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
-        $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, now()
+        $11, $12, $13, $14, $15, $16, $17, $18, $19, $20,
+        to_tsvector('simple', $20), now()
       )
       ON CONFLICT (id) DO UPDATE SET
         platform = EXCLUDED.platform,
@@ -68,6 +70,7 @@ try {
         tags = EXCLUDED.tags,
         attributes = EXCLUDED.attributes,
         searchable_text = EXCLUDED.searchable_text,
+        search_vector = EXCLUDED.search_vector,
         updated_at = now()
       `,
       [
@@ -112,7 +115,6 @@ function buildSearchableText(product) {
     product.brand,
     product.model,
     product.color,
-    ...(product.tags ?? []),
     ...Object.values(product.attributes ?? {})
   ]
     .filter(Boolean)

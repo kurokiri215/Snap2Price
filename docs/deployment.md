@@ -174,4 +174,4 @@ REQUEST_GUARD_REDIS_PREFIX=ai-byte-class
 backend/sql/001_product_schema.sql
 ```
 
-该脚本包含 `products`、`recognition_sessions`、组合索引、JSONB 索引和 `pg_trgm` 模糊搜索索引。当前后端默认仍读取 `data/mock_products.json`；如需切换 PostgreSQL，先运行 `npm run db:import:mock` 导入演示商品，再设置 `DATA_SOURCE=postgres` 或在请求体中传入 `runtime.dataSource=postgres`。
+该脚本包含 `products`、`recognition_sessions`、组合索引、JSONB 索引、`tsvector` 全文检索索引和 `pg_trgm` 模糊搜索索引。当前后端默认仍读取 `data/mock_products.json`；如需切换 PostgreSQL，先重新执行 schema 脚本，再运行 `npm run db:import:mock` 导入演示商品，最后设置 `DATA_SOURCE=postgres` 或在请求体中传入 `runtime.dataSource=postgres`。

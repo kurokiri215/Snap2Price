@@ -109,15 +109,16 @@ VOLCENGINE_REGION=cn-beijing
 
 ## 三、数据库与缓存环境
 
-当前 P0 Mock 闭环不强制需要 PostgreSQL/Redis，因为后端读取 `data/mock_products.json`。
+当前项目保留两种运行方式：
 
-进入持久化阶段后需要：
+- 快速 Demo：不强制需要 PostgreSQL/Redis，后端读取 `data/mock_products.json`，请求保护使用进程内 memory。
+- 生产级本地演示：使用 PostgreSQL 作为商品数据源，使用 Redis 做分布式限流和并发保护。
 
-- PostgreSQL 15+
+生产级本地演示需要：
+
+- PostgreSQL 16（或 15+）
 - Redis 7+
-- Prisma CLI/Client
-
-推荐用 Docker Desktop 启动本地依赖。
+- Docker Desktop
 
 ### 1. Docker Desktop
 
@@ -129,30 +130,101 @@ docker info
 
 如果未运行，打开 Docker Desktop 后重试。
 
-### 2. PostgreSQL/Redis 本地启动方案
+### 2. 快速 Demo：不配置 PostgreSQL/Redis
 
-后续可在根目录新增 `docker-compose.yml`，使用：
-
-```powershell
-docker compose up -d
-```
-
-建议环境变量：
+`backend\.env` 设置：
 
 ```env
-DATABASE_URL=postgresql://user:password@localhost:5432/product_ai
-REDIS_URL=redis://localhost:6379
+DATA_SOURCE=mock
+REQUEST_GUARD_STORE=memory
+AI_PROVIDER=mock
+PORT=3000
+API_PREFIX=/api/v1
 ```
 
-### 3. Prisma 阶段命令
-
-当后续加入 Prisma 后使用：
+启动：
 
 ```powershell
-cd backend
-npx prisma generate
-npx prisma migrate dev
-npx prisma db seed
+cd D:\AI_byte_class\backend
+npm install
+npm run dev
+```
+
+### 3. PostgreSQL/Redis 本地启动方案
+
+创建并启动 PostgreSQL：
+
+```powershell
+docker volume create ai-byte-postgres-data
+docker run -d --name ai-byte-postgres `
+  -e POSTGRES_PASSWORD=postgres `
+  -e POSTGRES_DB=product_ai `
+  -p 5432:5432 `
+  -v ai-byte-postgres-data:/var/lib/postgresql/data `
+  postgres:16
+```
+
+创建并启动 Redis。必须带 `-p 6379:6379`，否则后端无法通过 `localhost:6379` 连接：
+
+```powershell
+docker volume create ai-byte-redis-data
+docker run -d --name ai-byte-redis `
+  -p 6379:6379 `
+  -v ai-byte-redis-data:/data `
+  redis:7-alpine redis-server --appendonly yes
+```
+
+容器已经存在时：
+
+```powershell
+docker start ai-byte-postgres
+docker start ai-byte-redis
+```
+
+Redis 容器缺少端口映射时，删除容器并重建，保留 volume：
+
+```powershell
+docker stop ai-byte-redis
+docker rm ai-byte-redis
+docker run -d --name ai-byte-redis `
+  -p 6379:6379 `
+  -v ai-byte-redis-data:/data `
+  redis:7-alpine redis-server --appendonly yes
+```
+
+初始化 PostgreSQL schema：
+
+```powershell
+cd D:\AI_byte_class
+Get-Content .\backend\sql\001_product_schema.sql | docker exec -i ai-byte-postgres psql -U postgres -d product_ai
+```
+
+导入 Mock 商品：
+
+```powershell
+cd D:\AI_byte_class\backend
+npm run db:import:mock
+```
+
+`backend\.env` 设置：
+
+```env
+DATA_SOURCE=postgres
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/product_ai
+REQUEST_GUARD_STORE=redis
+REDIS_URL=redis://localhost:6379
+AI_PROVIDER=mock
+PORT=3000
+API_PREFIX=/api/v1
+```
+
+连接检查：
+
+```powershell
+docker ps
+docker exec -it ai-byte-postgres psql -U postgres -d product_ai -c "select count(*) from products;"
+docker exec -it ai-byte-redis redis-cli ping
+Invoke-RestMethod http://localhost:3000/api/v1/health
 ```
 
 ---

@@ -46,6 +46,9 @@
 | [runtime_config.md](runtime_config.md) | 本地运行时配置、Mock/LLM 双模式、结构化输出与回退策略 | AI Provider、前端设置面板、数据源配置变化时更新 |
 | [review_optimization_plan.md](review_optimization_plan.md) | 比赛评审标准映射、交付物清单、答辩准备和 Phase 8 执行顺序 | 面向评审收口、演示材料或提交要求变化时更新 |
 | [project_review_guide.md](project_review_guide.md) | 项目快速上手、核心与拓展边界、模块划分、架构、AI 编排、Prompt 和评审问答 | 首次接手项目、答辩准备或整体设计变化时更新 |
+| [module_architecture_guide.md](module_architecture_guide.md) | 系统模块划分、工程分层、核心服务职责和扩展路径 | 学习整体架构、准备答辩或解释工程设计时阅读 |
+| [filter_and_suggestion_card_design.md](filter_and_suggestion_card_design.md) | 自然语言筛选、建议卡片生成/执行、状态模型和新增卡片方法 | 调整筛选逻辑、建议卡片或讲解可扩展设计时阅读 |
+| [codebase_map.md](codebase_map.md) | 真实文件结构、目录职责、主要代码文件功能和读代码顺序 | 第一次读代码、交接项目或定位实现文件时阅读 |
 | [demo_cases.md](demo_cases.md) | 最小功能验证用例集、样例图片、演示脚本和失败兜底 | 固定评审演示样例或调整演示路径时更新 |
 | [review_architecture.md](review_architecture.md) | 评审讲解用系统总览图、主链路数据流、筛选链路和扩展点 | 答辩架构讲解或模块边界变化时更新 |
 | [api_examples.md](api_examples.md) | 评审快速理解用 API 请求/响应示例 | 接口字段或演示请求变化时更新 |

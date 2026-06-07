@@ -12,7 +12,7 @@ import {
 import { correctProductAttributes } from '../services/correction.service.js';
 import { RecognitionService } from '../services/recognition.service.js';
 import { buildProductStats } from '../services/productStats.service.js';
-import { searchProductsWithScoring } from '../services/search.service.js';
+import { productsWithMatchDetails, searchProductsWithScoring } from '../services/search.service.js';
 import { sortProducts as sortProductList } from '../services/sort.service.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 
@@ -42,7 +42,7 @@ export const searchProducts: RequestHandler = async (req, res, next) => {
     const dataSource = getDataSource(body.runtime?.dataSource);
     const searchResult = await searchProductsWithScoring(dataSource, searchParams);
     sendSuccess(res, {
-      products: searchResult.products,
+      products: productsWithMatchDetails(searchResult),
       stats: buildProductStats(searchResult.products),
       search: searchResult.meta
     });
@@ -95,7 +95,7 @@ export const correctProduct: RequestHandler = async (req, res, next) => {
 
     sendSuccess(res, {
       attributes,
-      products: searchResult.products,
+      products: productsWithMatchDetails(searchResult),
       stats: buildProductStats(searchResult.products),
       search: searchResult.meta
     });

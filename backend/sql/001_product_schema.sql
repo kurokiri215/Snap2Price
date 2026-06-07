@@ -21,9 +21,15 @@ CREATE TABLE IF NOT EXISTS products (
   tags TEXT[] NOT NULL DEFAULT '{}',
   attributes JSONB NOT NULL DEFAULT '{}',
   searchable_text TEXT NOT NULL DEFAULT '',
+  search_vector TSVECTOR NOT NULL DEFAULT ''::tsvector,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+ALTER TABLE products ADD COLUMN IF NOT EXISTS search_vector TSVECTOR NOT NULL DEFAULT ''::tsvector;
+UPDATE products
+SET search_vector = to_tsvector('simple', searchable_text)
+WHERE search_vector = ''::tsvector AND searchable_text <> '';
 
 CREATE INDEX IF NOT EXISTS idx_products_category_brand ON products (category, brand);
 CREATE INDEX IF NOT EXISTS idx_products_platform ON products (platform);
@@ -31,6 +37,7 @@ CREATE INDEX IF NOT EXISTS idx_products_price ON products (price);
 CREATE INDEX IF NOT EXISTS idx_products_rating ON products (rating DESC);
 CREATE INDEX IF NOT EXISTS idx_products_sales ON products (sales DESC);
 CREATE INDEX IF NOT EXISTS idx_products_store_type ON products (store_type);
+CREATE INDEX IF NOT EXISTS idx_products_search_vector ON products USING gin (search_vector);
 CREATE INDEX IF NOT EXISTS idx_products_searchable_trgm ON products USING gin (searchable_text gin_trgm_ops);
 CREATE INDEX IF NOT EXISTS idx_products_attributes_gin ON products USING gin (attributes);
 

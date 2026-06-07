@@ -44,6 +44,36 @@ describe('product API', () => {
     ).toBe(true);
   });
 
+  it('keeps phone accessories out of phone handset results', async () => {
+    const response = await request(createApp())
+      .post('/api/v1/product/search')
+      .send({ category: '手机', keywords: ['iPhone'], limit: 30 })
+      .expect(200);
+
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.products.length).toBeGreaterThan(0);
+    expect(
+      response.body.data.products.every(
+        (product: { category: string }) => product.category === '手机'
+      )
+    ).toBe(true);
+  });
+
+  it('can still find phone accessories when the user asks for accessories', async () => {
+    const response = await request(createApp())
+      .post('/api/v1/product/search')
+      .send({ keywords: ['iPhone', 'screen protector'], limit: 10 })
+      .expect(200);
+
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.products.length).toBeGreaterThan(0);
+    expect(
+      response.body.data.products.some(
+        (product: { category: string }) => product.category === '手机配件'
+      )
+    ).toBe(true);
+  });
+
   it('recalls laptop products from natural LLM-style keywords', async () => {
     const response = await request(createApp())
       .post('/api/v1/product/search')

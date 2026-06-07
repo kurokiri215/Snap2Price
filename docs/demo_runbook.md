@@ -15,6 +15,20 @@
 
 ## 2. 启动后端
 
+### 2.1 快速 Demo 模式：不配置 Redis/PostgreSQL
+
+这是评委快速试用的推荐模式。`backend\.env` 使用：
+
+```env
+DATA_SOURCE=mock
+REQUEST_GUARD_STORE=memory
+AI_PROVIDER=mock
+PORT=3000
+API_PREFIX=/api/v1
+```
+
+启动：
+
 ```powershell
 cd D:\AI_byte_class\backend
 npm install
@@ -37,6 +51,76 @@ Invoke-RestMethod http://localhost:3000/api/v1/health
 }
 ```
 
+### 2.2 生产级本地演示模式：PostgreSQL + Redis
+
+该模式用于展示 PostgreSQL 商品数据源和 Redis 分布式请求保护。先启动 Docker Desktop，然后运行：
+
+```powershell
+docker info
+docker volume create ai-byte-postgres-data
+docker run -d --name ai-byte-postgres `
+  -e POSTGRES_PASSWORD=postgres `
+  -e POSTGRES_DB=product_ai `
+  -p 5432:5432 `
+  -v ai-byte-postgres-data:/var/lib/postgresql/data `
+  postgres:16
+
+docker volume create ai-byte-redis-data
+docker run -d --name ai-byte-redis `
+  -p 6379:6379 `
+  -v ai-byte-redis-data:/data `
+  redis:7-alpine redis-server --appendonly yes
+```
+
+如果容器已经创建过，后续只需：
+
+```powershell
+docker start ai-byte-postgres
+docker start ai-byte-redis
+```
+
+如果 Redis 当初没有 `0.0.0.0:6379->6379/tcp` 端口映射，删除并重建 Redis 容器：
+
+```powershell
+docker stop ai-byte-redis
+docker rm ai-byte-redis
+docker run -d --name ai-byte-redis `
+  -p 6379:6379 `
+  -v ai-byte-redis-data:/data `
+  redis:7-alpine redis-server --appendonly yes
+```
+
+初始化 PostgreSQL 并导入商品数据：
+
+```powershell
+cd D:\AI_byte_class
+Get-Content .\backend\sql\001_product_schema.sql | docker exec -i ai-byte-postgres psql -U postgres -d product_ai
+
+cd D:\AI_byte_class\backend
+npm run db:import:mock
+```
+
+`backend\.env` 使用：
+
+```env
+DATA_SOURCE=postgres
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/product_ai
+REQUEST_GUARD_STORE=redis
+REDIS_URL=redis://localhost:6379
+AI_PROVIDER=mock
+PORT=3000
+API_PREFIX=/api/v1
+```
+
+连接检查：
+
+```powershell
+docker ps
+docker exec -it ai-byte-postgres psql -U postgres -d product_ai -c "select count(*) from products;"
+docker exec -it ai-byte-redis redis-cli ping
+Invoke-RestMethod http://localhost:3000/api/v1/health
+```
+
 ---
 
 ## 3. 启动 Flutter Web
@@ -49,6 +133,36 @@ flutter pub get
 flutter analyze
 flutter run -d chrome
 ```
+
+### 3.1 Android 模拟器验收注意事项
+
+Android 模拟器连接本机后端时不能使用 `localhost`，需要使用宿主机映射地址 `10.0.2.2`：
+
+```powershell
+cd D:\AI_byte_class\flutter_app
+flutter run -d <emulator-id> --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
+```
+
+查看设备 ID：
+
+```powershell
+flutter devices
+```
+
+如果 `flutter run` 在点击“拍照”后出现 `Lost connection to device`，优先按以下方式规避：
+
+1. Android 模拟器验收使用“选择图片/相册”入口，不使用“拍照”入口。
+2. 真机验收再验证“拍照”入口。
+3. 避免使用 Android 预览版或过新的模拟器镜像，建议使用稳定版 API 34/35 Google APIs 镜像。
+4. 断联后重启 ADB 和模拟器：
+
+```powershell
+adb kill-server
+adb start-server
+flutter devices
+```
+
+本项目日志中出现的 `Implicit URI read/write grant for ImageCapture action will be discontinued` 来自 `image_picker_android` 调用系统相机 Intent 的兼容警告；它不是后端连接错误。若评审现场只使用模拟器，推荐固定使用相册图片完成识别闭环。
 
 ---
 

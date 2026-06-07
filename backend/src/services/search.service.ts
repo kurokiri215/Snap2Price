@@ -1,5 +1,11 @@
 import type { DataSource, SearchParams } from '../data/sources/interface.js';
 import type { Product } from '../schemas/product.js';
+import {
+  applyCategoryLexiconGuard,
+  CATEGORY_LEXICON_RULES,
+  categoryIntentCompatibilityScore
+} from './categoryLexicon.service.js';
+import { expandSearchKeywords, normalizeKeyword } from './searchKeyword.service.js';
 
 export interface ProductSearchOptions {
   softAttributes?: boolean;
@@ -22,6 +28,13 @@ export interface ProductSearchResult {
   };
 }
 
+export interface ProductWithMatchDetails extends Product {
+  match: {
+    score: number;
+    reasons: string[];
+  };
+}
+
 interface FieldTerm {
   field: keyof SearchableFields;
   value: string;
@@ -35,7 +48,6 @@ interface SearchableFields {
   brand: string;
   model: string;
   color: string;
-  tags: string;
   description: string;
   attributes: string;
 }
@@ -46,51 +58,53 @@ const FIELD_WEIGHTS: Record<keyof SearchableFields, number> = {
   brand: 4,
   model: 4,
   color: 2,
-  tags: 2,
   description: 1,
   attributes: 1
 };
 
+const FIELD_LABELS: Record<keyof SearchableFields, string> = {
+  title: '商品标题',
+  category: '商品类目',
+  brand: '品牌',
+  model: '型号',
+  color: '颜色',
+  description: '商品描述',
+  attributes: '商品属性'
+};
+
 const HARD_FILTER_FIELDS = ['category', 'brand', 'model', 'color'] as const;
 
-const keywordSynonyms: Record<string, string[]> = {
-  手机: ['智能手机', '电话', '移动电话', 'iphone', '安卓机'],
-  电脑: ['笔记本', '笔记本电脑', 'laptop', '计算机'],
-  鞋服: ['鞋', '鞋子', '运动鞋', '板鞋', '跑鞋', '服饰'],
-  耳机: ['蓝牙耳机', '无线耳机', 'headphone', 'earbuds'],
-  相机: ['摄影', '摄像机', '单反', '微单'],
-  护肤: ['护肤品', '面霜', '精华', '化妆品'],
-  Apple: ['苹果', 'iphone', 'ipad', 'macbook'],
-  华为: ['huawei'],
-  小米: ['xiaomi', 'redmi', '红米'],
-  联想: ['lenovo'],
-  黑色: ['黑', '雅黑'],
-  白色: ['白', '象牙白'],
-  蓝色: ['蓝'],
-  绿色: ['绿'],
-  红色: ['红']
-};
+const BRAND_KEYWORD_RULES: Array<{ brand: string; terms: string[] }> = [
+  { brand: 'Apple', terms: ['apple', '苹果'] },
+  { brand: '华为', terms: ['huawei', '华为'] },
+  { brand: '小米', terms: ['xiaomi', 'redmi', '小米', '红米'] },
+  { brand: '联想', terms: ['lenovo', '联想'] }
+];
 
 export async function searchProductsWithScoring(
   dataSource: DataSource,
   params: SearchParams,
   options: ProductSearchOptions = {}
 ): Promise<ProductSearchResult> {
-  const limit = params.limit ?? 50;
-  const candidates = await dataSource.search(buildCandidateParams(params));
-  const hardParams = options.softAttributes ? stripAttributeFilters(params) : params;
-  const hardFiltered = applyHardFilters(candidates, hardParams);
-  const scored = scoreProducts(hardFiltered, params);
+  const effectiveParams = applyKeywordIntentFilters(params);
+  const limit = effectiveParams.limit ?? 50;
+  const candidates = await dataSource.search(buildCandidateParams(effectiveParams));
+  const hardParams = options.softAttributes ? stripAttributeFilters(effectiveParams) : effectiveParams;
+  const hardFiltered = applyCategoryLexiconGuard(applyHardFilters(candidates, hardParams), effectiveParams);
+  const scored = scoreProducts(hardFiltered, effectiveParams);
   const minResults = options.minResultsBeforeRelax ?? Math.min(limit, 8);
 
-  if (scored.length >= minResults || !hasRelaxableFilters(params)) {
+  if (scored.length >= minResults || !hasRelaxableFilters(effectiveParams)) {
     return buildResult(scored, limit, 'full-query', false, []);
   }
 
-  const relaxedAttempts = buildRelaxedAttempts(params, options.softAttributes ?? false);
+  const relaxedAttempts = buildRelaxedAttempts(effectiveParams, options.softAttributes ?? false);
   for (const attempt of relaxedAttempts) {
     const attemptHardParams = options.softAttributes ? stripAttributeFilters(attempt.params) : attempt.params;
-    const attemptCandidates = applyHardFilters(candidates, attemptHardParams);
+    const attemptCandidates = applyCategoryLexiconGuard(
+      applyHardFilters(candidates, attemptHardParams),
+      attempt.params
+    );
     const attemptScored = scoreProducts(attemptCandidates, attempt.params);
 
     if (attemptScored.length > scored.length || attemptScored.length >= minResults) {
@@ -99,6 +113,90 @@ export async function searchProductsWithScoring(
   }
 
   return buildResult(scored, limit, 'full-query', false, []);
+}
+
+function applyKeywordIntentFilters(params: SearchParams): SearchParams {
+  const inferredCategory = params.category ? null : inferPrimaryCategory(params);
+  const inferredBrand = params.brand ? null : inferBrand(params);
+
+  if (!inferredCategory && !inferredBrand) return params;
+
+  return {
+    ...params,
+    category: params.category ?? inferredCategory ?? undefined,
+    brand: params.brand ?? inferredBrand ?? undefined
+  };
+}
+
+function inferPrimaryCategory(params: SearchParams): string | null {
+  const terms = buildRawIntentTerms(params);
+  if (terms.length === 0) return null;
+
+  const matchedRules = CATEGORY_LEXICON_RULES.filter((rule) => {
+    const wantsPrimary = terms.some((term) =>
+      term === normalizeKeyword(rule.primaryCategory) ||
+      rule.primaryTerms.some((primaryTerm) => term.includes(normalizeKeyword(primaryTerm)))
+    );
+    const wantsSecondary = terms.some((term) =>
+      rule.secondaryCategories.some((category) => term === normalizeKeyword(category)) ||
+      rule.secondaryTerms.some((secondaryTerm) => term.includes(normalizeKeyword(secondaryTerm)))
+    );
+
+    return wantsPrimary && !wantsSecondary;
+  });
+
+  return matchedRules.length === 1 ? matchedRules[0].primaryCategory : null;
+}
+
+function inferBrand(params: SearchParams): string | null {
+  if (hasSecondaryCategoryIntent(params)) return null;
+
+  const terms = buildRawIntentTerms(params);
+  const matchedBrands = BRAND_KEYWORD_RULES
+    .filter((rule) => rule.terms.some((brandTerm) => terms.includes(normalizeKeyword(brandTerm))))
+    .map((rule) => rule.brand);
+  const uniqueBrands = [...new Set(matchedBrands)];
+
+  return uniqueBrands.length === 1 ? uniqueBrands[0] : null;
+}
+
+function hasSecondaryCategoryIntent(params: SearchParams): boolean {
+  const terms = buildRawIntentTerms(params);
+
+  return CATEGORY_LEXICON_RULES.some((rule) =>
+    terms.some((term) =>
+      rule.secondaryCategories.some((category) => term === normalizeKeyword(category)) ||
+      rule.secondaryTerms.some((secondaryTerm) => term.includes(normalizeKeyword(secondaryTerm)))
+    )
+  );
+}
+
+function buildRawIntentTerms(params: SearchParams): string[] {
+  const rawValues = [
+    params.category,
+    params.brand,
+    params.model,
+    ...(params.keywords ?? [])
+  ].filter((value): value is string => Boolean(value));
+
+  return [
+    ...rawValues.map(normalizeKeyword),
+    ...rawValues.flatMap((value) => value.split(/\s+/).map(normalizeKeyword))
+  ]
+    .map(normalizeKeyword)
+    .filter(Boolean);
+}
+
+export function productsWithMatchDetails(
+  result: ProductSearchResult
+): ProductWithMatchDetails[] {
+  return result.matches.map((match) => ({
+    ...match.product,
+    match: {
+      score: Number(match.score.toFixed(2)),
+      reasons: match.reasons.slice(0, 4)
+    }
+  }));
 }
 
 function buildCandidateParams(params: SearchParams): SearchParams {
@@ -142,7 +240,7 @@ function scoreProducts(products: Product[], params: SearchParams): ProductSearch
     return products.map((product) => ({
       product,
       score: businessScore(product),
-      reasons: ['无关键词约束，按评分、销量和价格排序']
+      reasons: ['当前没有关键词约束，优先参考评分、销量和店铺类型排序']
     }));
   }
 
@@ -163,14 +261,23 @@ function scoreProduct(product: Product, terms: FieldTerm[]): ProductSearchMatch 
 
     const weightedScore = term.weight * matchScore;
     score += weightedScore;
-    reasons.push(`${term.label} 匹配 ${term.field} (+${weightedScore.toFixed(1)})`);
+    reasons.push(`${term.label}匹配${FIELD_LABELS[term.field]}`);
   }
+
+  const finalScore =
+    score > 0
+      ? score + businessScore(product) + intentCompatibilityScore(product, terms)
+      : 0;
 
   return {
     product,
-    score: score + businessScore(product),
+    score: finalScore,
     reasons
   };
+}
+
+function intentCompatibilityScore(product: Product, terms: FieldTerm[]): number {
+  return categoryIntentCompatibilityScore(product, terms.map((term) => term.value));
 }
 
 function buildQueryTerms(params: SearchParams): FieldTerm[] {
@@ -181,12 +288,11 @@ function buildQueryTerms(params: SearchParams): FieldTerm[] {
   addFieldTerm(terms, 'model', params.model, '型号');
   addFieldTerm(terms, 'color', params.color, '颜色');
 
-  for (const keyword of expandKeywords(params.keywords ?? [])) {
+  for (const keyword of expandSearchKeywords(params.keywords ?? [])) {
     addFieldTerm(terms, 'title', keyword, '关键词');
     addFieldTerm(terms, 'category', keyword, '关键词', FIELD_WEIGHTS.category + 3);
     addFieldTerm(terms, 'brand', keyword, '关键词');
     addFieldTerm(terms, 'model', keyword, '关键词');
-    addFieldTerm(terms, 'tags', keyword, '关键词');
     addFieldTerm(terms, 'description', keyword, '关键词');
     addFieldTerm(terms, 'attributes', keyword, '关键词');
   }
@@ -219,7 +325,6 @@ function buildSearchableFields(product: Product): SearchableFields {
     brand: normalize(product.brand),
     model: normalize(product.model),
     color: normalize(product.color),
-    tags: normalize(product.tags.join(' ')),
     description: normalize(`${product.title} ${product.store.name}`),
     attributes: normalize(Object.values(product.attributes).join(' '))
   };
@@ -314,25 +419,6 @@ function normalize(value: string | null | undefined): string {
     .toLowerCase()
     .replace(/\s+/g, '')
     .replace(/[^\p{L}\p{N}]+/gu, '');
-}
-
-function expandKeywords(values: string[]): string[] {
-  const expanded = values.flatMap((value) => {
-    const normalized = normalize(value);
-    if (!normalized) return [];
-
-    const directSynonyms = keywordSynonyms[value] ?? keywordSynonyms[normalized] ?? [];
-    const reverseSynonyms = Object.entries(keywordSynonyms)
-      .filter(([canonical, synonyms]) => {
-        const normalizedSynonyms = synonyms.map(normalize);
-        return normalize(canonical) === normalized || normalizedSynonyms.includes(normalized);
-      })
-      .flatMap(([canonical, synonyms]) => [canonical, ...synonyms]);
-
-    return [value, normalized, ...directSynonyms, ...reverseSynonyms].map(normalize);
-  });
-
-  return [...new Set(expanded.filter(Boolean))];
 }
 
 function tokenSimilarity(left: string, right: string): number {

@@ -15,6 +15,10 @@ const platformLabels = { taobao: '淘宝', jd: '京东', pdd: '拼多多' };
 const storeTypes = ['official', 'flagship', 'regular'];
 
 const categoryMap = [
+  [/laptop bag|laptop sleeve|briefcase|keyboard|wireless mouse|bluetooth mouse|gaming mouse|computer mouse|usb mouse|optical mouse|wired mouse|compact mouse|mouse pad|usb hub|docking station|cooling pad/i, '电脑配件'],
+  [/mobile case|phone case|screen guard|screen protector|tempered glass|phone cover/i, '手机配件'],
+  [/watch case|watch strap|watch band|charger|charging cable|adapter|tablet case|ipad case/i, '数码配件'],
+  [/belt|sock|scarf|glove|cap|hat/i, '服饰配件'],
   [/backpack|bag|clutch|wallet|trolley|duffel/i, '箱包'],
   [/shoe|boot|sandal|flip-flop|runner|flat|heel/i, '鞋服'],
   [/shirt|dress|jean|top|kurta|saree|trouser|short|jacket|sweater|sweatshirt|tshirt|skirt|bodysuit|innerwear|bra|brief|boxer|robe|scarf|glove|cap/i, '鞋服'],
@@ -96,7 +100,6 @@ function convertRow(row) {
   const category = mapCategory(sourceCategory, description);
   const specs = parseSpecs(row.product_specifications);
   const details = parseJsonObject(row.product_details);
-  const tags = buildTags(row, category, sourceCategory, specs);
 
   return {
     id: stableUuid(`kaggle:${row.product_id}`),
@@ -118,7 +121,7 @@ function convertRow(row) {
       type: storeType,
       rating: clamp((Number(row.rating) || 4.2) + 0.1, 0, 5)
     },
-    tags,
+    tags: [],
     attributes: {
       source: 'kaggle_ecommerce',
       source_product_id: String(row.product_id),
@@ -211,22 +214,6 @@ function inferModel(description, brand) {
 function inferSales(ratingsCount) {
   const reviews = Number(ratingsCount) || 0;
   return Math.max(20, Math.round(reviews * 8 + hashNumber(String(ratingsCount), 2000)));
-}
-
-function buildTags(row, category, sourceCategory, specs) {
-  return [
-    category,
-    sourceCategory,
-    specs.Material,
-    specs.Occasion,
-    specs['Print or Pattern Type'],
-    row.discount ? `${row.discount}% off` : null,
-    Number(row.rating) >= 4.5 ? '高评分' : null,
-    Number(row.ratings_count) >= 500 ? '热销' : null
-  ]
-    .map(cleanText)
-    .filter(Boolean)
-    .slice(0, 8);
 }
 
 function parseSpecs(value) {

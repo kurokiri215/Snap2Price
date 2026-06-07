@@ -18,7 +18,7 @@ node scripts/generate_mock_data.mjs
 - 数量：120 条商品
 - 平台：`taobao`、`jd`、`pdd`，每个平台 40 条
 - 类目：手机、电脑、鞋服、家电、数码、美妆
-- 字段：与 `Product` 模型保持一致，包含平台、标题、类目、品牌、型号、价格、原价、颜色、图片 URL、销量、评分、店铺、标签、扩展属性
+- 字段：与 `Product` 模型保持一致，包含平台、标题、类目、品牌、型号、价格、原价、颜色、图片 URL、销量、评分、店铺、扩展属性；`tags` 保留为空数组用于兼容历史 Schema，不再模拟不存在的标签
 
 后续 P1 阶段将由 `MockDataSource` 读取该文件，并支持关键词、类目、品牌、价格、颜色等筛选。
 
@@ -60,17 +60,18 @@ node scripts/generate_mock_data.mjs
 
 转换策略：
 
-- `discount_price` / `actual_price` 以 INR 解析，并按 `INR_TO_CNY`（默认 0.087）换算为本地演示人民币价格。
+- `discount_price` / `actual_price` 以 INR 解析，并按 `INR_TO_CNY`（默认 0.087）换算为本地演示人民币价格；该价格来自公开样例数据换算，不代表淘宝、京东、拼多多实时价格。
 - `name` 作为标题主来源，`image` 保留为商品图片 URL，`link`、原始评分、评论数和原始价格保存在 `attributes` 中。
-- 数据集没有可直接使用的业务类目，脚本基于标题规则推断 `手机`、`电脑`、`数码`、`家电`。
-- 平台、店铺类型、销量使用稳定哈希补齐，保证重复导入结果稳定。
+- 数据集没有可直接使用的业务类目，脚本基于标题规则推断 `手机`、`手机配件`、`电脑`、`电脑配件`、`数码`、`数码配件`、`服饰配件`、`家电` 等；该规则只用于排除明显不合理的演示结果，避免配件类商品归入对应主品类目。
+- 数据集没有真实商品标签字段，导入脚本不再生成 `热销`、`高评分`、`入门价位` 等模拟标签。
+- 平台、店铺类型、销量使用稳定哈希补齐，保证重复导入结果稳定；这些字段只用于本地跨平台比价演示。
 - 默认导入 2500 条，可用 `IMPORT_LIMIT` 调整。
 
 当前导入结果：
 
 - Amazon Electronics 导入商品：2500 条。
 - 合并后 `data/mock_products.json` 商品总数：3620 条。
-- Amazon Electronics 类目分布：手机 508、电脑 365、数码 1416、家电 211。
+- 当前合并类目分布：手机 279、手机配件 340、电脑 157、电脑配件 165、数码 1192、数码配件 259、鞋服 827、服饰配件 11、家电 206，其余为箱包、家居、美妆、饰品等演示类目。
 - 原始数据目录 `data/external/` 和中间结果 `data/processed/` 继续被 `.gitignore` 排除；仓库只保留转换脚本与演示用 `data/mock_products.json`。
 
 ---
@@ -100,7 +101,7 @@ interface Product {
     type: 'official' | 'flagship' | 'regular'; // 店铺类型
     rating: number;                // 店铺评分
   };
-  tags: string[];                  // 标签（热销、新品等）
+  tags: string[];                  // 保留兼容字段；当前演示数据不模拟不存在的标签
   attributes: Record<string, string>; // 其他属性
 }
 ```
@@ -305,7 +306,6 @@ const productTemplates = [
 
 const platforms = ['taobao', 'jd', 'pdd'];
 const storeTypes = ['official', 'flagship', 'regular'];
-const tags = ['热销', '新品', '包邮', '正品', '促销', '限时特惠', '好评如潮', '爆款'];
 ```
 
 ### 4.2 数据生成函数
@@ -340,7 +340,7 @@ function generateProduct(template: ProductTemplate, platform: string): Product {
       type: storeType,
       rating: randomFloat(4.5, 5.0)
     },
-    tags: randomSample(tags, 3),
+    tags: [], // 不模拟原始数据不存在的标签
     attributes: generateAttributes(template)
   };
 }
@@ -445,8 +445,7 @@ class MockDataSource implements DataSource {
         params.keywords.some(k =>
           p.title.includes(k) ||
           p.brand?.includes(k) ||
-          p.model?.includes(k) ||
-          p.tags.includes(k)
+          p.model?.includes(k)
         )
       );
     }
@@ -486,11 +485,13 @@ class MockDataSource implements DataSource {
 - 字符 bigram 相似度：当字面包含失败时，使用字符片段相似度做兜底召回。
 - 精确筛选仍保留：`category`、`brand`、`color`、价格、评分、店铺类型仍按结构化字段过滤，避免召回过宽。
 
-该方案用于本地 Mock 演示。后续真实数据源可替换为搜索引擎、数据库全文检索、向量召回或类目词表聚类服务。
+该方案用于本地 Mock 演示，只承担基础容错和明显异常结果过滤，不代表优秀召回能力。当前已补充类目词表护栏，集中维护主品类、配件类目、主品词和配件词；后续真实数据源仍可继续升级为独立搜索引擎、向量召回或商品知识库。
 
 ### 2026-05-28 更新：SearchService 召回 + 评分 + 硬过滤检索策略
 
 真实商品数据集通常只有 `title`、`category`、`brand`、`description`、`specifications`、价格和图片，不一定提供 `keywords` 标签。因此后续检索不能依赖数据源自带关键词字段，而应把 LLM 识别结果中的 `keywords` 理解为用户意图和召回线索。
+
+当前 SearchService 的规则匹配、同义词和放宽策略主要用于本地演示闭环、用户可解释性和异常结果防护。它不能替代生产级搜索召回；如果要提升真实召回质量，应继续接入向量召回、商品知识库和行为反馈。PostgreSQL 数据源已先补齐 `tsvector` 全文检索和 `pg_trgm` 模糊搜索，用于演示更合理的数据库候选召回。
 
 已新增 `backend/src/services/search.service.ts`，目标架构：
 
@@ -516,7 +517,6 @@ type SearchMatch = {
 - `brand`：权重 4。
 - `model`：权重 4。
 - `color`：权重 2。
-- `tags`：权重 2，如果数据源有该字段则使用。
 - `description`：权重 1。
 - `attributes/specifications`：权重 1。
 
@@ -624,7 +624,10 @@ async function cacheRecognition(imageHash: string, attributes: ProductAttributes
 |-----|------|
 | 商品主数据 | 已提供 `backend/sql/001_product_schema.sql`，包含 `products` 和 `recognition_sessions` 表 |
 | 常用查询 | SQL 脚本已建立 `category + brand`、`price`、`rating`、`sales`、`platform`、`store_type` 等索引，匹配当前筛选条件 |
-| 模糊搜索 | SQL 脚本启用 `pg_trgm`，并为 `searchable_text` 建立 GIN trigram 索引，承接标题、品牌、型号、标签和属性召回 |
+| 全文检索 | `products.search_vector` 使用 `to_tsvector('simple', searchable_text)` 写入，并建立 GIN 索引，承接标题、品牌、型号、类目和属性关键词召回 |
+| 模糊搜索 | SQL 脚本启用 `pg_trgm`，并为 `searchable_text` 建立 GIN trigram 索引，作为拼写差异、英文短语和近似标题的兜底 |
+| 关键词扩展 | `searchKeyword.service.ts` 统一维护同义词、短语拆分和类目词表扩展，Mock 与 PostgreSQL 数据源复用同一套召回预处理；扩展词只用于检索，不写回商品字段，不伪造原始数据标签 |
+| 类目词表护栏 | `categoryLexicon.service.ts` 维护主品类、配件类目和常见意图词，SearchService 在评分前排除明显不合理的主品/配件结果 |
 | 相似推荐 | 可在后续引入 embedding 向量，作为 SearchService 的候选召回方式之一 |
 | 热点缓存 | Redis 已先用于分布式请求保护；后续可继续复用同一 Redis 部署缓存热门类目、识别结果、筛选结果摘要和会话上下文 |
 | 数据导入 | 保持 `data/external/` 与 `data/processed/` 不提交，只提交合法转换脚本和演示数据 |
@@ -633,7 +636,7 @@ async function cacheRecognition(imageHash: string, attributes: ProductAttributes
 
 ### 8.3 当前实现边界
 
-- 已实现：索引化内存商品目录、统一检索服务、请求 `limit` 约束、PostgreSQL 建表与索引 SQL、`PostgresDataSource`、Mock 数据导入 PostgreSQL 脚本。
+- 已实现：索引化内存商品目录、统一检索服务、类目词表护栏、请求 `limit` 约束、PostgreSQL 建表与索引 SQL、全文检索、trigram 模糊搜索、`PostgresDataSource`、Mock 数据导入 PostgreSQL 脚本。
 - 默认仍使用 `DATA_SOURCE=mock`，保证评委无需安装 PostgreSQL 也能快速试用。
 - 设置 `DATA_SOURCE=postgres` 或请求体 `runtime.dataSource=postgres` 后，后端通过 PostgreSQL 查询商品。
 
@@ -643,6 +646,8 @@ async function cacheRecognition(imageHash: string, attributes: ProductAttributes
 cd backend
 npm run db:import:mock
 ```
+
+如果本地数据库已经建过旧版表，需要先重新执行 `backend/sql/001_product_schema.sql`，让 `products.search_vector` 和全文索引生效，然后再重新导入 Mock 商品。
 
 运行时切换：
 

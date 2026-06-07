@@ -44,8 +44,6 @@ const storeTypes = [
   { id: 'regular', label: '专营店' }
 ];
 
-const tags = ['热销', '新品', '正品', '包邮', '限时优惠', '好评如潮', '性价比', '同款低价'];
-
 const templates = [
   {
     category: '手机',
@@ -154,7 +152,7 @@ function createProduct(template, platform, index) {
       type: storeType.id,
       rating: floatInRange(4.4, 5.0, 1)
     },
-    tags: pickMany(tags, 3),
+    tags: [],
     attributes: {
       platform_label: platform.label,
       warranty: storeType.id === 'regular' ? '店铺保修' : '官方保修',
@@ -178,4 +176,3 @@ writeFileSync(outputPath, `${JSON.stringify(products, null, 2)}\n`, 'utf8');
 
 console.log(`Generated ${products.length} mock products at ${outputPath}`);
 console.log(JSON.stringify({ platforms: platformStats(products) }, null, 2));
-

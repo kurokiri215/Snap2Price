@@ -117,7 +117,7 @@ function createStores(options: RequestGuardOptions): {
     };
   }
 
-  if (env.REQUEST_GUARD_STORE === 'redis') {
+  if (env.REQUEST_GUARD_STORE === 'redis' && env.NODE_ENV !== 'test') {
     if (!env.REDIS_URL) {
       throw new Error('REDIS_URL is required when REQUEST_GUARD_STORE=redis');
     }

@@ -126,7 +126,6 @@ function convertRow(row) {
     actualPriceInr && actualPriceInr > priceInr ? Math.round(actualPriceInr * inrToCny) : null;
   const rating = clamp(Number(row.ratings) || 4.1, 0, 5);
   const reviewCount = parseCount(row.no_of_ratings);
-  const tags = buildTags({ title, category, brand, rating, reviewCount, priceInr, actualPriceInr });
 
   return {
     id: stableUuid(`amazon_electronics:${sourceKey}`),
@@ -148,7 +147,7 @@ function convertRow(row) {
       type: storeType,
       rating: clamp(rating + 0.15, 0, 5)
     },
-    tags,
+    tags: [],
     attributes: {
       source: 'amazon_electronics',
       source_product_key: sourceKey,
@@ -166,6 +165,15 @@ function convertRow(row) {
 
 function inferCategory(title) {
   const text = title.toLowerCase();
+  if (isPhoneAccessory(text)) {
+    return '手机配件';
+  }
+  if (isComputerAccessory(text)) {
+    return '电脑配件';
+  }
+  if (isDigitalAccessory(text)) {
+    return '数码配件';
+  }
   if (
     /\b(phone|smartphone|iphone|galaxy m|galaxy s|redmi|oneplus|realme|narzo|oppo|vivo|moto g|mobile)\b/.test(text)
   ) {
@@ -178,6 +186,18 @@ function inferCategory(title) {
     return '家电';
   }
   return '数码';
+}
+
+function isPhoneAccessory(text) {
+  return /\b(screen protector|tempered glass|screen guard|camera lens protector|lens protector|case|cover|holder|stand|mount|bumper|watch case)\b/.test(text);
+}
+
+function isComputerAccessory(text) {
+  return /\b(laptop bag|laptop briefcase|laptop sleeve|notebook sleeve|keyboard|wireless mouse|bluetooth mouse|gaming mouse|computer mouse|usb mouse|optical mouse|wired mouse|compact mouse|mousepad|mouse pad|cooling pad|usb hub|docking station|laptop stand)\b/.test(text);
+}
+
+function isDigitalAccessory(text) {
+  return /\b(watch case|watch band|watch strap|camera lens protector|charger|charging cable|usb cable|adapter|tablet case|ipad case|ipad cover)\b/.test(text);
 }
 
 function inferBrand(title) {
@@ -217,34 +237,6 @@ function inferStoreType(brand, sourceKey) {
     return pickStable(['official', 'flagship', 'regular'], sourceKey);
   }
   return pickStable(storeTypes, sourceKey);
-}
-
-function buildTags({ title, category, brand, rating, reviewCount, priceInr, actualPriceInr }) {
-  const discount =
-    actualPriceInr && actualPriceInr > priceInr ? `${Math.round((1 - priceInr / actualPriceInr) * 100)}% off` : null;
-  return [
-    category,
-    brand,
-    inferDeviceTag(title),
-    rating >= 4.4 ? '高评分' : null,
-    reviewCount >= 10000 ? '热销' : null,
-    discount,
-    priceInr <= 2000 ? '入门价位' : null
-  ]
-    .map(cleanText)
-    .filter(Boolean)
-    .slice(0, 8);
-}
-
-function inferDeviceTag(title) {
-  const text = title.toLowerCase();
-  if (/\b(earbuds|earphones|headphones|airpods)\b/.test(text)) return '耳机';
-  if (/\b(smart watch|watch)\b/.test(text)) return '智能手表';
-  if (/\b(adapter|charger|cable|power bank)\b/.test(text)) return '配件';
-  if (/\b(laptop|macbook|notebook)\b/.test(text)) return '笔记本';
-  if (/\b(phone|iphone|smartphone|mobile)\b/.test(text)) return '智能手机';
-  if (/\b(tablet|ipad)\b/.test(text)) return '平板';
-  return '电子产品';
 }
 
 function parseCsv(value) {

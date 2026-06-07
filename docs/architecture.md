@@ -153,7 +153,7 @@
 
 | 场景 | 当前实现 | 生产演进 |
 |-----|---------|---------|
-| 商品检索 | `SearchService` 统一召回、评分、硬过滤和逐级放宽；接口 `limit` 最大 100，避免一次请求拉取过多结果 | PostgreSQL 组合索引、全文检索或向量召回；按类目/品牌/平台分区或分表 |
+| 商品检索 | `SearchService` 统一评分、硬过滤、逐级放宽和类目词表护栏；Mock 使用内存索引，PostgreSQL 使用组合索引、`tsvector` 全文检索和 `pg_trgm` 模糊搜索收窄候选；接口 `limit` 最大 100，避免一次请求拉取过多结果 | 向量召回、独立搜索服务、商品知识库；按类目/品牌/平台分区或分表 |
 | Mock 数据读取 | `MockDataSource` 启动时加载 JSON，并由 `ProductCatalog` 建立类目、品牌、颜色和店铺类型索引，避免每次请求从全量数组做纯线性过滤 | 数据导入 PostgreSQL，热点结果走 Redis 缓存 |
 | 图片识别 | Express JSON body 限制 8MB，避免超大 base64 压垮服务 | 图片上传到对象存储，后端只接收文件 key 或临时 URL |
 | 高成本 AI 请求 | `/product/recognize` 独立更严格限流，可通过 `REQUEST_GUARD_STORE=redis` 切换为 Redis 分布式限流 | AI 调用队列、超时、重试、熔断、降级 Mock/规则策略 |

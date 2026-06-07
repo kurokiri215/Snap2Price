@@ -1,5 +1,6 @@
 import type { Product } from '../schemas/product.js';
 import type { SearchParams } from './sources/interface.js';
+import { expandSearchKeywords } from '../services/searchKeyword.service.js';
 
 type ProductIndex = Map<string, Set<string>>;
 
@@ -28,7 +29,7 @@ export class ProductCatalog {
 
   search(params: SearchParams): Product[] {
     const candidateIds = this.resolveCandidateIds(params);
-    const keywords = expandKeywords(params.keywords ?? []);
+    const keywords = expandSearchKeywords(params.keywords ?? []);
     const results: Product[] = [];
 
     for (const id of candidateIds) {
@@ -114,7 +115,6 @@ function buildSearchText(product: Product): string {
       product.brand,
       product.model,
       product.color,
-      ...product.tags,
       ...Object.values(product.attributes)
     ]
       .filter(Boolean)
@@ -128,43 +128,6 @@ function normalize(value: string | null | undefined): string {
     .toLowerCase()
     .replace(/\s+/g, '')
     .replace(/[^\p{L}\p{N}]+/gu, '');
-}
-
-const keywordSynonyms: Record<string, string[]> = {
-  手机: ['智能手机', '电话', '移动电话', 'iphone', '安卓机'],
-  电脑: ['笔记本', '笔记本电脑', 'laptop', '计算机'],
-  鞋服: ['鞋', '鞋子', '运动鞋', '板鞋', '跑鞋', '服饰'],
-  耳机: ['蓝牙耳机', '无线耳机', 'headphone', 'earbuds'],
-  相机: ['摄影', '摄像机', '单反', '微单'],
-  护肤: ['护肤品', '面霜', '精华', '化妆品'],
-  Apple: ['苹果', 'iphone', 'ipad', 'macbook'],
-  华为: ['huawei'],
-  小米: ['xiaomi', 'redmi', '红米'],
-  联想: ['lenovo'],
-  黑色: ['黑', '雅黑'],
-  白色: ['白', '象牙白'],
-  蓝色: ['蓝'],
-  绿色: ['绿'],
-  红色: ['红']
-};
-
-function expandKeywords(values: string[]): string[] {
-  const expanded = values.flatMap((value) => {
-    const normalized = normalize(value);
-    if (!normalized) return [];
-
-    const directSynonyms = keywordSynonyms[value] ?? keywordSynonyms[normalized] ?? [];
-    const reverseSynonyms = Object.entries(keywordSynonyms)
-      .filter(([canonical, synonyms]) => {
-        const normalizedSynonyms = synonyms.map(normalize);
-        return normalize(canonical) === normalized || normalizedSynonyms.includes(normalized);
-      })
-      .flatMap(([canonical, synonyms]) => [canonical, ...synonyms]);
-
-    return [value, normalized, ...directSynonyms, ...reverseSynonyms].map(normalize);
-  });
-
-  return [...new Set(expanded.filter(Boolean))];
 }
 
 function matchesKeyword(haystack: string, keyword: string): boolean {

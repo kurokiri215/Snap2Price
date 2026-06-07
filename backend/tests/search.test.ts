@@ -7,7 +7,7 @@ import { searchProductsWithScoring } from '../src/services/search.service.js';
 const products: Product[] = [
   makeProduct({
     id: '00000000-0000-4000-8000-000000000001',
-    title: 'Apple iPhone 15 blue phone',
+    title: 'Apple iPhone 15 blue smartphone',
     category: 'phone',
     brand: 'Apple',
     model: 'iPhone 15',
@@ -27,13 +27,53 @@ const products: Product[] = [
   }),
   makeProduct({
     id: '00000000-0000-4000-8000-000000000003',
-    title: 'Budget Android phone',
+    title: 'Budget Android smartphone',
     category: 'phone',
     brand: 'Acme',
     model: 'A1',
     color: 'black',
     price: 999,
-    tags: ['smartphone', 'android']
+    tags: []
+  }),
+  makeProduct({
+    id: '00000000-0000-4000-8000-000000000004',
+    title: 'Apple MacBook Air 13 laptop',
+    category: '电脑',
+    brand: 'Apple',
+    model: 'MacBook Air',
+    color: 'silver',
+    price: 7999,
+    tags: []
+  }),
+  makeProduct({
+    id: '00000000-0000-4000-8000-000000000005',
+    title: 'Protective laptop sleeve for MacBook Air',
+    category: '电脑配件',
+    brand: 'Acme',
+    model: 'Laptop Sleeve',
+    color: 'black',
+    price: 99,
+    tags: []
+  }),
+  makeProduct({
+    id: '00000000-0000-4000-8000-000000000006',
+    title: 'Smart watch with health tracking',
+    category: '数码',
+    brand: 'Acme',
+    model: 'Watch Pro',
+    color: 'black',
+    price: 899,
+    tags: []
+  }),
+  makeProduct({
+    id: '00000000-0000-4000-8000-000000000007',
+    title: 'Silicone watch strap for smart watch',
+    category: '数码配件',
+    brand: 'Acme',
+    model: 'Watch Strap',
+    color: 'black',
+    price: 39,
+    tags: []
   })
 ];
 
@@ -83,6 +123,48 @@ describe('searchProductsWithScoring', () => {
 
     expect(result.products).toHaveLength(1);
     expect(result.products[0].brand).toBe('Acme');
+  });
+
+  it('ranks primary products above accessories across categories', async () => {
+    const computerResult = await searchProductsWithScoring(
+      dataSource,
+      {
+        category: '电脑',
+        keywords: ['MacBook'],
+        limit: 5
+      },
+      { softAttributes: true }
+    );
+
+    expect(computerResult.products[0].category).toBe('电脑');
+
+    const digitalResult = await searchProductsWithScoring(
+      dataSource,
+      {
+        category: '数码',
+        keywords: ['watch'],
+        limit: 5
+      },
+      { softAttributes: true }
+    );
+
+    expect(digitalResult.products[0].category).toBe('数码');
+  });
+
+  it('ranks accessories higher when accessory intent is explicit', async () => {
+    const computerAccessoryResult = await searchProductsWithScoring(dataSource, {
+      keywords: ['laptop sleeve'],
+      limit: 5
+    });
+
+    expect(computerAccessoryResult.products[0].category).toBe('电脑配件');
+
+    const digitalAccessoryResult = await searchProductsWithScoring(dataSource, {
+      keywords: ['watch strap'],
+      limit: 5
+    });
+
+    expect(digitalAccessoryResult.products[0].category).toBe('数码配件');
   });
 });
 

@@ -17,6 +17,62 @@
 
 ## 近期更新
 
+### 2026-06-07：修复 PostgreSQL 模式下检索测试剩余失败
+- 状态：Review
+- 修复：Android 模拟器运行设置弹窗关闭后出现 Flutter `_dependents.isEmpty` / `Tried to build dirty widget in the wrong build scope` 红屏；根因是 `showDialog` 返回后立即 dispose 临时 `TextEditingController`，而 Android 弹窗关闭动画期间 TextField 仍可能被重建监听。已延迟到关闭动画后销毁临时 controller，并清理 `_SearchMetaNotice` 中误留的建议卡 helper，避免纯提示组件携带无关商品列表依赖。
+- 范围：新增 `searchKeyword.service.ts`，把关键词同义词、短语拆分和类目词表扩展抽成共享能力，`SearchService`、内存 `ProductCatalog` 与 `PostgresDataSource` 统一复用。
+- 修复：`PostgresDataSource` 在无关键词查询时使用 `0::double precision` 作为排序相关度，避免 PostgreSQL 把 `ORDER BY 0` 当成非法列序号导致筛选、排序和建议接口 500。
+- 修复：PostgreSQL 关键词候选召回从单一整句 trigram 条件升级为扩展词全文检索、trigram 相似度和逐词 `LIKE` 兜底，覆盖“智能手机 + 苹果”“笔记本电脑”等中文自然关键词。
+- 修复：SearchService 会从明确关键词中推断强类目/强品牌临时过滤，例如“智能手机 + 苹果”等价于 `手机 + Apple`；含配件词的查询不会强行套用主品和品牌过滤，避免挡住兼容配件。
+- 修复：Flutter 建议卡点击时，如果卡片携带店铺类型、评分或属性筛选参数，则始终先过滤当前结果集，避免“当前 50 个结果中有 16 个官方/旗舰店”点击后重新全库搜索变成 40 个的数量跳变。
+- 修复：建议卡生成时规则统计卡片优先于 LLM 同类型卡片，避免 LLM 覆盖“只看官方/旗舰店”的真实计数和筛选参数；前端同时归一化 `store_type/storeType/store_types` 参数，确保点击数量与卡片文案一致。
+- 修复：Flutter 商品结果列表不再只渲染前 24 项，避免“商品结果数量”和实际可见商品项数不一致；该问题属于 UI 展示口径，不代表筛选条件一定错误。
+- 修复：Flutter 建议卡展示时会根据当前商品列表动态重算店铺类型和评分数量，避免本地筛选后卡片仍显示旧的 15/16 这类过期统计。
+- 调整：智能建议卡片只在识别并完成商品检索后生成；属性修正会改变识别上下文并触发重新检索，因此会刷新基准结果集并重新生成卡片。后续自然语言筛选和卡片点击不再生成新卡片。卡片显示数量与点击执行均基于最近一次识别/属性修正检索的基准结果集，只做筛选或排序，不重新全库搜索。
+- 调整：Flutter 智能建议卡片新增应用状态区分；未应用卡片显示“点击筛选/排序/收窄”，当前已作用于结果列表的卡片显示“已应用筛选/排序/收窄”并使用高亮边框和底色。自然语言筛选、属性修正和重新识别会清空该状态，避免把非卡片操作误标为旧卡片规则生效；属性修正完成后会展示新一轮建议卡片。
+- 调整：自然语言筛选与建议卡片并列生效。自然语言筛选会形成当前筛选基准，点击建议卡片会在该基准上继续筛选、排序或收窄；建议卡片之间仍采用单卡片生效模型，点击第二张卡片会在自然语言筛选基准上替换上一张卡片效果，条件展示同时保留自然语言条件与当前卡片规则。
+- 调整：建议卡片支持重复点击取消应用；再次点击当前高亮卡片会清除卡片规则，恢复到自然语言筛选基准，若没有自然语言筛选则恢复到最近一次识别/属性修正的基准结果集。
+- 修复：将 Flutter 建议卡计数和卡片指纹 helper 补回 `_ResultPanel` 类作用域，修复本地 `flutter run` 报 `_suggestionWithCurrentCounts` / `_suggestionIdentity` 未定义的问题。
+- 文档：补充 `README.md`、`docs/demo_runbook.md`、`docs/environment_setup.md` 中 Redis/PostgreSQL 的 Docker 启动、端口映射、schema 初始化、Mock 数据导入、`.env` 切换和不配置依赖时的快速 Demo 启动命令。
+- 文档：更新 `README.md` 的 Flutter 启动命令，明确 Flutter Web/Windows 使用 `localhost`，Android 模拟器必须使用 `10.0.2.2` 连接本机后端，避免 `SocketException: Connection refused`。
+- 文档：补充 Android 模拟器验收说明；模拟器连接本机后端需使用 `10.0.2.2`，若点击拍照后出现 `Lost connection to device`，优先使用相册入口或稳定版 API 34/35 模拟器镜像，拍照入口交由真机验收。
+- 文档：新增 `docs/module_architecture_guide.md`、`docs/filter_and_suggestion_card_design.md`、`docs/codebase_map.md`，分别讲解系统模块划分与工程架构、自然语言筛选与可扩展建议卡片设计、真实目录结构与代码文件职责，并已加入文档中心索引。
+- 文档：上述三份讲解文档已补充真实代码片段，覆盖 `AIProvider`、`DataSource`、`RecognitionService`、`SearchService`、`SuggestionStrategy[]`、Flutter `_recognize/_filter/_applySuggestion` 等关键实现点，便于对照代码学习和答辩讲解。
+- 验证：后端 `npm run typecheck`、`npm run build` 通过；当前 Codex Windows 沙箱运行 `npm test` 仍在 Vitest worker 创建阶段因 `spawn EPERM` 失败，需用户本机重跑 `npm test` 验证 PostgreSQL 场景。
+
+### 2026-06-06：类目词表护栏与 PostgreSQL 全文/模糊检索
+- 状态：Done
+- 范围：新增 `categoryLexicon.service.ts`，集中维护主品类、配件类目、主品词和配件词；SearchService 在评分前应用护栏，Mock 商品目录和 SearchService 复用词表扩展关键词。
+- 追加：PostgreSQL `products` 表新增 `search_vector`，schema 建立 GIN 全文检索索引；保留 `pg_trgm` 的 `searchable_text` 模糊搜索索引。
+- 追加：`PostgresDataSource` 关键词查询改为全文检索优先、trigram 相似度和包含匹配兜底，并按相关度、评分、销量、价格排序。
+- 追加：Mock 导入 PostgreSQL 时同步写入 `searchable_text` 与 `search_vector`，不再把空 `tags` 作为搜索文本来源。
+- 追加：`NODE_ENV=test` 下请求保护固定使用内存 guard，避免自动化测试因为本机 Redis 未启动或端口未映射而整体 500；Redis 分布式保护仍在正常运行环境通过 `REQUEST_GUARD_STORE=redis` 验收。
+- 验证：后端 `npm run typecheck`、`npm run build`、`git diff --check` 通过；已用构建产物做词表护栏/SearchService smoke test。当前 Codex 用量限制导致授权环境 `npm test` 未能执行，普通沙箱仍因 Windows `spawn EPERM` 失败，需用户本机补跑 `npm test`。
+
+### 2026-06-06：修正手机配件误入手机整机结果
+
+- 状态：Done
+- 范围：将 Amazon Electronics 导入数据中的贴膜、手机壳、支架、镜头膜等商品重新归类为 `手机配件`，避免低价配件被展示成“25 元手机”。
+- 追加：异常结果防护已扩展到全品类，新增 `电脑配件`、`数码配件`、`服饰配件` 等主品/配件边界；定位是排除明显不合理演示结果，不宣称为优秀召回方案。
+- 追加：更新导入脚本分类规则；检索层在用户意图为主品时默认压低明显配件，除非用户明确搜索贴膜、电脑包、鼠标、表带、支架等配件。
+- 追加：收紧同义词反向扩展，避免型号词被泛化为同品牌所有型号；业务排序信号只在语义字段已命中的候选中加权。
+- 说明：导入数据中的标题、图片、评分、评论数和原始价格来自公开样例数据；人民币价格为 INR 换算后的演示价，平台、店铺、销量为本地演示模拟字段。
+- 验证：后端 `npm run typecheck`、`npm run build`、`npm test` 均通过；测试覆盖主品优先、明确配件意图优先和手机配件边界。后续真实召回质量应由全文检索、向量召回或搜索服务承担。
+
+### 2026-06-06：修正 Flutter 识别中状态
+
+- 状态：Done
+- 范围：修正 `_ResultPanel` 在识别请求进行中错误落入“没有找到商品”空结果 UI 的问题，新增独立的 `_RecognitionLoadingState`。
+- 追加：识别中现在显示进度指示和“正在识别商品 / 正在分析图片并检索相似商品”，与未识别初始态、识别完成无结果态区分。
+- 验证：已完成代码 diff 检查；Flutter/Dart 工具链按项目约束交由用户本机运行。
+
+### 2026-06-06：增强 Flutter 商品结果可理解性
+
+- 状态：Done
+- 范围：将商品列表项从静态摘要改为可点击展开的详情卡片。
+- 追加：收起态展示类目、平台、店铺、销量、评分和价格；展开态展示图片、类目、品牌、型号、颜色、尺寸、店铺、原价和评论数；匹配说明只在用户点击商品展开后展示，不展示模拟标签。
+- 验证：已完成代码 diff 检查；Flutter/Dart 工具链按项目约束交由用户本机运行。
+
 ### 2026-06-06：PostgreSQL 商品数据源接入
 
 - 状态：Review

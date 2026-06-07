@@ -33,6 +33,157 @@
 
 默认配置仍是快速试用模式。
 
+### A. 快速 Demo：不配置 Redis/PostgreSQL
+
+评委或首次试用时推荐先用这个模式。它只依赖 Node.js、Flutter 和本仓库内的 `data/mock_products.json`，不需要启动 Redis 或 PostgreSQL。
+
+`backend\.env` 保持或设置为：
+
+```env
+DATA_SOURCE=mock
+REQUEST_GUARD_STORE=memory
+AI_PROVIDER=mock
+PORT=3000
+API_PREFIX=/api/v1
+```
+
+启动后端：
+
+```powershell
+cd D:\AI_byte_class\backend
+npm install
+npm run dev
+```
+
+启动 Flutter Web：
+
+```powershell
+cd D:\AI_byte_class\flutter_app
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000/api/v1
+```
+
+启动 Android 模拟器：
+```powershell
+cd D:\AI_byte_class\flutter_app
+flutter devices
+flutter run -d <emulator-id> --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
+```
+
+注意：Flutter Web/Windows 访问本机后端使用 `localhost`；Android 模拟器中的 `localhost` 指向模拟器自身，连接本机后端必须使用 `10.0.2.2`。
+
+健康检查：
+
+```powershell
+Invoke-RestMethod http://localhost:3000/api/v1/health
+```
+
+期望看到 `dataSource=mock`、请求保护 `store=memory`。
+
+### B. 生产级本地演示：PostgreSQL + Redis
+
+该模式用于展示 PostgreSQL 商品数据源和 Redis 分布式限流/并发保护。需要 Docker Desktop 正在运行。
+
+确认 Docker 可用：
+
+```powershell
+docker info
+```
+
+创建并启动 PostgreSQL：
+
+```powershell
+docker volume create ai-byte-postgres-data
+docker run -d --name ai-byte-postgres `
+  -e POSTGRES_PASSWORD=postgres `
+  -e POSTGRES_DB=product_ai `
+  -p 5432:5432 `
+  -v ai-byte-postgres-data:/var/lib/postgresql/data `
+  postgres:16
+```
+
+创建并启动 Redis。注意必须映射端口，否则后端无法连接 `localhost:6379`：
+
+```powershell
+docker volume create ai-byte-redis-data
+docker run -d --name ai-byte-redis `
+  -p 6379:6379 `
+  -v ai-byte-redis-data:/data `
+  redis:7-alpine redis-server --appendonly yes
+```
+
+如果容器已经存在，只需要启动：
+
+```powershell
+docker start ai-byte-postgres
+docker start ai-byte-redis
+```
+
+如果 Redis 容器之前没有映射端口，需要删除并重建 Redis 容器，保留 volume 即可：
+
+```powershell
+docker stop ai-byte-redis
+docker rm ai-byte-redis
+docker run -d --name ai-byte-redis `
+  -p 6379:6379 `
+  -v ai-byte-redis-data:/data `
+  redis:7-alpine redis-server --appendonly yes
+```
+
+初始化 PostgreSQL schema：
+
+```powershell
+cd D:\AI_byte_class
+Get-Content .\backend\sql\001_product_schema.sql | docker exec -i ai-byte-postgres psql -U postgres -d product_ai
+```
+
+导入 Mock 商品数据到 PostgreSQL：
+
+```powershell
+cd D:\AI_byte_class\backend
+npm run db:import:mock
+```
+
+`backend\.env` 设置为：
+
+```env
+DATA_SOURCE=postgres
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/product_ai
+REQUEST_GUARD_STORE=redis
+REDIS_URL=redis://localhost:6379
+AI_PROVIDER=mock
+PORT=3000
+API_PREFIX=/api/v1
+```
+
+启动后端和 Flutter：
+
+```powershell
+cd D:\AI_byte_class\backend
+npm run dev
+```
+
+```powershell
+cd D:\AI_byte_class\flutter_app
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000/api/v1
+```
+Android 模拟器运行时使用宿主机映射地址：
+```powershell
+cd D:\AI_byte_class\flutter_app
+flutter devices
+flutter run -d <emulator-id> --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
+```
+
+连接检查：
+
+```powershell
+docker ps
+docker exec -it ai-byte-postgres psql -U postgres -d product_ai -c "select count(*) from products;"
+docker exec -it ai-byte-redis redis-cli ping
+Invoke-RestMethod http://localhost:3000/api/v1/health
+```
+
+健康检查中应看到 `dataSource=postgres`、请求保护 `store=redis`。
+
 ### 后端
 
 ```powershell
@@ -82,6 +233,19 @@ http://localhost:3000/api/v1
 ```powershell
 flutter build web --release --dart-define=API_BASE_URL=http://localhost:3000/api/v1
 ```
+
+### Flutter Android 模拟器
+
+Android 模拟器访问本机后端时不要使用 `localhost`，请使用 `10.0.2.2`：
+
+```powershell
+cd D:\AI_byte_class\flutter_app
+flutter pub get
+flutter devices
+flutter run -d <emulator-id> --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
+```
+
+如果误用 `http://localhost:3000/api/v1`，模拟器会访问自身的 3000 端口，常见错误是 `ClientException with SocketException: Connection refused`。
 
 ## LLM 配置
 
@@ -147,3 +311,137 @@ Flutter/Dart/Gradle/Chrome 命令禁止由 Codex 直接运行，需由用户本�
 - 不编写电商爬虫，不绕过平台规则采集数据。
 - 原始数据集和中间产物位于 `data/external/`、`data/processed/`，已被 `.gitignore` 排除。
 - 真实 API key、`.env`、本地客户端配置不会提交到仓库。
+
+
+## 生产级演示验收内容
+1. 启动生产级演示模式
+
+backend\.env 应该是：
+
+DATA_SOURCE=postgres
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/product_ai
+REQUEST_GUARD_STORE=redis
+REDIS_URL=redis://localhost:6379
+AI_PROVIDER=mock
+PORT=3000
+API_PREFIX=/api/v1
+启动依赖和后端：
+
+docker start ai-byte-postgres
+docker start ai-byte-redis
+
+cd D:\AI_byte_class\backend
+npm run dev
+检查连接：
+
+docker ps
+docker exec -it ai-byte-postgres psql -U postgres -d product_ai -c "select count(*) from products;"
+docker exec -it ai-byte-redis redis-cli ping
+Invoke-RestMethod http://localhost:3000/api/v1/health
+预期：
+
+PostgreSQL products 数量大于 0
+Redis 返回 PONG
+health 里看到 dataSource=postgres
+health 里看到 request guard 的 store=redis
+2. 验 PostgreSQL 商品数据源
+
+执行一次搜索：
+
+$body = @{
+  category = "手机"
+  limit = 3
+  runtime = @{ dataSource = "postgres" }
+} | ConvertTo-Json -Depth 5
+
+Invoke-RestMethod `
+  -Method Post `
+  -Uri http://localhost:3000/api/v1/product/search `
+  -ContentType "application/json" `
+  -Body $body
+预期：
+
+返回 success=True
+有商品结果
+health 或接口返回的运行信息能证明使用的是 postgres
+Flutter 页面里也能正常识别、检索、筛选
+3. 验 Redis 限流
+
+默认普通接口限制是 30 次/分钟。连续请求 35 次：
+
+$body = @{
+  category = "手机"
+  limit = 1
+  runtime = @{ dataSource = "postgres" }
+} | ConvertTo-Json -Depth 5
+
+1..35 | ForEach-Object {
+  try {
+    $r = Invoke-WebRequest `
+      -Method Post `
+      -Uri http://localhost:3000/api/v1/product/search `
+      -ContentType "application/json" `
+      -Body $body
+    "$_ -> $($r.StatusCode)"
+  } catch {
+    "$_ -> $($_.Exception.Response.StatusCode.value__)"
+  }
+}
+预期：
+
+前 30 次左右返回 200
+后面开始返回 429
+错误含义是 RATE_LIMIT_EXCEEDED
+可以再看 Redis 里是否出现限流 key：
+
+docker exec -it ai-byte-redis redis-cli keys "ai-byte-class*"
+4. 验并发保护
+
+并发保护默认上限是 MAX_CONCURRENT_REQUESTS=64。本地接口太快时不一定稳定打出 SERVICE_BUSY，所以演示时重点看：
+
+Invoke-RestMethod http://localhost:3000/api/v1/health
+预期 health 中有：
+
+store: redis
+maxConcurrentRequests: 64
+recognitionLimitPerWindow: 10
+defaultLimitPerWindow: 30
+windowMs: 60000
+如果要做压力演示，可以并发发起 80 个请求：
+
+$body = @{
+  category = "手机"
+  limit = 1
+  runtime = @{ dataSource = "postgres" }
+} | ConvertTo-Json -Depth 5
+
+1..80 | ForEach-Object {
+  Start-Job -ScriptBlock {
+    param($body)
+    try {
+      $r = Invoke-WebRequest `
+        -Method Post `
+        -Uri http://localhost:3000/api/v1/product/search `
+        -ContentType "application/json" `
+        -Body $body
+      $r.StatusCode
+    } catch {
+      $_.Exception.Response.StatusCode.value__
+    }
+  } -ArgumentList $body
+}
+
+Get-Job | Wait-Job | Receive-Job
+Get-Job | Remove-Job
+可能看到 200、429，在请求堆积明显时可能看到 503 SERVICE_BUSY。如果本机太快没有触发 503，不代表并发保护没生效，至少 Redis 限流和 health 配置要能稳定验收。
+
+推荐最终验收口径
+
+生产级演示通过标准：
+
+PostgreSQL 容器运行，products 表有数据
+后端 health 显示 dataSource=postgres
+Redis 容器运行，redis-cli ping 返回 PONG
+后端 health 显示 request guard 使用 redis
+连续请求能触发 429 RATE_LIMIT_EXCEEDED
+Flutter Web 在该配置下能完成识别、检索、自然语言筛选、卡片筛选/排序、属性修正闭环
