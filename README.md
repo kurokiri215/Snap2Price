@@ -21,6 +21,84 @@
 - 数据：本地 Mock 商品库 / PostgreSQL 可选生产数据源
 - 并发：Memory 请求保护 / Redis 分布式请求保护
 
+## 依赖安装与环境配置
+
+第一次拉取项目后，建议先按本节完成基础环境。快速演示不需要安装 PostgreSQL 或 Redis；只有在验收“生产级数据管理”和“分布式高并发保护”时，才需要启动 Docker 里的 PostgreSQL/Redis。
+
+### 1. 必需环境
+
+| 依赖 | 推荐版本/用途 | 检查命令 |
+|------|---------------|----------|
+| Git | 获取和提交代码 | `git --version` |
+| Node.js | 20.x，运行后端 | `node --version` |
+| npm | 10.x，安装后端依赖 | `npm --version` |
+| Flutter SDK | 3.24+，运行 Web/Android 客户端 | `flutter --version` |
+| Chrome | Flutter Web 调试 | `flutter devices` |
+| Android Studio/SDK | Android 模拟器或真机调试，可选 | `flutter doctor -v` |
+| Docker Desktop | PostgreSQL/Redis 生产级本地演示，可选 | `docker info` |
+
+Flutter/Dart/Android 相关命令需要在你的本机终端运行；本项目文档会给出命令，但 Codex 不直接执行 Flutter、Dart、Gradle 或 Chrome 启动命令。
+
+### 2. 安装后端依赖
+
+```powershell
+cd D:\AI_byte_class\backend
+npm install
+Copy-Item .\.env.example .\.env
+```
+
+快速 Demo 推荐保持 `backend\.env` 为：
+
+```env
+DATA_SOURCE=mock
+REQUEST_GUARD_STORE=memory
+AI_PROVIDER=mock
+PORT=3000
+API_PREFIX=/api/v1
+```
+
+### 3. 安装 Flutter 依赖
+
+```powershell
+cd D:\AI_byte_class\flutter_app
+flutter pub get
+flutter doctor -v
+flutter devices
+```
+
+Web 验收至少需要 Chrome 设备可用；Android 验收需要 Android 模拟器或真机可用。
+
+### 4. 可选：配置 PostgreSQL 和 Redis
+
+生产级本地演示使用 Docker Desktop 启动 PostgreSQL 16 和 Redis 7。首次配置时按后文“生产级本地演示”执行：
+
+```powershell
+docker info
+docker volume create ai-byte-postgres-data
+docker volume create ai-byte-redis-data
+```
+
+然后启动容器、初始化 `backend\sql\001_product_schema.sql`，并执行：
+
+```powershell
+cd D:\AI_byte_class\backend
+npm run db:import:mock
+```
+
+生产级演示时 `backend\.env` 切换为：
+
+```env
+DATA_SOURCE=postgres
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/product_ai
+REQUEST_GUARD_STORE=redis
+REDIS_URL=redis://localhost:6379
+AI_PROVIDER=mock
+PORT=3000
+API_PREFIX=/api/v1
+```
+
+完整环境说明见 [docs/environment_setup.md](docs/environment_setup.md)，评审交付版操作路径见 [deliverables/review_package/standard_operation_paths.md](deliverables/review_package/standard_operation_paths.md)。
+
 ## 本地启动
 
 ### 推荐运行档位
@@ -198,7 +276,7 @@ npm run dev
 Invoke-RestMethod http://localhost:3000/api/v1/health
 ```
 
-如果需要使用 PostgreSQL 数据源：
+如果需要使用 PostgreSQL 数据源： 
 
 ```powershell
 cd D:\AI_byte_class\backend
@@ -234,6 +312,8 @@ http://localhost:3000/api/v1
 flutter build web --release --dart-define=API_BASE_URL=http://localhost:3000/api/v1
 ```
 
+`API_BASE_URL` 是客户端首次启动时的默认后端地址。进入 App 后，可在 `Settings -> Configure runtime -> Backend API base URL` 中修改主 API 地址，修改后会保存到本地；后续 IP 或端口变化时不需要重新构建 Web 产物或 APK。
+
 ### Flutter Android 模拟器
 
 Android 模拟器访问本机后端时不要使用 `localhost`，请使用 `10.0.2.2`：
@@ -247,10 +327,28 @@ flutter run -d <emulator-id> --dart-define=API_BASE_URL=http://10.0.2.2:3000/api
 
 如果误用 `http://localhost:3000/api/v1`，模拟器会访问自身的 3000 端口，常见错误是 `ClientException with SocketException: Connection refused`。
 
+### Flutter Android APK 安装包
+
+构建 APK 时可以写入一个默认后端地址。模拟器验收推荐：
+
+```powershell
+cd D:\AI_byte_class\flutter_app
+flutter build apk --release --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
+```
+
+真机验收推荐写入电脑局域网 IP，例如：
+
+```powershell
+flutter build apk --release --dart-define=API_BASE_URL=http://192.168.1.23:3000/api/v1
+```
+
+APK 安装后仍可在 App 内修改：打开 `Settings -> Configure runtime`，把 `Backend API base URL` 改成当前后端地址并点击 `Apply`。该配置会保存在设备本地，因此电脑 IP 变化时通常不需要重新打包。
+
 ## LLM 配置
 
 客户端设置面板支持分别配置视觉处理和文本能力：
 
+- Backend API base URL：主后端地址，影响识别、筛选、建议、排序等业务 API。
 - 模式：`Mock` 或 `LLM`
 - API format：OpenAI-compatible、Volcengine Ark、Ollama native
 - Base URL、API key、模型名或 Ark EP
@@ -287,7 +385,7 @@ Flutter/Dart/Gradle/Chrome 命令禁止由 Codex 直接运行，需由用户本�
 - 后端在本机运行：`http://localhost:3000/api/v1`
 - Flutter Web 在本机运行：`flutter run -d chrome`
 - 评审提交提供本地启动指南、最小功能验证用例集和 3-5 分钟演示视频。
-- Flutter Web 仍支持 `API_BASE_URL` 编译参数，但本地演示默认不需要设置。
+- Flutter Web/Android 仍支持 `API_BASE_URL` 编译参数作为首次启动默认值；安装或启动后也可在 App Settings 中修改 `Backend API base URL`。
 
 详细本地交付方案见 [docs/deployment.md](docs/deployment.md)。
 

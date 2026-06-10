@@ -274,6 +274,7 @@ components:
         - color
         - size
         - image_url
+        - product_url
         - sales
         - rating
         - review_count
@@ -311,6 +312,8 @@ components:
           type: string
           nullable: true
         image_url:
+          type: string
+        product_url:
           type: string
         sales:
           type: integer

@@ -143,6 +143,8 @@ cd D:\AI_byte_class\flutter_app
 flutter run -d <emulator-id> --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
 ```
 
+`API_BASE_URL` 只作为首次启动默认主后端地址。App 启动后可以在 `Settings -> Configure runtime -> Backend API base URL` 中修改，并持久保存到本地。
+
 查看设备 ID：
 
 ```powershell
@@ -224,8 +226,10 @@ Android APK 构建：
 
 ```powershell
 cd D:\AI_byte_class\flutter_app
-flutter build apk --release
+flutter build apk --release --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
 ```
+
+模拟器验收可使用 `10.0.2.2`；真机验收应替换为电脑局域网 IP，例如 `http://192.168.1.23:3000/api/v1`。如果安装后后端地址变化，进入 App 的 Settings 弹窗修改 `Backend API base URL` 即可，不必重新打包。
 
 已验证 APK 产物路径：
 
@@ -263,4 +267,4 @@ npm run build
 - 当前 AI 默认为 Mock Provider，火山引擎真实签名客户端尚未接入。
 - Mock 数据来自 `data/mock_products.json`，不会访问真实电商平台，也不会执行爬虫。
 - Codex 禁止直接运行 Flutter/Dart 工具链命令，包括 `flutter analyze`、`flutter run`、`flutter build`、`flutter pub get`、`flutter test`、`flutter doctor`、`dart format`、`dart analyze`、`dart pub get`、`gradlew`、Android 构建和 Chrome/GUI 启动命令。所有 Flutter 验证命令必须由用户本机执行并回传结果。
-- Flutter Web 默认使用 `http://localhost:3000/api/v1`；如本机后端端口变化，可通过 `API_BASE_URL` 编译参数覆盖。
+- Flutter Web/Android 的默认主后端地址来自 `API_BASE_URL` 编译参数；App 启动后可在 Settings 中修改 `Backend API base URL` 并持久保存。

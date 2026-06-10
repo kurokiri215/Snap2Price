@@ -15,6 +15,7 @@ export const productSchema = z.object({
   color: z.string().nullable(),
   size: z.string().nullable(),
   image_url: z.string(),
+  product_url: z.string(),
   sales: z.number().int().nonnegative(),
   rating: z.number().min(0).max(5),
   review_count: z.number().int().nonnegative(),
@@ -65,18 +66,72 @@ export const filterConditionsSchema = z.object({
   store_type: storeTypeSchema.optional()
 });
 
-export const suggestionCardSchema = z.object({
+const suggestionBaseSchema = z.object({
   type: z.string(),
   title: z.string(),
   description: z.string(),
-  action: z.enum(['sort', 'filter', 'search']),
-  params: z.record(z.unknown()),
   priority: z.number().int().min(1).max(5)
 });
+
+const suggestionAttributeFilterSchema = z
+  .object({
+    field: z.enum(['brand', 'color', 'size', 'category']),
+    value: z.string().min(1)
+  })
+  .strict();
+
+const sortSuggestionParamsSchema = z
+  .object({
+    sortBy: z.enum(['price', 'sales', 'rating', 'comprehensive']),
+    order: z.enum(['asc', 'desc']),
+    groupBy: z.enum(['platform']).optional()
+  })
+  .strict();
+
+const filterSuggestionParamsSchema = z
+  .object({
+    store_types: z.array(storeTypeSchema).min(1).optional(),
+    store_type: storeTypeSchema.optional(),
+    ratingMin: z.number().min(0).max(5).optional(),
+    filters: z.array(suggestionAttributeFilterSchema).min(1).optional()
+  })
+  .strict()
+  .refine(
+    (params) =>
+      params.store_types !== undefined ||
+      params.store_type !== undefined ||
+      params.ratingMin !== undefined ||
+      params.filters !== undefined,
+    'filter params must include store_types, store_type, ratingMin, or filters'
+  );
+
+const searchSuggestionParamsSchema = z
+  .object({
+    strategy: z.enum(['similar_style', 'broaden_search']).optional(),
+    category: z.string().min(1).optional(),
+    color: z.string().min(1).optional(),
+    keywords: z.array(z.string().min(1)).optional(),
+    limit: z.number().int().positive().max(100).optional()
+  })
+  .strict();
+
+export const suggestionCardSchema = z.discriminatedUnion('action', [
+  suggestionBaseSchema.extend({
+    action: z.literal('sort'),
+    params: sortSuggestionParamsSchema
+  }),
+  suggestionBaseSchema.extend({
+    action: z.literal('filter'),
+    params: filterSuggestionParamsSchema
+  }),
+  suggestionBaseSchema.extend({
+    action: z.literal('search'),
+    params: searchSuggestionParamsSchema
+  })
+]);
 
 export type Product = z.infer<typeof productSchema>;
 export type ProductAttributes = z.infer<typeof productAttributesSchema>;
 export type FilterConditions = z.infer<typeof filterConditionsSchema>;
 export type SuggestionCard = z.infer<typeof suggestionCardSchema>;
 export type Platform = z.infer<typeof platformSchema>;
-

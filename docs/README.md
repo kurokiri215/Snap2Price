@@ -59,6 +59,23 @@
 
 ---
 
+## 交付产物目录
+
+评审快速验收材料已单独收敛到根目录 `deliverables/review_package/`：
+
+| 文件 | 内容 |
+|-----|------|
+| `README.md` | 交付包入口、阅读顺序和验收核心链路 |
+| `minimum_validation_cases.md` | 最小功能验证用例集、样例图片、标准操作和预期结果 |
+| `standard_operation_paths.md` | 快速 Mock、PostgreSQL + Redis、Android 补充验收和并发验收路径 |
+| `project_roles.md` | 项目分工说明 |
+| `architecture_design.md` | 图文结合的系统架构、数据流与模块边界 |
+| `api_specification.md` / `openapi.yaml` | API 说明文档与 OpenAPI 规范 |
+| `mock_data_documentation.md` | 商品模拟数据来源、字段、规模和模拟边界 |
+| `ai_usage_summary.md` | AI 工具使用、上下文管理、幻觉纠偏和编码调优案例 |
+
+---
+
 ## 当前开发目标
 
 当前项目同时保留两种演示路径：

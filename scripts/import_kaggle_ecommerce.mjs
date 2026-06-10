@@ -100,9 +100,10 @@ function convertRow(row) {
   const category = mapCategory(sourceCategory, description);
   const specs = parseSpecs(row.product_specifications);
   const details = parseJsonObject(row.product_details);
+  const id = stableUuid(`kaggle:${row.product_id}`);
 
   return {
-    id: stableUuid(`kaggle:${row.product_id}`),
+    id,
     platform,
     title: `${brand ? `${brand} ` : ''}${description} ${platformLabels[platform]}${storeLabel(storeType)}`,
     category,
@@ -113,6 +114,7 @@ function convertRow(row) {
     color: inferColor(description, specs),
     size: inferSize(row.sizes, specs),
     image_url: imageUrl,
+    product_url: buildDemoProductUrl(platform, id),
     sales: inferSales(row.ratings_count),
     rating: clamp(Number(row.rating) || 4.2, 0, 5),
     review_count: Math.max(0, Number(row.ratings_count) || 0),
@@ -245,6 +247,10 @@ function parseJsonObject(value) {
 
 function platformFactor(platform) {
   return { taobao: 0.96, jd: 1.04, pdd: 0.88 }[platform] ?? 1;
+}
+
+function buildDemoProductUrl(platform, id) {
+  return `https://demo.snap2price.example/${encodeURIComponent(platform)}/products/${encodeURIComponent(id)}`;
 }
 
 function storeLabel(value) {

@@ -187,7 +187,7 @@ flutter_app/lib/main.dart
 |---|---|
 | `Snap2PriceApp` | MaterialApp 入口和主题 |
 | `HomePage` / `_HomePageState` | 页面主状态，管理图片、识别结果、商品、建议卡、筛选条件、运行时配置 |
-| `_openRuntimeSettings` | 配置 Mock/LLM、Mock/PostgreSQL、Base URL、API key、模型名 |
+| `_openRuntimeSettings` | 配置主后端 API 地址、Mock/LLM、Mock/PostgreSQL、LLM Base URL、API key、模型名 |
 | `_pickImage` | 调用 image_picker 选择图片或拍照 |
 | `_recognize` | 调用 `/product/recognize`，再生成建议卡 |
 | `_applyNaturalFilter` | 调用 `/filter/parse`，更新自然语言筛选基准 |
@@ -197,7 +197,7 @@ flutter_app/lib/main.dart
 | `_SuggestionCard` | 建议卡 UI，显示已应用/未应用状态 |
 | `_ProductTile` | 可展开商品卡片 |
 | `_ProductDetails` | 展开后的商品详情和匹配说明 |
-| `ApiClient` | 封装 HTTP API 调用 |
+| `ApiClient` | 封装 HTTP API 调用，默认读取 `API_BASE_URL`，也支持 Settings 中的运行时地址覆盖 |
 | `Product`, `RecognitionData`, `SuggestionCardData` 等 | 前端响应模型解析 |
 
 ### Flutter 重要交互链路
@@ -216,10 +216,13 @@ flutter_app/lib/main.dart
 
 ### Android 与 Web 地址区别
 
-| 运行目标 | API_BASE_URL |
+`API_BASE_URL` 是首次启动默认主后端地址；App 启动后可在 `Settings -> Configure runtime -> Backend API base URL` 修改并持久保存。
+
+| 运行目标 | 推荐主后端地址 |
 |---|---|
 | Flutter Web / Windows 主机 | `http://localhost:3000/api/v1` |
 | Android 模拟器 | `http://10.0.2.2:3000/api/v1` |
+| Android 真机 | `http://<电脑局域网IP>:3000/api/v1` |
 
 ---
 

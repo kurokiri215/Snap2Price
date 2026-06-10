@@ -1,4 +1,4 @@
-import type { Platform, Product, SuggestionCard } from '../schemas/product.js';
+import { suggestionCardSchema, type Platform, type Product, type SuggestionCard } from '../schemas/product.js';
 import type { AIProvider } from '../ai/providers/types.js';
 
 interface SuggestionContext {
@@ -76,7 +76,10 @@ const strategies: SuggestionStrategy[] = [
         stats.primaryColor ? { field: 'color', value: stats.primaryColor } : null,
         stats.primaryBrand ? { field: 'brand', value: stats.primaryBrand } : null,
         stats.primarySize ? { field: 'size', value: stats.primarySize } : null
-      ].filter((filter): filter is { field: string; value: string } => filter !== null);
+      ].filter(
+        (filter): filter is { field: 'color' | 'brand' | 'size'; value: string } =>
+          filter !== null
+      );
       if (filters.length === 0) return null;
 
       const selectedFilter = filters[0];
@@ -183,7 +186,7 @@ export async function generateSuggestionsWithProvider(
 
   if (provider?.generateSuggestions) {
     try {
-      const suggestions = await provider.generateSuggestions(products);
+      const suggestions = validateProviderSuggestions(await provider.generateSuggestions(products));
       if (suggestions.length > 0) {
         return dedupeSuggestions([...strategySuggestions, ...suggestions])
           .sort((left, right) => right.priority - left.priority)
@@ -195,6 +198,13 @@ export async function generateSuggestionsWithProvider(
   }
 
   return strategySuggestions;
+}
+
+function validateProviderSuggestions(suggestions: unknown[]): SuggestionCard[] {
+  return suggestions
+    .map((suggestion) => suggestionCardSchema.safeParse(suggestion))
+    .filter((result): result is { success: true; data: SuggestionCard } => result.success)
+    .map((result) => result.data);
 }
 
 function dedupeSuggestions(suggestions: SuggestionCard[]): SuggestionCard[] {

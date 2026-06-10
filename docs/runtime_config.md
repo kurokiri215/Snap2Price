@@ -4,6 +4,13 @@
 
 ## 配置范围
 
+客户端现在有两类地址配置：
+
+- `Backend API base URL`：Flutter 调用 Node.js 后端的主 API 地址，例如 `http://localhost:3000/api/v1`、`http://10.0.2.2:3000/api/v1` 或电脑局域网 IP。该值由 `API_BASE_URL` 编译参数提供首次默认值，也可以在 App 设置弹窗中修改并持久保存。
+- LLM `baseUrl`：后端调用视觉或文本模型服务时使用的模型服务地址，例如 Volcengine Ark、OpenAI-compatible 服务或 Ollama。
+
+两者作用不同：主 API 地址只在 Flutter 客户端本地使用，不写入后端 `runtime` 请求体；LLM `baseUrl` 会随 `runtime.vision` 或 `runtime.text` 传给后端，由后端选择 AI Provider。
+
 前端设置面板和后端请求体使用统一 `runtime` 对象：
 
 ```json
@@ -30,7 +37,7 @@
 
 字段说明：
 
-- `dataSource`：商品数据源，目前只有 `mock` 可选，后续可扩展合法真实 API 适配器。
+- `dataSource`：商品数据源，支持 `mock` 和 `postgres`；后者要求后端已配置 PostgreSQL 商品数据源。
 - `vision`：视觉识别配置，用于 `/product/recognize`。
 - `text`：文本推理配置，用于 `/filter/parse` 和 `/suggestion/generate`。
 - `mode=mock`：不调用真实 LLM，使用 Mock 或规则响应。
@@ -62,6 +69,7 @@ Flutter 客户端使用 `shared_preferences` 保存运行时配置，避免每�
 
 当前会保存：
 
+- 主后端地址：`apiBaseUrl`
 - 商品数据源：`dataSource`
 - 视觉处理：`mode`、`baseUrl`、`model`、`apiKey`
 - 文本能力：`mode`、`baseUrl`、`model`、`apiKey`

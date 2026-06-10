@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS products (
   color TEXT,
   size TEXT,
   image_url TEXT NOT NULL,
+  product_url TEXT NOT NULL DEFAULT '',
   sales INTEGER NOT NULL DEFAULT 0 CHECK (sales >= 0),
   rating NUMERIC(3, 2) NOT NULL DEFAULT 0 CHECK (rating >= 0 AND rating <= 5),
   review_count INTEGER NOT NULL DEFAULT 0 CHECK (review_count >= 0),
@@ -27,6 +28,7 @@ CREATE TABLE IF NOT EXISTS products (
 );
 
 ALTER TABLE products ADD COLUMN IF NOT EXISTS search_vector TSVECTOR NOT NULL DEFAULT ''::tsvector;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS product_url TEXT NOT NULL DEFAULT '';
 UPDATE products
 SET search_vector = to_tsvector('simple', searchable_text)
 WHERE search_vector = ''::tsvector AND searchable_text <> '';

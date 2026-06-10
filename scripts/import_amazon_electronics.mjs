@@ -139,6 +139,7 @@ function convertRow(row) {
     color: inferColor(title),
     size: inferSize(title),
     image_url: imageUrl,
+    product_url: buildDemoProductUrl(platform, sourceKey),
     sales: inferSales(reviewCount, sourceKey),
     rating,
     review_count: reviewCount,
@@ -295,6 +296,10 @@ function parseCount(value) {
 
 function extractAsin(link) {
   return cleanText(link).match(/\/dp\/([A-Z0-9]+)/i)?.[1] ?? null;
+}
+
+function buildDemoProductUrl(platform, sourceKey) {
+  return `https://demo.snap2price.example/${encodeURIComponent(platform)}/products/${encodeURIComponent(sourceKey)}`;
 }
 
 function inferSales(reviewCount, sourceKey) {

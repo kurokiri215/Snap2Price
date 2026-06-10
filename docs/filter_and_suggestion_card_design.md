@@ -124,6 +124,16 @@ type SuggestionCard = {
 };
 ```
 
+`params` 不是任意对象，后端使用按 `action` 区分的 Schema 校验：
+
+| action | 合法 params 字段 |
+|---|---|
+| `sort` | `sortBy: "price" | "sales" | "rating" | "comprehensive"`；`order: "asc" | "desc"`；可选 `groupBy: "platform"` |
+| `filter` | `store_types` / `store_type`、`ratingMin`、`filters: [{ field: "brand" | "color" | "size" | "category", value: string }]`，至少包含一种过滤条件 |
+| `search` | 可选 `strategy: "similar_style" | "broaden_search"`、`category`、`color`、`keywords`、`limit`；空对象只用于放宽搜索/无结果恢复 |
+
+如果 LLM 返回 `sort + store_types`、`filter + sortBy`、`search + ratingMin` 这类错配结构，后端会在合并前丢弃该卡片，并保留规则策略卡片作为兜底。
+
 当前前端执行三类动作：
 
 | action | 语义 | 常见 params |
@@ -178,9 +188,7 @@ UI 区分：
   description: `当前结果中有 ${count} 个官方/旗舰店商品，可按销量优先查看`,
   action: 'filter',
   params: {
-    store_types: ['official', 'flagship'],
-    sortBy: 'sales',
-    order: 'desc'
+    store_types: ['official', 'flagship']
   }
 }
 ```

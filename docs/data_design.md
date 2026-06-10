@@ -93,6 +93,7 @@ interface Product {
   color: string | null;            // 颜色
   size: string | null;             // 尺寸
   image_url: string;               // 商品图片URL
+  product_url: string;             // 模拟购买链接URL
   sales: number;                   // 销量
   rating: number;                  // 评分（0-5）
   review_count: number;            // 评论数

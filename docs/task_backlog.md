@@ -17,6 +17,56 @@
 
 ## 近期更新
 
+### 2026-06-10：修正 AI 使用总结文档口径
+- 状态：Done
+- 范围：重写 `deliverables/review_package/ai_usage_summary.md`，将内容从项目运行时 AI 编排说明调整为 AI Coding 开发实践总结。
+- 说明：新文档聚焦需求拆解、架构设计、代码实现、问题定位、文档整理、上下文管理、人工约束和质量控制，符合评审材料中“AI 工具创新应用与 AI 编码调优实践”的要求。
+- 验证：完成文档内容检查，未涉及运行时代码。
+
+### 2026-06-10：主 API 地址支持 App 内配置并补充 APK 打包说明
+- 状态：Review
+- 范围：Flutter `ApiClient` 从编译期静态地址调整为实例级可变地址；Settings 弹窗新增 `Backend API base URL`，支持修改主后端地址并通过 `shared_preferences` 持久保存。
+- 追加：`API_BASE_URL` 继续作为 Web/APK 首次启动默认值；安装后可在 App 内修改为模拟器 `10.0.2.2`、电脑局域网 IP 或其他后端地址，不必每次重新打包。
+- 文档：更新 `README.md`、`docs/demo_runbook.md`、`docs/runtime_config.md`、`docs/deployment.md`、`docs/codebase_map.md` 和 `docs/decision_log.md`，补充 Web/Android/APK 的默认地址、运行时覆盖和打包命令。
+- 验证：已完成代码文本检查与文档关键字检查；Flutter/Dart 构建和静态分析需用户本机运行 `flutter analyze`、`flutter build apk --release --dart-define=API_BASE_URL=...` 后回传结果。
+
+### 2026-06-09：升级建议卡片 action-param 校验与提示词
+- 状态：Done
+- 范围：`SuggestionCard` Schema 改为按 `sort/filter/search` 分支校验 params；LLM/Provider 卡片合并前会重新校验并丢弃 action/params 错配项；`suggestionPrompt` 明确列出每种 action 的合法参数、示例和禁止混用字段。
+- 文档：更新 `docs/filter_and_suggestion_card_design.md` 与 `docs/decision_log.md`，说明新增卡片参数必须先扩展后端 Schema，再扩展前端执行器。
+- 验证：`npm run typecheck`、`npm run build`、授权环境 `npm test -- suggestion.test.ts` 均通过。
+
+### 2026-06-09：补齐根目录 README 依赖安装与环境配置
+- 状态：Done
+- 范围：在根目录 `README.md` 的启动步骤前新增“依赖安装与环境配置”入口，明确 Node.js/npm、Flutter、Chrome、Android SDK、Docker Desktop 的用途和检查命令。
+- 追加：补充后端 `npm install`、`backend\.env` 创建、Flutter `flutter pub get`、快速 Demo 环境变量、PostgreSQL/Redis 生产级演示环境变量与导入命令，并链接到完整环境文档和评审交付操作路径。
+- 验证：文档结构和关键命令检查通过，未涉及运行时代码。
+
+### 2026-06-09：收敛最小验证用例为单张本地 iPhone 16 图片
+- 状态：Done
+- 范围：更新 `deliverables/review_package/minimum_validation_cases.md`，将 3-5 个外链样例用例收敛为 1 个本地 iPhone 16 图片用例，覆盖识别、召回、比价、建议卡片、自然语言筛选、商品详情和模拟购物链接。
+- 说明：图片预留路径为 `deliverables/review_package/assets/iphone16_sample.jpg` 或 `.png`，由用户提供本地图片后放入该目录。
+- 验证：完成交付文档检查，未涉及运行时代码。
+
+### 2026-06-09：补齐评审专项交付材料
+- 状态：Done
+- 范围：在 `deliverables/review_package/` 新增项目分工说明、架构设计文档、API 说明文档、商品模拟数据说明和 AI 使用总结，并准备 OpenAPI 规范副本。
+- 说明：这些文件对应评审交付项，作为 `docs/` 完整工程文档的评审版收口材料，便于直接提交或打包。
+- 验证：完成交付目录文件检查，未涉及运行时代码。
+
+### 2026-06-09：新增评审交付产物目录
+- 状态：Done
+- 范围：新增 `deliverables/review_package/README.md`、`minimum_validation_cases.md`、`standard_operation_paths.md`，将最小功能验证用例集和标准操作路径从开发文档中单独收敛为评审可直接阅读的交付材料。
+- 说明：`docs/demo_cases.md` 和 `docs/demo_runbook.md` 仍作为完整文档保留；交付目录面向评委快速验收，避免在 `docs/` 中查找多份文档。
+- 验证：完成文件结构和内容检查，未涉及运行时代码。
+
+### 2026-06-09：新增商品模拟购买链接
+- 状态：Done
+- 范围：`Product` Schema、Mock/导入数据、PostgreSQL 表结构与导入脚本新增 `product_url`；识别、搜索、筛选、排序等最终商品结果会随商品对象返回该字段。
+- 前端：Flutter 商品详情展开态新增商品链接展示与复制按钮，列表收起态不展示长链接，避免影响商品结果可读性。
+- 说明：`product_url` 使用 `https://demo.snap2price.example/{platform}/products/{id}` 稳定生成，仅用于本地演示购物跳转闭环；原始公开数据链接继续保留在 `attributes.source_link` 作为溯源信息。
+- 验证：已批量为 `data/mock_products.json` 3620 条商品补齐 `product_url`；后端类型检查与测试需在本机环境继续运行确认，Flutter/Dart 工具按项目约束交由用户本机验收。
+
 ### 2026-06-07：修复 PostgreSQL 模式下检索测试剩余失败
 - 状态：Review
 - 修复：Android 模拟器运行设置弹窗关闭后出现 Flutter `_dependents.isEmpty` / `Tried to build dirty widget in the wrong build scope` 红屏；根因是 `showDialog` 返回后立即 dispose 临时 `TextEditingController`，而 Android 弹窗关闭动画期间 TextField 仍可能被重建监听。已延迟到关闭动画后销毁临时 controller，并清理 `_SearchMetaNotice` 中误留的建议卡 helper，避免纯提示组件携带无关商品列表依赖。

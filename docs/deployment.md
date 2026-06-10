@@ -31,7 +31,7 @@ Flutter Web / Android
 http://localhost:3000/api/v1
 ```
 
-Flutter Web 已支持 `API_BASE_URL` 编译参数，但本地演示默认不需要设置。
+Flutter Web/Android 已支持 `API_BASE_URL` 编译参数，用作客户端首次启动的默认主后端地址。App 启动后也可以在 `Settings -> Configure runtime -> Backend API base URL` 中修改并持久保存，因此本机 IP 变化时通常不需要重新打包。
 
 ---
 
@@ -78,7 +78,7 @@ flutter run -d chrome
 如果需要构建本地 Web 产物：
 
 ```powershell
-flutter build web --release
+flutter build web --release --dart-define=API_BASE_URL=http://localhost:3000/api/v1
 ```
 
 已验证 Web 产物路径：
@@ -89,16 +89,24 @@ D:\AI_byte_class\flutter_app\build\web
 
 ---
 
-## 五、Android APK
+## 五、Android APK 构建
 
-由用户本机执行：
+模拟器验收构建：
 
 ```powershell
 cd D:\AI_byte_class\flutter_app
-flutter build apk --release
+flutter build apk --release --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
 ```
 
-已验证 APK 产物路径：
+真机验收构建时，把地址替换为电脑局域网 IP：
+
+```powershell
+flutter build apk --release --dart-define=API_BASE_URL=http://192.168.1.23:3000/api/v1
+```
+
+安装后如果后端地址变化，进入 App 的 Settings 弹窗修改 `Backend API base URL` 并点击 `Apply`，配置会保存到设备本地。
+
+产物路径：
 
 ```text
 D:\AI_byte_class\flutter_app\build\app\outputs\flutter-apk\app-release.apk

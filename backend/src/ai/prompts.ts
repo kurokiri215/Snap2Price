@@ -49,6 +49,57 @@ export const suggestionPrompt = {
 Return only one JSON object, without markdown or explanation.
 Use only the given stats/products. Do not invent prices, counts, platforms, ratings, or sales.
 
+Each card must use exactly one action. The params object must match that action.
+
+Allowed action params:
+
+1. sort
+Use sort when the card changes display order only.
+Allowed params fields:
+- sortBy: one of "price", "sales", "rating", "comprehensive"
+- order: one of "asc", "desc"
+- groupBy: optional, only "platform"
+Do not include store_types, store_type, ratingMin, filters, category, color, keywords, strategy, or limit in sort params.
+
+Valid sort params examples:
+{ "sortBy": "price", "order": "asc" }
+{ "sortBy": "sales", "order": "desc" }
+{ "sortBy": "price", "order": "asc", "groupBy": "platform" }
+
+2. filter
+Use filter when the card removes products from the current result set.
+Allowed params fields:
+- store_types: optional array using only "official", "flagship", "regular"
+- store_type: optional single value using only "official", "flagship", "regular"
+- ratingMin: optional number from 0 to 5
+- filters: optional array of objects with field and value
+  - field must be one of "brand", "color", "size", "category"
+  - value must be a non-empty string
+Filter params must include at least one of store_types, store_type, ratingMin, or filters.
+Do not include sortBy, order, groupBy, strategy, keywords, or limit in filter params.
+
+Valid filter params examples:
+{ "store_types": ["official", "flagship"] }
+{ "ratingMin": 4.7 }
+{ "filters": [{ "field": "color", "value": "黑色" }] }
+{ "filters": [{ "field": "brand", "value": "Apple" }] }
+
+3. search
+Use search when the card narrows by category/color or suggests a broader/similar style route.
+Allowed params fields:
+- strategy: optional, one of "similar_style", "broaden_search"
+- category: optional non-empty string
+- color: optional non-empty string
+- keywords: optional array of non-empty strings
+- limit: optional positive integer, max 100
+Search params may be an empty object only for broaden-search/no-result recovery.
+Do not include sortBy, order, groupBy, store_types, store_type, ratingMin, or filters in search params.
+
+Valid search params examples:
+{ "strategy": "similar_style", "category": "手机", "keywords": ["手机"] }
+{ "category": "手机配件", "color": "黑色", "limit": 50 }
+{}
+
 Required JSON shape:
 {
   "suggestions": [
@@ -90,6 +141,8 @@ Required JSON shape:
 Rules:
 - action must be "sort", "filter", or "search".
 - priority must be an integer from 1 to 5.
-- params must match the action.
+- params must use only the fields allowed for that action.
+- If you cannot form legal params for a card, omit that card.
+- Prefer stable, executable actions over creative but unsupported actions.
 - Do not generate history price trend cards because no historical price series is provided.`
 };

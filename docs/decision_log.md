@@ -1,5 +1,39 @@
 # 决策记录
 
+## 2026-06-10：主后端 API 地址支持运行时配置
+**状态**：Accepted
+
+**背景**：Android APK 需要连接本地后端。模拟器应使用 `10.0.2.2`，真机应使用电脑局域网 IP，而局域网 IP 可能变化。如果后端地址只能通过 `--dart-define=API_BASE_URL` 在构建时写入，每次地址变化都需要重新打包，不利于评审现场演示。
+
+**决策**：
+- `API_BASE_URL` 继续作为 Flutter Web/Android 首次启动默认主后端地址。
+- Flutter Settings 弹窗新增 `Backend API base URL`，用户可在 App 内修改主后端地址并通过 `shared_preferences` 持久保存。
+- `ApiClient` 从静态常量地址改为实例级可变地址，并对末尾 `/` 做归一化。
+- 主后端地址只在 Flutter 客户端本地使用，不随后端 `runtime` 请求体发送；LLM `baseUrl` 仍由 `runtime.vision/text` 传给后端。
+
+**影响**：
+- APK 可以先按模拟器或真机写入默认地址，安装后若电脑 IP 或端口变化，可直接在 App 内修改，无需重新打包。
+- 文档中的 Web、Android 模拟器、Android APK 构建命令统一说明默认地址与运行时覆盖关系。
+
+---
+
+## 2026-06-09：商品结果新增顶层模拟购买链接
+**状态**：Accepted
+
+**背景**：识图购物助手需要在“识别 -> 检索 -> 决策”后提供商品购买入口。原始导入数据中有些来源链接只存放在 `attributes.source_link`，但它属于数据溯源，不适合作为统一前端业务字段。
+
+**决策**：
+- `Product` Schema 新增顶层 `product_url` 字段，识别、搜索、筛选、排序等最终商品结果都随商品对象返回。
+- Mock 数据和导入脚本统一生成 `https://demo.snap2price.example/{platform}/products/{id}` 格式的稳定模拟 URL。
+- PostgreSQL `products` 表新增 `product_url` 列；旧库可通过重新执行 schema 和导入脚本补齐。
+- 前端只在商品详情展开态展示并支持复制链接，避免长 URL 影响列表可读性。
+
+**影响**：
+- 本地 Demo 能完整表达识物后进入购物链接的业务闭环。
+- 不新增爬虫或真实交易 API 依赖；原始公开数据链接继续保留在 `attributes.source_link` 中用于解释数据来源。
+
+---
+
 ## 2026-06-07：共享关键词扩展并修复 PostgreSQL 候选召回
 
 **状态**：Accepted
@@ -404,3 +438,17 @@
 - 策略输出仍遵循既有 `SuggestionCard` Schema，前端兼容当前协议。
 
 ---
+## 2026-06-09：建议卡片 action-param 协议升级
+**状态**：Accepted
+
+**背景**：建议卡片的 LLM 提示词此前只要求 `params must match the action`，但 `SuggestionCard` Schema 对 `params` 使用宽松 `record`，无法阻止模型生成 `sort + store_types`、`filter + sortBy` 等不可执行或语义错配的卡片。
+
+**决策**：
+- 将 `SuggestionCard` Schema 升级为按 `action` 区分的校验结构：`sort` 只允许 `sortBy/order/groupBy`，`filter` 只允许店铺类型、评分和属性过滤，`search` 只允许相似/放宽搜索所需字段。
+- LLM/Provider 返回的建议卡片在合并前再次执行 `suggestionCardSchema.safeParse`，无效卡片直接丢弃，规则策略卡片继续作为兜底。
+- 优化 `suggestionPrompt`，为每种 action 明确列出唯一合法 params 字段、合法示例和禁止混用的字段。
+- 补充测试覆盖 LLM 返回 action/params 错配时不会进入最终建议列表。
+
+**影响**：
+- 建议卡片从“提示词约束 + 前端容错”升级为“提示词引导 + 后端协议强校验 + 规则回退”。
+- 后续新增卡片参数必须先扩展后端 Schema，再扩展前端执行器；不再允许把不同 action 的参数混在同一张卡片中。

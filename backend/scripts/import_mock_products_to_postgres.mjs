@@ -33,6 +33,7 @@ try {
         color,
         size,
         image_url,
+        product_url,
         sales,
         rating,
         review_count,
@@ -48,7 +49,7 @@ try {
       VALUES (
         $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
         $11, $12, $13, $14, $15, $16, $17, $18, $19, $20,
-        to_tsvector('simple', $20), now()
+        $21, to_tsvector('simple', $21), now()
       )
       ON CONFLICT (id) DO UPDATE SET
         platform = EXCLUDED.platform,
@@ -61,6 +62,7 @@ try {
         color = EXCLUDED.color,
         size = EXCLUDED.size,
         image_url = EXCLUDED.image_url,
+        product_url = EXCLUDED.product_url,
         sales = EXCLUDED.sales,
         rating = EXCLUDED.rating,
         review_count = EXCLUDED.review_count,
@@ -85,6 +87,7 @@ try {
         product.color,
         product.size,
         product.image_url,
+        product.product_url || buildDemoProductUrl(product),
         product.sales,
         product.rating,
         product.review_count,
@@ -121,4 +124,8 @@ function buildSearchableText(product) {
     .join(' ')
     .trim()
     .toLowerCase();
+}
+
+function buildDemoProductUrl(product) {
+  return `https://demo.snap2price.example/${encodeURIComponent(product.platform ?? 'mock')}/products/${encodeURIComponent(product.id)}`;
 }

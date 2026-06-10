@@ -125,6 +125,7 @@ function platformStats(products) {
 }
 
 function createProduct(template, platform, index) {
+  const id = randomUUID();
   const model = pick(template.models);
   const color = pick(template.colors);
   const storeType = pick(storeTypes);
@@ -133,7 +134,7 @@ function createProduct(template, platform, index) {
   const hasDiscount = random() > 0.35;
 
   return {
-    id: randomUUID(),
+    id,
     platform: platform.id,
     title: `${template.brand} ${model} ${color} ${platform.label}${storeType.label}`,
     category: template.category,
@@ -144,6 +145,7 @@ function createProduct(template, platform, index) {
     color,
     size: template.category === '鞋服' ? pick(['36', '38', '40', '42', '44']) : null,
     image_url: `https://example.com/mock/${template.category}/${template.brand}-${model}-${index}.jpg`,
+    product_url: buildDemoProductUrl(platform.id, id),
     sales: numberInRange(80, 98000),
     rating: floatInRange(4.1, 5.0, 1),
     review_count: numberInRange(20, 18000),
@@ -159,6 +161,10 @@ function createProduct(template, platform, index) {
       source: 'mock'
     }
   };
+}
+
+function buildDemoProductUrl(platformId, id) {
+  return `https://demo.snap2price.example/${encodeURIComponent(platformId)}/products/${encodeURIComponent(id)}`;
 }
 
 const products = [];

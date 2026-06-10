@@ -18,6 +18,7 @@ type ProductRow = {
   color: string | null;
   size: string | null;
   image_url: string;
+  product_url: string;
   sales: number;
   rating: string | number;
   review_count: number;
@@ -67,6 +68,7 @@ export class PostgresDataSource implements DataSource {
         color,
         size,
         image_url,
+        product_url,
         sales,
         rating,
         review_count,
@@ -101,6 +103,7 @@ export class PostgresDataSource implements DataSource {
         color,
         size,
         image_url,
+        product_url,
         sales,
         rating,
         review_count,
@@ -208,6 +211,7 @@ function rowToProduct(row: ProductRow): Product {
     color: row.color,
     size: row.size,
     image_url: row.image_url,
+    product_url: row.product_url,
     sales: row.sales,
     rating: Number(row.rating),
     review_count: row.review_count,

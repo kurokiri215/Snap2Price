@@ -181,6 +181,7 @@ function makeProduct(overrides: Partial<Product>): Product {
     color: null,
     size: null,
     image_url: 'https://example.com/product.jpg',
+    product_url: 'https://demo.snap2price.example/test/products/product',
     sales: 100,
     rating: 4.5,
     review_count: 10,

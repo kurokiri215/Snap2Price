@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -57,6 +58,9 @@ class _HomePageState extends State<HomePage> {
   );
   final TextEditingController _textModelController = TextEditingController();
   final TextEditingController _textApiKeyController = TextEditingController();
+  final TextEditingController _apiBaseUrlController = TextEditingController(
+    text: ApiClient.defaultBaseUrl,
+  );
 
   bool _loading = false;
   String _dataSource = 'mock';
@@ -96,6 +100,7 @@ class _HomePageState extends State<HomePage> {
     _textBaseUrlController.dispose();
     _textModelController.dispose();
     _textApiKeyController.dispose();
+    _apiBaseUrlController.dispose();
     super.dispose();
   }
 
@@ -103,7 +108,14 @@ class _HomePageState extends State<HomePage> {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
 
+    final apiBaseUrl = ApiClient.normalizeBaseUrl(
+      prefs.getString('${_settingsPrefix}apiBaseUrl') ??
+          ApiClient.defaultBaseUrl,
+    );
+
     setState(() {
+      _apiBaseUrlController.text = apiBaseUrl;
+      _api.baseUrl = apiBaseUrl;
       _dataSource = prefs.getString('${_settingsPrefix}dataSource') ?? 'mock';
       _visionMode = prefs.getString('${_settingsPrefix}visionMode') ?? 'mock';
       _textMode = prefs.getString('${_settingsPrefix}textMode') ?? 'mock';
@@ -132,6 +144,10 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _saveRuntimeSettings() async {
     final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      '${_settingsPrefix}apiBaseUrl',
+      _apiBaseUrlController.text.trim(),
+    );
     await prefs.setString('${_settingsPrefix}dataSource', _dataSource);
     await prefs.setString('${_settingsPrefix}visionMode', _visionMode);
     await prefs.setString('${_settingsPrefix}textMode', _textMode);
@@ -167,6 +183,9 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _openRuntimeSettings() async {
+    final apiBaseUrlController = TextEditingController(
+      text: _apiBaseUrlController.text,
+    );
     final visionBaseUrlController = TextEditingController(
       text: _visionBaseUrlController.text,
     );
@@ -205,6 +224,16 @@ class _HomePageState extends State<HomePage> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      TextField(
+                        controller: apiBaseUrlController,
+                        keyboardType: TextInputType.url,
+                        decoration: const InputDecoration(
+                          labelText: 'Backend API base URL',
+                          hintText: 'http://192.168.1.23:3000/api/v1',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
                       DropdownButtonFormField<String>(
                         initialValue: dataSource,
                         decoration: const InputDecoration(
@@ -213,6 +242,10 @@ class _HomePageState extends State<HomePage> {
                         ),
                         items: const [
                           DropdownMenuItem(value: 'mock', child: Text('Mock')),
+                          DropdownMenuItem(
+                            value: 'postgres',
+                            child: Text('PostgreSQL'),
+                          ),
                         ],
                         onChanged: (value) {
                           if (value == null) return;
@@ -272,6 +305,9 @@ class _HomePageState extends State<HomePage> {
                   onPressed: () {
                     Navigator.of(context).pop(
                       RuntimeConfigData(
+                        apiBaseUrl: ApiClient.normalizeBaseUrl(
+                          apiBaseUrlController.text,
+                        ),
                         dataSource: dataSource,
                         vision: AiRuntimeData(
                           mode: visionMode,
@@ -300,6 +336,7 @@ class _HomePageState extends State<HomePage> {
     );
 
     Future<void>.delayed(const Duration(milliseconds: 300), () {
+      apiBaseUrlController.dispose();
       visionBaseUrlController.dispose();
       visionModelController.dispose();
       visionApiKeyController.dispose();
@@ -311,6 +348,8 @@ class _HomePageState extends State<HomePage> {
     if (result == null || !mounted) return;
 
     setState(() {
+      _apiBaseUrlController.text = result.apiBaseUrl;
+      _api.baseUrl = result.apiBaseUrl;
       _dataSource = result.dataSource;
       _visionMode = result.vision.mode;
       _textMode = result.text.mode;
@@ -328,6 +367,7 @@ class _HomePageState extends State<HomePage> {
 
   RuntimeConfigData _runtimeConfig() {
     return RuntimeConfigData(
+      apiBaseUrl: _apiBaseUrlController.text.trim(),
       dataSource: _dataSource,
       vision: AiRuntimeData(
         mode: _normalizeMode(_visionMode),
@@ -769,6 +809,7 @@ class _HomePageState extends State<HomePage> {
                 selectedImageName: _selectedImageName,
                 recognition: _recognition,
                 conditions: _conditions,
+                apiBaseUrl: _apiBaseUrlController.text,
                 dataSource: _dataSource,
                 visionMode: _visionMode,
                 textMode: _textMode,
@@ -845,6 +886,7 @@ class _ControlPanel extends StatelessWidget {
     required this.selectedImageName,
     required this.recognition,
     required this.conditions,
+    required this.apiBaseUrl,
     required this.dataSource,
     required this.visionMode,
     required this.textMode,
@@ -864,6 +906,7 @@ class _ControlPanel extends StatelessWidget {
   final String? selectedImageName;
   final RecognitionData? recognition;
   final Map<String, dynamic>? conditions;
+  final String apiBaseUrl;
   final String dataSource;
   final String visionMode;
   final String textMode;
@@ -925,6 +968,7 @@ class _ControlPanel extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         _RuntimeSettingsPanel(
+          apiBaseUrl: apiBaseUrl,
           dataSource: dataSource,
           visionMode: visionMode,
           textMode: textMode,
@@ -1036,6 +1080,7 @@ class _ControlPanel extends StatelessWidget {
 
 class _RuntimeSettingsPanel extends StatelessWidget {
   const _RuntimeSettingsPanel({
+    required this.apiBaseUrl,
     required this.dataSource,
     required this.visionMode,
     required this.textMode,
@@ -1044,6 +1089,7 @@ class _RuntimeSettingsPanel extends StatelessWidget {
     required this.onConfigureRuntime,
   });
 
+  final String apiBaseUrl;
   final String dataSource;
   final String visionMode;
   final String textMode;
@@ -1059,16 +1105,24 @@ class _RuntimeSettingsPanel extends StatelessWidget {
         children: [
           const _SectionTitle(icon: Icons.settings_outlined, title: 'Settings'),
           const SizedBox(height: 12),
-          _RuntimeSummaryRow(label: 'Product data source', value: dataSource),
+          _RuntimeSummaryRow(label: 'Backend API', value: apiBaseUrl),
+          const SizedBox(height: 8),
+          _RuntimeSummaryRow(
+            label: 'Product data source',
+            value: dataSource,
+            uppercase: true,
+          ),
           const SizedBox(height: 8),
           _RuntimeSummaryRow(
             label: 'Vision processing',
             value: '$visionMode · $visionApiFormat',
+            uppercase: true,
           ),
           const SizedBox(height: 8),
           _RuntimeSummaryRow(
             label: 'Suggestions and filters',
             value: '$textMode · $textApiFormat',
+            uppercase: true,
           ),
           const SizedBox(height: 12),
           SizedBox(
@@ -1086,19 +1140,35 @@ class _RuntimeSettingsPanel extends StatelessWidget {
 }
 
 class _RuntimeSummaryRow extends StatelessWidget {
-  const _RuntimeSummaryRow({required this.label, required this.value});
+  const _RuntimeSummaryRow({
+    required this.label,
+    required this.value,
+    this.uppercase = false,
+  });
 
   final String label;
   final String value;
+  final bool uppercase;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(child: Text(label)),
-        Chip(
-          label: Text(value.toUpperCase()),
-          visualDensity: VisualDensity.compact,
+        Expanded(flex: 2, child: Text(label)),
+        const SizedBox(width: 8),
+        Flexible(
+          flex: 3,
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: Chip(
+              label: Text(
+                uppercase ? value.toUpperCase() : value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              visualDensity: VisualDensity.compact,
+            ),
+          ),
         ),
       ],
     );
@@ -1800,6 +1870,10 @@ class _ProductDetails extends StatelessWidget {
                 )
                 .toList(),
           ),
+        if (product.productUrl != null) ...[
+          const SizedBox(height: 12),
+          _ProductLinkTile(url: product.productUrl!),
+        ],
         if (product.description != null) ...[
           const SizedBox(height: 12),
           Text(
@@ -1900,6 +1974,53 @@ class _DetailChip extends StatelessWidget {
       child: Text(
         '$label：$value',
         style: Theme.of(context).textTheme.bodySmall,
+      ),
+    );
+  }
+}
+
+class _ProductLinkTile extends StatelessWidget {
+  const _ProductLinkTile({required this.url});
+
+  final String url;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        border: Border.all(color: const Color(0xFFD5E5E2)),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.link, size: 18, color: Color(0xFF0F766E)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: SelectableText(
+              url,
+              maxLines: 2,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: const Color(0xFF0F766E),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          IconButton(
+            tooltip: '复制商品链接',
+            icon: const Icon(Icons.copy, size: 18),
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: url));
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('商品链接已复制')),
+              );
+            },
+          ),
+        ],
       ),
     );
   }
@@ -2181,10 +2302,28 @@ class _NoResultsState extends StatelessWidget {
 }
 
 class ApiClient {
-  static const String baseUrl = String.fromEnvironment(
+  static const String defaultBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: 'http://localhost:3000/api/v1',
   );
+
+  ApiClient({String? baseUrl}) : _baseUrl = normalizeBaseUrl(baseUrl);
+
+  String _baseUrl;
+
+  String get baseUrl => _baseUrl;
+
+  set baseUrl(String value) {
+    _baseUrl = normalizeBaseUrl(value);
+  }
+
+  static String normalizeBaseUrl(String? value) {
+    final trimmed = value?.trim();
+    if (trimmed == null || trimmed.isEmpty) {
+      return defaultBaseUrl;
+    }
+    return trimmed.replaceFirst(RegExp(r'/+$'), '');
+  }
 
   Future<RecognitionData> recognize(
     String image,
@@ -2286,11 +2425,13 @@ class ApiClient {
 
 class RuntimeConfigData {
   const RuntimeConfigData({
+    required this.apiBaseUrl,
     required this.dataSource,
     required this.vision,
     required this.text,
   });
 
+  final String apiBaseUrl;
   final String dataSource;
   final AiRuntimeData vision;
   final AiRuntimeData text;
@@ -2729,6 +2870,8 @@ class Product {
   }
 
   String? get imageUrl => _stringField(['imageUrl', 'image_url', 'image']);
+
+  String? get productUrl => _stringField(['productUrl', 'product_url', 'url', 'link', 'source_link']);
 
   String? get description => _stringField(['description', 'summary']);
 

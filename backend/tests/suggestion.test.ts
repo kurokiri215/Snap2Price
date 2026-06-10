@@ -82,7 +82,7 @@ describe('POST /api/v1/suggestion/generate', () => {
               params: { store_type: 'official' },
               priority: 5
             }
-          ];
+          ] as any;
         }
       },
       5
@@ -94,6 +94,50 @@ describe('POST /api/v1/suggestion/generate', () => {
       params: { store_types: ['official', 'flagship'] }
     });
     expect(officialStore?.description).toContain('2');
+  });
+
+  it('drops LLM suggestion cards whose params do not match the action', async () => {
+    const suggestions = await generateSuggestionsWithProvider(
+      [testProduct('official-1', 'official'), testProduct('regular-1', 'regular')],
+      {
+        name: 'llm',
+        async recognizeProduct() {
+          throw new Error('not used');
+        },
+        async generateSuggestions() {
+          return [
+            {
+              type: 'bad_sort_filter_mix',
+              title: 'Invalid card',
+              description: 'This card mixes filter params into a sort action.',
+              action: 'sort',
+              params: { store_types: ['official'] },
+              priority: 5
+            },
+            {
+              type: 'valid_llm_rating',
+              title: '优先看高评分',
+              description: '当前结果可按评分收窄。',
+              action: 'filter',
+              params: { ratingMin: 4.7 },
+              priority: 2
+            }
+          ] as any;
+        }
+      },
+      10
+    );
+
+    expect(suggestions.map((item) => item.type)).not.toContain('bad_sort_filter_mix');
+    expect(suggestions).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          type: 'valid_llm_rating',
+          action: 'filter',
+          params: { ratingMin: 4.7 }
+        })
+      ])
+    );
   });
 });
 
@@ -110,6 +154,7 @@ function testProduct(id: string, storeType: Product['store']['type']): Product {
     color: null,
     size: null,
     image_url: 'https://example.com/product.jpg',
+    product_url: `https://demo.snap2price.example/test/products/${id}`,
     sales: 100,
     rating: 4.8,
     review_count: 10,
