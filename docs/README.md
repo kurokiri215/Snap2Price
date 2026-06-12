@@ -37,6 +37,7 @@
 | [ai_pipeline.md](ai_pipeline.md) | VLM/LLM 编排、容错、上下文 | AI 调用和编排变化时更新 |
 | [prompt_design.md](prompt_design.md) | Prompt 模板、输入输出约束 | Prompt 或 Schema 变化时更新 |
 | [data_design.md](data_design.md) | 数据模型、模拟数据、数据源适配 | Prisma/Mock 数据变化时更新 |
+| [商品数据结构与检索筛选链路说明.md](商品数据结构与检索筛选链路说明.md) | 商品字段来源、规则推断、检索筛选链路 | 讲解商品数据、召回、硬过滤和软评分时阅读 |
 | [api_design.md](api_design.md) | REST API 端点、请求响应、错误码 | 接口实现或变更时更新 |
 | [functional_requirements.md](functional_requirements.md) | 功能需求、优先级、体验指标 | 产品范围变化时更新 |
 | [development_plan.md](development_plan.md) | 阶段计划、里程碑、执行顺序 | 阶段完成或计划调整时更新 |

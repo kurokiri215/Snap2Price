@@ -22,6 +22,12 @@ node scripts/generate_mock_data.mjs
 
 后续 P1 阶段将由 `MockDataSource` 读取该文件，并支持关键词、类目、品牌、价格、颜色等筛选。
 
+### 2026-06-12 更新：识别型号参与软评分检索
+
+`ProductAttributes.model` 是视觉识别输出的一等字段。拍照识别链路现在会将 `model` 与 `category`、`brand`、`color`、`keywords` 一起传入 `SearchService`。
+
+拍照识别调用仍使用 `softAttributes: true`，因此 `model` 不会在初始识别结果中作为硬过滤条件，而是作为高权重软评分信号参与排序。这样可以让 `iPhone 15`、`MacBook Air` 等型号提升同款或近似商品的排序，同时避免视觉模型把型号识别错时直接返回空列表。
+
 ### 2026-05-26 外部数据集导入
 
 新增 `scripts/import_kaggle_ecommerce.mjs`，用于将 Kaggle 电商数据集转换为当前 `Product` Schema。

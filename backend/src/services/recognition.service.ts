@@ -50,6 +50,7 @@ export class RecognitionService {
         keywords: attributes.keywords,
         category: attributes.category,
         brand: attributes.brand ?? undefined,
+        model: attributes.model ?? undefined,
         color: attributes.color ?? undefined,
         limit: 50
       },
