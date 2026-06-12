@@ -1,5 +1,23 @@
 # 决策记录
 
+## 2026-06-12：APK 交付物使用独立分支收口
+**状态**：Accepted
+
+**背景**：Android APK 属于二进制交付物，体积较大且来自 Flutter build 输出。直接把整个 `flutter_app/build/` 提交到主开发分支会引入大量生成文件，也容易混入 debug APK、本地缓存或与源码无关的构建产物。
+
+**决策**：
+- 创建 `codex/apk-release` 作为 APK 专用交付分支。
+- 仅提交 `deliverables/apk/snap2price-app-release.apk`、`README.md` 和 `SHA256SUMS.txt`。
+- 保持 `flutter_app/build/` 作为本地生成目录，不纳入源码主分支交付范围。
+- 若后续需要 GitHub Release，可直接使用该分支中的 APK 文件作为 release asset。
+
+**影响**：
+- 评审可直接从专用分支下载 APK，同时主分支继续保持源码与文档为主。
+- SHA256 校验值可用于确认 APK 未在传输过程中被替换或损坏。
+- Codex 未重新运行 Flutter/Gradle 构建命令，仍按项目约束由用户本机负责 Flutter 构建验证。
+
+---
+
 ## 2026-06-10：主后端 API 地址支持运行时配置
 **状态**：Accepted
 

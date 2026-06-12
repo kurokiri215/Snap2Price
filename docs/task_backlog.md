@@ -17,6 +17,12 @@
 
 ## 近期更新
 
+### 2026-06-12：新增 APK 独立交付分支
+- 状态：Done
+- 范围：创建 `codex/apk-release` 分支，将现有 release APK 从 `flutter_app/build/app/outputs/flutter-apk/app-release.apk` 复制到 `deliverables/apk/snap2price-app-release.apk`，并补充 `deliverables/apk/README.md` 与 `SHA256SUMS.txt`。
+- 说明：该分支仅提交 APK 交付物与必要说明，避免提交整个 Flutter build 目录、debug APK 或本地 IDE/压缩包文件。
+- 验证：已生成 SHA256：`0BB8678F6DCAB115402D39FC0BE3242B7DD055F0D26406AEE90A4A3CF79BD8D0`；未重新运行 Flutter/Gradle 构建，遵循当前项目约束，由用户本机负责 Flutter 构建验证。
+
 ### 2026-06-10：修正 AI 使用总结文档口径
 - 状态：Done
 - 范围：重写 `deliverables/review_package/ai_usage_summary.md`，将内容从项目运行时 AI 编排说明调整为 AI Coding 开发实践总结。
